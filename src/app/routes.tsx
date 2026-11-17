@@ -58,6 +58,12 @@ export const routes: RouteObject[] = [
             ErrorBoundary: ErrorPage,
             children: [
               { index: true, Component: HomePlaceholder },
+              {
+                path: 'cart',
+                lazy: async () => ({
+                  Component: (await import('@/features/cart/CartPage')).CartPage,
+                }),
+              },
               { path: '*', Component: NotFoundPage },
             ],
           },

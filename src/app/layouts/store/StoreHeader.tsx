@@ -2,7 +2,7 @@ import { Heart, ShoppingCart, Truck } from 'lucide-react'
 import { Link, NavLink } from 'react-router'
 
 import { Logo } from '@/shared/components/Logo'
-import { formatClp } from '@/shared/lib/format'
+import { formatClp, pluralize } from '@/shared/lib/format'
 import { IconButton } from '@/shared/ui/icon-button'
 
 import { AccountMenu } from './AccountMenu'
@@ -67,15 +67,16 @@ export function StoreHeader({ cartCount }: { cartCount?: number }) {
           <AccountMenu />
           <IconButton
             asChild
-            label={cartCount ? `Carrito, ${cartCount} unidades` : 'Carrito'}
+            label={cartCount ? `Carrito, ${pluralize(cartCount, 'unidad', 'unidades')}` : 'Carrito'}
             className="relative"
           >
             <Link to="/cart">
               <ShoppingCart />
               {cartCount ? (
                 <span
+                  key={cartCount}
                   aria-hidden="true"
-                  className="absolute end-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[0.6875rem] font-bold text-primary-foreground tabular-nums"
+                  className="absolute end-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[0.6875rem] font-bold text-primary-foreground tabular-nums motion-safe:animate-pop"
                 >
                   {cartCount}
                 </span>

@@ -20,6 +20,15 @@ export function problem(status: number, body: Record<string, unknown> = {}, head
   return HttpResponse.json(body, { status, headers: { ...PROBLEM, ...headers } })
 }
 
+const EMPTY_CART = {
+  items: [],
+  missingForFreeShipping: 0,
+  productsSubtotal: 0,
+  shippingCost: 0,
+  total: 0,
+  totalQuantity: 0,
+}
+
 export interface TestUser {
   id: string
   displayName: string
@@ -47,6 +56,8 @@ export function signedIn(user: TestUser) {
       HttpResponse.json({ access_token: 'token', token_type: 'Bearer', expires_in: 900 }),
     ),
     http.get('/api/v1/auth/me', () => HttpResponse.json(user)),
+    // Every store page loads the cart for the header counter; a test overrides it when it matters.
+    http.get('/api/v1/carts/me', () => HttpResponse.json(EMPTY_CART)),
   )
 }
 
