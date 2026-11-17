@@ -64,6 +64,60 @@ export const routes: RouteObject[] = [
                   Component: (await import('@/features/cart/CartPage')).CartPage,
                 }),
               },
+              {
+                path: 'catalog',
+                lazy: async () => ({
+                  Component: (await import('@/features/catalog/pages')).CatalogPage,
+                }),
+              },
+              {
+                path: 'manga',
+                lazy: async () => ({
+                  Component: (await import('@/features/catalog/pages')).MangaPage,
+                }),
+              },
+              {
+                path: 'comics',
+                lazy: async () => ({
+                  Component: (await import('@/features/catalog/pages')).ComicsPage,
+                }),
+              },
+              {
+                path: 'books',
+                lazy: async () => ({
+                  Component: (await import('@/features/catalog/pages')).BooksPage,
+                }),
+              },
+              {
+                path: 'search',
+                lazy: async () => ({
+                  Component: (await import('@/features/catalog/pages')).SearchPage,
+                }),
+              },
+              {
+                path: 'deals',
+                lazy: async () => ({
+                  Component: (await import('@/features/catalog/pages')).DealsPage,
+                }),
+              },
+              {
+                path: 'best-sellers',
+                lazy: async () => ({
+                  Component: (await import('@/features/catalog/pages')).BestSellersPage,
+                }),
+              },
+              {
+                path: 'upcoming',
+                lazy: async () => ({
+                  Component: (await import('@/features/catalog/pages')).UpcomingPage,
+                }),
+              },
+              {
+                path: 'collections/:slug',
+                lazy: async () => ({
+                  Component: (await import('@/features/catalog/CollectionPage')).CollectionPage,
+                }),
+              },
               { path: '*', Component: NotFoundPage },
             ],
           },
