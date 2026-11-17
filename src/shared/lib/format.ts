@@ -60,3 +60,8 @@ export function formatDateTime(value: string | Date) {
   const { hour, minute } = parts(value)
   return `${formatDate(value)}, ${hour}:${minute}`
 }
+
+/** `pluralize(2, 'unidad', 'unidades')` → `2 unidades`; one takes the singular. */
+export function pluralize(count: number, one: string, many: string) {
+  return `${count} ${count === 1 ? one : many}`
+}

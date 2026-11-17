@@ -1,11 +1,14 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
+import { toast } from 'sonner'
 import { afterAll, afterEach, beforeAll } from 'vitest'
 
 import { server } from './server'
 
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 afterEach(() => {
+  // Toasts live in a module-level store: one test's message must not show up in the next one.
+  toast.dismiss()
   cleanup()
   server.resetHandlers()
 })
