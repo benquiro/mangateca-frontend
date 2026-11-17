@@ -37,7 +37,7 @@ Una entrega está terminada cuando se cumplen **todos** estos puntos, además de
 | # | Entrega | Páginas | Depende de | Estado |
 |---|---|---|---|---|
 | E0 | Base del proyecto | — | — | Terminada |
-| E1 | Capa de API y sesión | — | E0 | Lista |
+| E1 | Capa de API y sesión | — | E0 | Terminada |
 | E2 | Estructura de la tienda | Cabecera, pie, 404, error | E1 | Lista |
 | E3 | Acceso | T14–T17 | E2 | Lista |
 | E4 | Carrito | T18 | E3 | Lista |

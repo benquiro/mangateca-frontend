@@ -40,7 +40,7 @@ Se aplican cuando el `type` es `about:blank` o no está en el catálogo.
 |---|---|---|---|
 | 400 con `errors[]` | Validación por campo | Error bajo cada campo; el foco va al primero. Se usa el texto de Zod del campo; si el campo no tiene uno, el `message` del backend con mayúscula inicial y punto | Los de cada formulario |
 | 400 sin `errors[]` | Petición mal formada | Error del frontend: aviso genérico de guardado y registro con `requestId` | "No se pudo guardar. Revisa tu conexión e inténtalo de nuevo." ✓ |
-| 401 | Token de acceso ausente, caducado o inválido (incluido el carrito del cliente) | Una renovación (`POST /auth/refresh`) y se repite la petición una vez. Si falla, `/login?redirect=` con el aviso de sesión caducada | Aviso de sesión caducada (`09-acceso.html?state=expired`) ✓ |
+| 401 | Token de acceso ausente, caducado o inválido (incluido el carrito del cliente) | Una renovación (`POST /auth/refresh`) y se repite la petición una vez. Si falla, `/login?redirect=<ruta>&reason=expired` con el aviso de sesión caducada | Aviso de sesión caducada (`09-acceso.html?state=expired`) ✓ |
 | 403 | Rol sin permiso | En `/admin`, página de error. En la tienda, aviso flotante | "No tienes permiso para hacer esto." |
 | 404 al cargar una página | El recurso no existe o no está publicado | Página 404 | Texto de la página 404 ✓ |
 | 404 en una acción | El recurso desapareció mientras tanto | Aviso flotante y recarga de la lista | "Esto ya no existe. Actualizamos la lista." |
