@@ -12,15 +12,17 @@ interface FieldProps {
   label: string
   /** Adds "(opcional)" next to the label. */
   optional?: boolean
-  hint?: string
-  error?: string
+  hint?: ReactNode
+  error?: ReactNode
+  /** Sits at the end of the label row, for example "¿La olvidaste?". */
+  aside?: ReactNode
   className?: string
   /** Receives the props that wire the control to its label, hint and error. */
   children: (control: ControlProps) => ReactNode
 }
 
 /** Visible label above the control, hint (12px, grey) and error (12px, red) below it. */
-export function Field({ label, optional, hint, error, className, children }: FieldProps) {
+export function Field({ label, optional, hint, error, aside, className, children }: FieldProps) {
   const id = useId()
   const hintId = `${id}-hint`
   const errorId = `${id}-error`
@@ -28,10 +30,13 @@ export function Field({ label, optional, hint, error, className, children }: Fie
 
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>
-      <label htmlFor={id} className="text-[0.8125rem] font-semibold">
-        {label}
-        {optional && <span className="ms-1 font-normal text-muted-foreground">(opcional)</span>}
-      </label>
+      <div className={aside ? 'flex items-baseline justify-between gap-3' : undefined}>
+        <label htmlFor={id} className="text-[0.8125rem] font-semibold">
+          {label}
+          {optional && <span className="ms-1 font-normal text-muted-foreground">(opcional)</span>}
+        </label>
+        {aside}
+      </div>
       {children({
         id,
         'aria-invalid': error ? true : undefined,
