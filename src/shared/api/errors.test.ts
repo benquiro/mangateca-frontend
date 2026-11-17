@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
 import { ApiError } from './api-error'
@@ -12,14 +12,14 @@ import {
   toUserMessage,
 } from './errors'
 
-const catalog = readFileSync(
-  path.resolve(import.meta.dirname, '../../../docs/errores-frontend.md'),
-  'utf8',
-)
-const guide = readFileSync(
-  path.resolve(import.meta.dirname, '../../../docs/design/guia-de-diseno.md'),
-  'utf8',
-)
+// `docs/` is not versioned, so the checks against it run only where the folder exists.
+const docsDir = path.resolve(import.meta.dirname, '../../../docs')
+const hasDocs =
+  existsSync(path.join(docsDir, 'errores-frontend.md')) &&
+  existsSync(path.join(docsDir, 'design/guia-de-diseno.md'))
+const readDoc = (file: string) => (hasDocs ? readFileSync(path.join(docsDir, file), 'utf8') : '')
+const catalog = readDoc('errores-frontend.md')
+const guide = readDoc('design/guia-de-diseno.md')
 // Texts marked ✓ in the catalog are defined in the design guide; the catalog escapes quotes (`\"Desde\"`).
 const catalogText = (catalog + guide).replaceAll('\\"', '"')
 
@@ -31,7 +31,7 @@ function problem(
   return new ApiError({ status, type, ...extra })
 }
 
-describe('problem catalog', () => {
+describe.skipIf(!hasDocs)('problem catalog vs docs/errores-frontend.md', () => {
   const documentedCodes = [...catalog.matchAll(/^\| `([a-z]+(?:-[a-z]+)+)` \|/gm)].map(
     ([, code]) => code,
   )
@@ -41,16 +41,18 @@ describe('problem catalog', () => {
     expect(Object.keys(PROBLEM_MESSAGES).sort()).toEqual([...new Set(documentedCodes)].sort())
   })
 
-  it.each(Object.entries(PROBLEM_MESSAGES))('code %s shows its catalog text', (code, message) => {
-    expect(toUserMessage(problem(code))).toBe(message)
-  })
-
   it.each(Object.entries(PROBLEM_MESSAGES))(
     'the text of %s appears in the catalog or the design guide',
     (_code, message) => {
       expect(catalogText.includes(message), message).toBe(true)
     },
   )
+})
+
+describe('problem catalog', () => {
+  it.each(Object.entries(PROBLEM_MESSAGES))('code %s shows its catalog text', (code, message) => {
+    expect(toUserMessage(problem(code))).toBe(message)
+  })
 
   it('shows the same text for a locked account as for wrong credentials', () => {
     expect(toUserMessage(problem('account-locked', 429))).toBe(
