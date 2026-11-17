@@ -16,15 +16,26 @@ async function open() {
 }
 
 describe('AccountMenu', () => {
-  it('offers a visitor to sign in or create an account', async () => {
+  it('gives a visitor a link straight to the sign-in page, with no menu', async () => {
     visitor()
     renderWithApp(<AccountMenu />)
 
-    await open()
+    const link = await screen.findByRole('link', { name: 'Mi cuenta' })
 
-    expect(screen.getByRole('link', { name: 'Iniciar sesión' })).toHaveAttribute('href', '/login')
-    expect(screen.getByRole('link', { name: 'Crear cuenta' })).toHaveAttribute('href', '/register')
-    expect(screen.queryByRole('button', { name: 'Cerrar sesión' })).not.toBeInTheDocument()
+    expect(link).toHaveAttribute('href', '/login')
+    expect(screen.queryByRole('button', { name: 'Mi cuenta' })).not.toBeInTheDocument()
+    await userEvent.click(link)
+    expect(screen.queryByRole('link', { name: 'Crear cuenta' })).not.toBeInTheDocument()
+  })
+
+  it('makes the sign-in return to the page the visitor is on', async () => {
+    visitor()
+    renderWithApp(<AccountMenu />, { route: '/catalog?genre=shonen' })
+
+    expect(await screen.findByRole('link', { name: 'Mi cuenta' })).toHaveAttribute(
+      'href',
+      '/login?redirect=%2Fcatalog%3Fgenre%3Dshonen',
+    )
   })
 
   it('offers a customer their account, orders, wishlist and sign out, without the admin link', async () => {
@@ -70,7 +81,7 @@ describe('AccountMenu', () => {
     renderWithApp(<AccountMenu />)
 
     expect(button()).toBeDisabled()
-    await waitFor(() => expect(button()).toBeEnabled())
+    expect(await screen.findByRole('link', { name: 'Mi cuenta' })).toBeVisible()
   })
 
   it('signs out and closes the menu', async () => {
@@ -90,12 +101,11 @@ describe('AccountMenu', () => {
 
     await waitFor(() => expect(loggedOut).toBe(true))
     expect(screen.queryByRole('button', { name: 'Cerrar sesión' })).not.toBeInTheDocument()
-    await open()
-    expect(screen.getByRole('link', { name: 'Iniciar sesión' })).toBeVisible()
+    expect(await screen.findByRole('link', { name: 'Mi cuenta' })).toHaveAttribute('href', '/login')
   })
 
   it('closes with Escape, returning the focus to the button, and when clicking outside', async () => {
-    visitor()
+    signedIn(CUSTOMER)
     renderWithApp(
       <>
         <AccountMenu />

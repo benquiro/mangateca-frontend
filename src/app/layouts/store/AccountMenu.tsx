@@ -1,6 +1,6 @@
 import { LayoutDashboard, LogOut, User } from 'lucide-react'
 import { useCallback, useRef, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 
 import { useSession } from '@/app/session/useSession'
 import { useDismissable } from '@/shared/hooks/useDismissable'
@@ -9,7 +9,10 @@ import { IconButton } from '@/shared/ui/icon-button'
 const itemClass =
   'flex w-full items-center gap-3 rounded-lg px-3 py-2 text-start text-sm font-semibold transition-[background-color] duration-150 hover:bg-accent'
 
-/** Account button: sign in or register for visitors; account links and sign out for customers. */
+/**
+ * Account icon. A visitor gets a plain link to the sign-in page, which returns to the current
+ * page; a signed-in person gets a menu with account links and sign out.
+ */
 export function AccountMenu() {
   const { status, user, signOut } = useSession()
   const [open, setOpen] = useState(false)
@@ -23,6 +26,8 @@ export function AccountMenu() {
   useDismissable(wrapper, open, dismiss)
 
   const close = () => setOpen(false)
+
+  if (status === 'anonymous') return <SignInLink />
 
   return (
     <div ref={wrapper} className="relative">
@@ -44,7 +49,7 @@ export function AccountMenu() {
           id="account-menu"
           className="absolute end-0 top-full z-40 mt-2 w-64 rounded-xl bg-card p-2 shadow-lift motion-safe:animate-menu"
         >
-          {user ? (
+          {user && (
             <>
               <div className="border-b px-3 pt-2 pb-3">
                 <p className="truncate text-sm font-bold">{user.displayName}</p>
@@ -80,19 +85,24 @@ export function AccountMenu() {
                 </li>
               </ul>
             </>
-          ) : (
-            <ul>
-              <MenuLink to="/login" onNavigate={close}>
-                Iniciar sesión
-              </MenuLink>
-              <MenuLink to="/register" onNavigate={close}>
-                Crear cuenta
-              </MenuLink>
-            </ul>
           )}
         </div>
       )}
     </div>
+  )
+}
+
+function SignInLink() {
+  const { pathname, search } = useLocation()
+  const origin = pathname + search
+  const to = origin === '/' ? '/login' : `/login?redirect=${encodeURIComponent(origin)}`
+
+  return (
+    <IconButton asChild label="Mi cuenta">
+      <Link to={to}>
+        <User />
+      </Link>
+    </IconButton>
   )
 }
 
