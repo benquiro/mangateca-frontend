@@ -148,7 +148,7 @@ Cada prototipo de `docs/design/` es la referencia visual de su página. Esta sec
 4. Comprar por tipo: Manga, Cómics y Libros.
 5. Novedades de la semana (carrusel con filtro Todo / Manga / Cómics / Libros).
 6. Los 10 más vendidos.
-7. Promociones: ediciones de coleccionista y avisos de reposición.
+7. Promociones: ediciones de coleccionista y avisos de reposición. Los avisos llegan por correo: "Elegir mis correos" lleva a Datos personales (`/account/profile`), donde está su preferencia.
 8. Encuentra tu género.
 9. Ediciones de coleccionista (carrusel).
 10. Próximos lanzamientos, siempre con "Avisarme" (no hay preventa).
@@ -454,7 +454,7 @@ Contenido estático con la cabecera y el pie de la tienda. Un prototipo con los 
 | Ruta | "Inicio › Ayuda › Envíos y entregas". "Ayuda" lleva a Envíos | No hay índice de ayuda: con cinco temas basta la navegación lateral |
 | Navegación | Columna izquierda de `14rem`, fija al desplazar, con "Ayuda" y los cinco temas con icono: Envíos y entregas, Devoluciones, Preguntas frecuentes, Términos y condiciones, y Privacidad y cookies. El tema actual, en blanco con sombra (`aria-current`) | El mismo enlace lateral que Mi cuenta |
 | Contenido | Columna de `42rem` como máximo: título (`h1` de `32px`), una línea de introducción y el texto en secciones con `h2` de `18px`, párrafos de `15px` con interlineado `1.7` en gris y lo importante en negrita negra. Los enlaces van subrayados | Ancho de lectura cómodo para texto largo |
-| Envíos | Tres datos arriba en una tarjeta (Envío $3.990, Gratis desde $50.000, Cobertura Todo Chile) y luego Costo del envío, Cuándo llega, Seguir tu pedido (pasos numerados) y Cambiar la dirección. Sin plazos fijos: la fecha estimada está en la ficha y en la compra | Las cifras que más se buscan, a la vista; los plazos dependen de la dirección |
+| Envíos | Tres datos arriba en una tarjeta (Envío $3.990, Gratis desde $50.000, Cobertura Todo Chile) y luego Costo del envío, Cuándo llega, Seguir tu pedido (pasos numerados) y Cambiar la dirección. Sin fecha estimada (la API no la tiene): el plazo depende de la comuna y se sigue con el número de seguimiento | Las cifras que más se buscan, a la vista; los plazos dependen de la dirección |
 | Devoluciones | Si llegó dañado o no es el que pediste, Cómo pedir una devolución (desde el detalle del pedido), Reembolsos y Cancelar antes del pago (30 minutos) | La política de devoluciones aún no está definida |
 | Preguntas frecuentes | Grupos (Pedidos y pago, Envíos, Productos, Mi cuenta) con preguntas en acordeón dentro de una tarjeta blanca: la pregunta en negrita y una flecha que gira al abrir. Varias pueden estar abiertas a la vez | Se recorren las preguntas sin leer todas las respuestas |
 | Términos y privacidad | Fecha "Actualizado el 16 de noviembre de 2026" bajo la introducción. Cookies es una sección de Privacidad (`/help/privacy#cookies`); un enlace con `#` lleva directo a su sección | |

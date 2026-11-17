@@ -9,9 +9,10 @@ Mangateca es una tienda en línea chilena de manga, cómic y libros. El frontend
 | 1 | [`paginas-frontend.md`](paginas-frontend.md) | **Qué hace la app**: contexto de negocio, cada página (T1–T32, A1–A16) con su ruta, contenido y endpoints, y las decisiones tomadas |
 | 2 | [`plan-de-entregas.md`](plan-de-entregas.md) | **En qué orden se construye y cuándo está terminado**: entregas E0–E20 con dependencias, alcance, referencias, endpoints y criterios de aceptación |
 | 3 | [`arquitectura-frontend.md`](arquitectura-frontend.md) | **Cómo se construye**: stack, dependencias, integración con la API, carpetas y pruebas |
-| 4 | [`errores-frontend.md`](errores-frontend.md) | Qué texto y dónde aparece cada error de la API |
-| 5 | [`design/guia-de-diseno.md`](design/guia-de-diseno.md) | Tokens, componentes, textos y decisiones de cada pantalla. Empieza por "Ruta rápida" |
-| 6 | `design/NN-*.html` | Prototipos de referencia visual: se abren en el navegador y no se copia su HTML |
+| 4 | [`componentes.md`](componentes.md) | **Qué componentes y qué lógica existen**, en qué carpeta viven y qué decide cada inconsistencia de los prototipos |
+| 5 | [`errores-frontend.md`](errores-frontend.md) | Qué texto y dónde aparece cada error de la API |
+| 6 | [`design/guia-de-diseno.md`](design/guia-de-diseno.md) | Tokens, componentes, textos y decisiones de cada pantalla. Empieza por "Ruta rápida" |
+| 7 | `design/NN-*.html` | Prototipos de referencia visual: se abren en el navegador y no se copia su HTML |
 
 Historial con el backend: [`requisitos-backend.md`](requisitos-backend.md) (lo que el frontend pidió) y [`backend-pendiente.md`](backend-pendiente.md) (cómo quedó en la API y qué se descartó). Contrato vigente: `mangateca-backend/docs/api/openapi.json` **1.3.2**, sin nada pendiente.
 

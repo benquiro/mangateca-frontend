@@ -9,6 +9,7 @@ El agente lee estos documentos antes de cada entrega. Las secciones concretas de
 | Documento | Para qué |
 |---|---|
 | `docs/arquitectura-frontend.md` | Stack, dependencias, integración con la API, carpetas y pruebas |
+| `docs/componentes.md` | Componentes, hooks y utilidades: capa, variantes y quién los usa; manda sobre los prototipos en las inconsistencias |
 | `docs/errores-frontend.md` | Texto y ubicación de cada error de la API |
 | `docs/paginas-frontend.md` | Rutas, contenido y endpoints de cada página (T1–T32, A1–A16) |
 | `docs/design/guia-de-diseno.md` | Tokens, componentes, textos y decisiones de cada pantalla |

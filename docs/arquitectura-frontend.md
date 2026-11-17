@@ -130,6 +130,7 @@ src/
     account/              # T21–T28
     support/              # T29–T32: contacto, ayuda, boletín
     admin/                # A1–A16, una subcarpeta por pantalla
+      shared/             # Lo que comparten varias pantallas de admin (diseño, plantillas de lista)
       <feature>/
         routes/           # Definición de la ruta (lazy, loader de protección)
         containers/       # Usan los hooks generados y pasan datos
@@ -137,13 +138,17 @@ src/
         schemas.ts        # Esquemas Zod de sus formularios
   shared/
     api/                  # http-client.ts (mutator), query-client.ts, generated/
-    ui/                   # Componentes de shadcn/ui
-    lib/                  # Formato de CLP y fechas, utilidades sin dependencias
+    ui/                   # Primitivos: componentes de shadcn/ui con los tokens
+    components/           # Compuestos genéricos sin dominio (tabla, cabecera de página, estado vacío)
+    domain/               # Conceptos del negocio usados por 2+ funcionalidades (producto, pedido, dirección)
+    hooks/                # Lógica de interfaz sin datos del servidor
+    lib/                  # Formato de CLP y fechas, mapas de estados, esquemas comunes
   styles/globals.css      # Tokens de la guía
 ```
 
 Reglas:
 - Una funcionalidad no importa los archivos internos de otra; lo que compartan va a `shared/`.
+- Qué componente existe, en qué capa vive y quién lo usa está en `docs/componentes.md`; se consulta antes de crear uno.
 - Los componentes de presentación no importan hooks de datos ni el router.
 - Cada ruta se carga en diferido; todo `admin/` queda fuera del paquete de la tienda.
 

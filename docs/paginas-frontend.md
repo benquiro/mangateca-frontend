@@ -18,7 +18,7 @@ El frontend tiene **dos áreas**: la **tienda** (visitantes y clientes, **31 pá
 | Al crear el pedido se reserva el stock y hay **30 minutos para pagar** | Cuenta atrás en el pago |
 | Pago **asíncrono** con pasarela al estilo Mercado Pago | Pantalla de "procesando pago" |
 | Solo se reseña lo **entregado** | "Pendientes de reseñar" |
-| Lista de deseos con **avisos de reposición** | Campana con contador |
+| **Avisos de reposición** por correo | "Avisarme" en agotados y próximos lanzamientos; la preferencia de correo está en Datos personales |
 | 🆕 Ofertas con precio anterior y vigencia | Precio rebajado y anterior tachado, etiqueta "Oferta" |
 | 🆕 Carrito **sin sesión**, que se fusiona al iniciar sesión | "Añadir" funciona para visitantes; la sesión se pide al pagar |
 | **No hay** cupones ni preventa | Los próximos lanzamientos usan **"Avisarme"** |
@@ -74,7 +74,6 @@ Además: página de error 404 y error genérico (`15-mensajes.html`). La sesión
 | Sugerencias de búsqueda 🆕 | Títulos, autores y series mientras se escribe | `GET /search-suggestions?q=` |
 | Sesión | Identifica al usuario y renueva el token de 15 minutos en silencio | `GET /auth/me`, `POST /auth/refresh` |
 | Contador del carrito | Unidades totales (también para visitantes 🆕) | `GET /carts/me` → `totalQuantity` |
-| Campana de avisos | Avisos de reposición sin leer | `GET /users/me/restock-alerts/unread-count` |
 | Corazón en tarjetas | Productos visibles que están en la lista de deseos | `GET /users/me/wishlist-product-ids` |
 | Disponibilidad | Etiqueta "Agotado" desde el propio listado 🆕 | `ProductSummaryResponse.available` |
 | Boletín 🆕 | Formulario en el inicio y en el pie | `POST /newsletter-subscriptions` |
@@ -173,7 +172,7 @@ Carrito (visitante o cliente) → Iniciar sesión si hace falta → Dirección �
 | Datos personales y contraseña | Nombre y teléfono editables; el correo es solo lectura (`PATCH /users/me` da 400 si llega `email`); cambiar contraseña | `/users/me`, `/users/me/password` |
 | Direcciones | Crear, editar, eliminar y marcar como predeterminada | `/users/me/addresses`, `/default-address` |
 | Lista de deseos | Precio (con el anterior tachado si está en oferta 🆕), disponibilidad, añadir al carrito y quitar (máximo 100) | `/users/me/wishlist-items` (`offer`) |
-| Avisos de reposición | Leer, marcar como leídos y preferencia de correo | `/users/me/restock-alerts…`, `/restock-email-preference` |
+| Preferencia de avisos | Recibir o no los avisos de reposición por correo, en Datos personales | `/users/me/restock-email-preference` |
 | Mis reseñas | Pendientes de reseñar (1–5 estrellas, título 🆕 y comentario) y mis reseñas (editar, borrar y motivo si están ocultas) | `/users/me/reviewable-products`, `/users/me/reviews` |
 
 ### T29–T31 · Contacto, ayuda y boletín
