@@ -38,7 +38,7 @@ Una entrega está terminada cuando se cumplen **todos** estos puntos, además de
 |---|---|---|---|---|
 | E0 | Base del proyecto | — | — | Terminada |
 | E1 | Capa de API y sesión | — | E0 | Terminada |
-| E2 | Estructura de la tienda | Cabecera, pie, 404, error | E1 | Lista |
+| E2 | Estructura de la tienda | Cabecera, pie, 404, error | E1 | Terminada |
 | E3 | Acceso | T14–T17 | E2 | Lista |
 | E4 | Carrito | T18 | E3 | Lista |
 | E5 | Catálogo | T2–T8 | E4 | Lista |
@@ -103,6 +103,12 @@ La tienda va primero porque es lo que ven los clientes. Desde E13, la administra
 3. El menú de cuenta muestra, según la sesión: iniciar sesión o crear cuenta (visitante); cuenta, pedidos, lista y cerrar sesión (cliente); y además el enlace al panel (`ADMIN`).
 4. Al suscribirse al boletín, el formulario se sustituye por "Revisa tu correo. Te enviamos un enlace para confirmar la suscripción; vence en 7 días." (la API responde siempre 202).
 5. Una ruta inexistente muestra la página 404, y un error al cargar muestra el error genérico con "Código de referencia".
+
+**Cómo quedó (E2):**
+- El bloque oscuro del boletín (`NewsletterSection`, en `shared/domain/newsletter/`) está construido y probado, pero **no va en el pie**: los prototipos solo lo muestran en el inicio, así que lo coloca la entrega E7. El criterio 4 se comprueba sobre ese componente.
+- `GET /users/me/restock-alerts/unread-count` no se usa: los avisos de reposición llegan por correo y la campana se quitó (decisión del usuario, ver `guia-de-diseno.md`).
+- El contador del carrito (`GET /carts/me`) llega con E4: `StoreHeader` ya acepta `cartCount`.
+- `/` muestra una portada provisional hasta E7.
 
 ## E3 · Acceso (T14–T17)
 

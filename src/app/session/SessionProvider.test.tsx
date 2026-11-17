@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
+import { useState } from 'react'
 
 import { getAccessToken, setAccessToken } from '@/shared/api/access-token'
 import { httpClient } from '@/shared/api/http-client'
@@ -240,25 +241,38 @@ describe('SessionProvider edge cases', () => {
         ),
       ),
     )
-    let signInFn: ReturnType<typeof useSession>['signIn'] | undefined
-    function Capture() {
-      signInFn = useSession().signIn
-      return null
+    function SignInButton() {
+      const { signIn } = useSession()
+      const [failure, setFailure] = useState<number | null>(null)
+      return (
+        <>
+          <button
+            onClick={() =>
+              signIn({ access_token: 'new', token_type: 'Bearer', expires_in: 900 }).catch(
+                (error: { status: number }) => setFailure(error.status),
+              )
+            }
+          >
+            Entrar
+          </button>
+          <p>failure: {failure ?? 'none'}</p>
+        </>
+      )
     }
     render(
       <QueryClientProvider client={new QueryClient()}>
         <SessionProvider navigate={vi.fn()}>
           <Probe />
-          <Capture />
+          <SignInButton />
         </SessionProvider>
       </QueryClientProvider>,
     )
     await screen.findByText('status: anonymous')
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined)
 
-    await expect(
-      signInFn!({ access_token: 'new', token_type: 'Bearer', expires_in: 900 }),
-    ).rejects.toMatchObject({ status: 503 })
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }))
+
+    expect(await screen.findByText('failure: 503')).toBeInTheDocument()
     consoleError.mockRestore()
 
     expect(getAccessToken()).toBeNull()
