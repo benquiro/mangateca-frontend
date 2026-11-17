@@ -28,6 +28,7 @@ function serverSignsIn() {
     http.get('/api/v1/auth/me', () =>
       signedIn ? HttpResponse.json(CUSTOMER) : problem(401, { type: 'about:blank' }),
     ),
+    http.get('/api/v1/carts/me', () => HttpResponse.json({ items: [], totalQuantity: 0 })),
   )
 }
 

@@ -1,0 +1,47 @@
+import { BookOpen } from 'lucide-react'
+
+import { cn } from '@/shared/lib/utils'
+
+const SIZES = {
+  thumb: 'w-10',
+  sm: 'w-20',
+  md: 'w-36',
+  lg: 'w-56',
+} as const
+
+interface ProductCoverProps {
+  /** `null` or missing: the product has no cover, so a neutral box takes its place. */
+  coverUrl?: string | null
+  size?: keyof typeof SIZES
+  /** Sold out or withdrawn products fade. */
+  dimmed?: boolean
+  className?: string
+}
+
+/** Cover in 2:3 with a neutral outline. Decorative: the product name always sits next to it. */
+export function ProductCover({
+  coverUrl,
+  size = 'sm',
+  dimmed = false,
+  className,
+}: ProductCoverProps) {
+  return (
+    <div
+      aria-hidden="true"
+      className={cn(
+        'relative aspect-[2/3] shrink-0 overflow-hidden rounded-sm bg-muted shadow-border',
+        SIZES[size],
+        dimmed && 'opacity-50',
+        className,
+      )}
+    >
+      {coverUrl ? (
+        <img src={coverUrl} alt="" loading="lazy" className="size-full object-cover" />
+      ) : (
+        <span className="grid size-full place-items-center text-muted-foreground">
+          <BookOpen className="size-1/3" />
+        </span>
+      )}
+    </div>
+  )
+}

@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router'
 
+import { useCart } from '@/features/cart'
 import { Button } from '@/shared/ui/button'
 
 import { AnnouncementBar, StoreHeader } from './store/StoreHeader'
@@ -7,6 +8,7 @@ import { StoreFooter } from './store/StoreFooter'
 
 /** Store pages: skip link, announcement bar, header, content and footer. */
 export function StoreLayout() {
+  const cart = useCart()
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip">
       <Button
@@ -16,7 +18,7 @@ export function StoreLayout() {
         <a href="#main">Saltar al contenido</a>
       </Button>
       <AnnouncementBar />
-      <StoreHeader />
+      <StoreHeader cartCount={cart.data?.totalQuantity} />
       <main
         id="main"
         tabIndex={-1}

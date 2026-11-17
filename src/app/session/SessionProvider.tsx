@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
+import { mergeVisitorCartInto } from '@/features/cart'
 import { onSessionExpired, setAccessToken } from '@/shared/api/access-token'
 import { logout, me } from '@/shared/api/generated/endpoints/auth/auth'
 import type { TokenResponse, UserResponse } from '@/shared/api/generated/model'
@@ -67,18 +68,23 @@ export function SessionProvider({ children, navigate = reloadTo }: SessionProvid
     [anonymous, navigate],
   )
 
-  const signIn = useCallback(async (token: TokenResponse) => {
-    epoch.current += 1
-    setAccessToken(token.access_token)
-    try {
-      const account = await me()
-      setUser(account)
-      setStatus('authenticated')
-    } catch (error) {
-      setAccessToken(null)
-      throw error
-    }
-  }, [])
+  const signIn = useCallback(
+    async (token: TokenResponse) => {
+      epoch.current += 1
+      setAccessToken(token.access_token)
+      try {
+        const account = await me()
+        // The visitor's cart joins the account before the screens ask for it, so they never see the old one.
+        await mergeVisitorCartInto(queryClient)
+        setUser(account)
+        setStatus('authenticated')
+      } catch (error) {
+        setAccessToken(null)
+        throw error
+      }
+    },
+    [queryClient],
+  )
 
   const signOut = useCallback(async () => {
     epoch.current += 1
