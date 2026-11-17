@@ -1,0 +1,20 @@
+# Mangateca frontend
+
+Mangateca storefront and admin. Vite + React + TypeScript, Tailwind v4, shadcn/ui, TanStack Query.
+
+Specification and delivery plan: [`docs/README.md`](docs/README.md).
+
+## Requirements
+
+- Node 26 (`.nvmrc`) and npm
+- Local backend (`make up` in `mangateca-backend`) listening on `http://localhost:8080`
+
+## Scripts
+
+| Script                            | What it does                                                            |
+| --------------------------------- | ----------------------------------------------------------------------- |
+| `npm run dev`                     | Dev server at `http://localhost:5173`; `/api` is proxied to the backend |
+| `npm run build`                   | Type-check and build to `dist/`                                         |
+| `npm run test`                    | Vitest (jsdom, Testing Library, MSW)                                    |
+| `npm run lint` / `npm run format` | ESLint / Prettier                                                       |
+| `npm run api:generate`            | Generate the API client from `api/openapi.json` (from E1)               |
