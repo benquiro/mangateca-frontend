@@ -1,0 +1,938 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mangateca · Producto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+<style type="text/tailwindcss">
+  @theme inline {
+    --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-brand-ink: var(--brand-ink);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-accent: var(--accent);
+    --color-destructive: var(--destructive);
+    --color-warning: var(--warning);
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --ease-out-soft: cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  :root {
+    --radius: 0.625rem;
+    --background: oklch(0.985 0.002 170);
+    --foreground: oklch(0.18 0.01 170);
+    --card: oklch(1 0 0);
+    --primary: #4EBA9D;
+    --primary-foreground: oklch(0.24 0.04 170);
+    --brand-ink: oklch(0.45 0.08 170);
+    --muted: oklch(0.955 0.006 170);
+    --muted-foreground: oklch(0.47 0.01 170);
+    --accent: oklch(0.95 0.02 170);
+    --destructive: oklch(0.55 0.2 27);
+    --warning: oklch(0.5 0.13 60);
+    --border: oklch(0.91 0.006 170);
+    --input: oklch(0.88 0.006 170);
+    --ring: oklch(0.45 0.08 170);
+    --shadow-border:
+      0 0 0 1px oklch(0 0 0 / 0.06), 0 1px 2px -1px oklch(0 0 0 / 0.06), 0 2px 4px 0 oklch(0 0 0 / 0.04);
+    --shadow-border-hover:
+      0 0 0 1px oklch(0 0 0 / 0.08), 0 1px 2px -1px oklch(0 0 0 / 0.08), 0 2px 4px 0 oklch(0 0 0 / 0.06);
+    --shadow-lift:
+      0 0 0 1px oklch(0 0 0 / 0.04), 0 12px 24px -8px oklch(0 0 0 / 0.18), 0 4px 8px -4px oklch(0 0 0 / 0.1);
+    --image-outline: oklch(0 0 0 / 0.1);
+  }
+
+  @layer base {
+    * { @apply border-border; }
+    body { @apply bg-background text-foreground font-sans antialiased; }
+    :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+    .scroller :focus-visible { outline-offset: -2px; }
+  }
+
+  @layer components {
+    .btn {
+      @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-semibold h-10 px-4 select-none
+             transition-[background-color,color,box-shadow,scale] duration-150 ease-out
+             motion-safe:active:scale-[0.96] disabled:pointer-events-none disabled:opacity-40;
+    }
+    .btn-primary { @apply bg-primary text-primary-foreground hover:bg-[color-mix(in_oklab,var(--primary)_88%,white)]; box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.25), 0 1px 2px oklch(0 0 0 / 0.12); }
+    .btn-outline { @apply bg-card text-foreground hover:bg-accent; box-shadow: var(--shadow-border); }
+    .btn-outline:hover { box-shadow: var(--shadow-border-hover); }
+    .btn-ghost { @apply text-foreground hover:bg-accent; }
+    .btn-icon { @apply size-10 px-0; }
+    .btn-sm { @apply h-9 px-3; }
+    .surface { box-shadow: var(--shadow-border); transition: box-shadow 200ms ease-out; }
+    .surface-hover:hover { box-shadow: var(--shadow-border-hover); }
+    .icon { @apply size-[1.125rem] shrink-0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .eyebrow { @apply text-xs font-bold uppercase tracking-[0.08em] text-brand-ink; }
+
+    /* Book cover: square corners, neutral image outline, manga halftone. */
+    .cover { position: relative; overflow: hidden; aspect-ratio: 2 / 3; outline: 1px solid var(--image-outline); outline-offset: -1px; }
+    .cover::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background-image: radial-gradient(oklch(1 0 0 / 0.16) 1px, transparent 1.6px);
+      background-size: 7px 7px;
+      mask-image: linear-gradient(200deg, black 0%, transparent 55%);
+    }
+    .cover::after { /* spine highlight */
+      content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 6%;
+      background: linear-gradient(90deg, oklch(0 0 0 / 0.22), oklch(1 0 0 / 0.08) 60%, transparent);
+    }
+
+    /* Swap two icons with the contextual icon animation. */
+    .swap { display: grid; }
+    .swap > * { grid-area: 1 / 1; transition: opacity 300ms var(--ease-out-soft), scale 300ms var(--ease-out-soft), filter 300ms var(--ease-out-soft); }
+    .swap .on { opacity: 0; scale: 0.25; filter: blur(4px); }
+    [aria-pressed="true"] .swap .on, .is-done .swap .on { opacity: 1; scale: 1; filter: none; }
+    [aria-pressed="true"] .swap .off, .is-done .swap .off { opacity: 0; scale: 0.25; filter: blur(4px); }
+  }
+
+  /* Book card lift */
+  .book-cover { transition: translate 300ms var(--ease-out-soft), box-shadow 300ms var(--ease-out-soft); box-shadow: 0 1px 2px oklch(0 0 0 / 0.08); }
+  .book:hover .book-cover, .book:focus-within .book-cover { translate: 0 -6px; box-shadow: var(--shadow-lift); }
+  .book .fav { opacity: 0; translate: 0 -4px; transition: opacity 200ms ease-out, translate 200ms ease-out, background-color 150ms ease-out; }
+  .book:hover .fav, .book:focus-within .fav, .book .fav[aria-pressed="true"] { opacity: 1; translate: 0 0; }
+
+  /* Carousel edge fades */
+  .scroller { scrollbar-width: none; }
+  .scroller::-webkit-scrollbar { display: none; }
+  .scroller[data-fade~="end"] { mask-image: linear-gradient(to right, black calc(100% - 72px), transparent); }
+  .scroller[data-fade~="start"] { mask-image: linear-gradient(to right, transparent, black 72px); }
+  .scroller[data-fade~="start"][data-fade~="end"] { mask-image: linear-gradient(to right, transparent, black 72px, black calc(100% - 72px), transparent); }
+
+  /* Genre tiles: covers fan out on hover */
+  .tile .mini { transition: translate 400ms var(--ease-out-soft), rotate 400ms var(--ease-out-soft); }
+  .tile:hover .mini-1 { translate: -18px -6px; rotate: -14deg; }
+  .tile:hover .mini-2 { translate: 0 -12px; rotate: 0deg; }
+  .tile:hover .mini-3 { translate: 18px -6px; rotate: 14deg; }
+
+  /* Header state */
+  #site-header { transition: box-shadow 200ms ease-out, background-color 200ms ease-out; }
+  #site-header.scrolled { box-shadow: 0 1px 0 var(--border), 0 8px 24px -16px oklch(0 0 0 / 0.25); }
+
+  /* Genres popover */
+  .menu-panel { opacity: 0; translate: 0 -6px; pointer-events: none; transition: opacity 150ms ease-out, translate 150ms ease-out; }
+  .menu:hover .menu-panel, .menu:focus-within .menu-panel { opacity: 1; translate: 0 0; pointer-events: auto; }
+
+  /* Toast */
+  #toast { opacity: 0; translate: 0 12px; scale: 0.98; pointer-events: none; transition: opacity 250ms var(--ease-out-soft), translate 250ms var(--ease-out-soft), scale 250ms var(--ease-out-soft); }
+  #toast.show { opacity: 1; translate: 0 0; scale: 1; pointer-events: auto; }
+  @keyframes bump { 0% { scale: 1; } 40% { scale: 1.35; } 100% { scale: 1; } }
+  .bump { animation: bump 400ms var(--ease-out-soft); }
+
+  /* Hero slide crossfade */
+  .hero-text, .hero-art { transition: opacity 300ms ease-out, translate 300ms var(--ease-out-soft); }
+  .hero-out .hero-text { opacity: 0; translate: 0 8px; }
+  .hero-out .hero-art { opacity: 0; translate: 16px 0; }
+  .hero-cover { transition: rotate 500ms var(--ease-out-soft), translate 500ms var(--ease-out-soft); }
+  .hero-art:hover .hc-1 { rotate: -12deg; translate: -16px 4px; }
+  .hero-art:hover .hc-3 { rotate: 12deg; translate: 16px 4px; }
+  .hero-art:hover .hc-2 { translate: 0 -8px; }
+  .dot { transition: width 300ms var(--ease-out-soft), background-color 200ms ease-out; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .scroller { scroll-behavior: smooth; }
+    .reveal { opacity: 0; translate: 0 20px; transition: opacity 700ms ease-out, translate 700ms var(--ease-out-soft); }
+    .reveal.in { opacity: 1; translate: 0 0; }
+    .stagger > * { opacity: 0; translate: 0 12px; animation: enter 600ms var(--ease-out-soft) forwards; }
+    .stagger > *:nth-child(2) { animation-delay: 100ms; }
+    .stagger > *:nth-child(3) { animation-delay: 200ms; }
+    .stagger > *:nth-child(4) { animation-delay: 300ms; }
+    @keyframes enter { to { opacity: 1; translate: 0 0; } }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .book:hover .book-cover, .book:focus-within .book-cover { translate: none; }
+    .tile:hover .mini, .hero-art:hover .hero-cover { translate: none; rotate: none; }
+  }
+
+  /* ---------- Catalog ---------- */
+  .check { appearance: none; display: grid; place-content: center; width: 1rem; height: 1rem; flex-shrink: 0; border-radius: 0.25rem;
+    border: 1px solid var(--input); background: var(--card); transition: background-color 150ms ease-out, border-color 150ms ease-out; }
+  .check::before { content: ""; width: 0.625rem; height: 0.625rem; scale: 0; transition: scale 150ms var(--ease-out-soft);
+    background: var(--primary-foreground); clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%); }
+  .check:checked { background: var(--primary); border-color: var(--primary); }
+  .check:checked::before { scale: 1; }
+  .check[type="radio"] { border-radius: 9999px; }
+  .check[type="radio"]::before { clip-path: circle(50%); width: 0.4rem; height: 0.4rem; }
+  .check:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+  .switch { appearance: none; position: relative; width: 2.25rem; height: 1.25rem; flex-shrink: 0; border-radius: 9999px;
+    background: var(--input); transition: background-color 200ms ease-out; }
+  .switch::before { content: ""; position: absolute; top: 2px; inset-inline-start: 2px; width: 1rem; height: 1rem; border-radius: 9999px;
+    background: white; box-shadow: 0 1px 2px oklch(0 0 0 / 0.2); transition: translate 200ms var(--ease-out-soft); }
+  .switch:checked { background: var(--primary); }
+  .switch:checked::before { translate: 1rem 0; }
+  .switch:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+  .facet > summary { list-style: none; cursor: pointer; }
+  .facet > summary::-webkit-details-marker { display: none; }
+  .facet .chev { transition: rotate 200ms var(--ease-out-soft); }
+  .facet[open] .chev { rotate: 180deg; }
+
+  .field { @apply h-9 w-full rounded-md border border-input bg-background px-3 text-sm transition-[box-shadow] duration-150
+           placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-foreground/10; }
+
+  .results { transition: opacity 200ms ease-out; }
+  .results.loading { opacity: 0.4; }
+  .page-btn[aria-current="page"] { background: var(--foreground); color: var(--background); box-shadow: none; }
+
+  /* ---------- Series ---------- */
+  .stack { position: relative; width: 76%; }
+  .stack > .back { position: absolute; inset: 0; outline: 1px solid var(--image-outline); outline-offset: -1px;
+    transition: translate 400ms var(--ease-out-soft); }
+  .stack > .b1 { translate: 13% 0; scale: 0.93; z-index: 1; }
+  .stack > .b2 { translate: 25% 0; scale: 0.86; z-index: 0; }
+  .stack > .front { position: relative; z-index: 2; box-shadow: 6px 0 10px -6px oklch(0 0 0 / 0.35); }
+  .series-card:hover .b1, .series-card:focus-visible .b1 { translate: 17% 0; }
+  .series-card:hover .b2, .series-card:focus-visible .b2 { translate: 33% 0; }
+  .series-card:hover .name { text-decoration: underline; text-underline-offset: 4px; }
+  @media (prefers-reduced-motion: reduce) { .stack > .back { transition: none; } }
+
+  .letter { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: var(--radius-md); font-size: 0.8125rem; font-weight: 700;
+    color: var(--foreground); transition: background-color 150ms ease-out; }
+  .letter:hover { background: var(--accent); }
+  .letter[aria-disabled="true"] { color: var(--input); pointer-events: none; }
+  .type-chip { display: inline-flex; align-items: center; height: 2rem; padding-inline: 0.875rem; border-radius: 9999px; font-size: 0.8125rem; font-weight: 600;
+    color: var(--muted-foreground); background: var(--card); box-shadow: var(--shadow-border); transition: background-color 150ms ease-out, color 150ms ease-out, box-shadow 150ms ease-out; }
+  .type-chip:hover { color: var(--foreground); box-shadow: var(--shadow-border-hover); }
+  .type-chip[aria-pressed="true"] { background: var(--foreground); color: var(--background); box-shadow: none; }
+  .clamp-3 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  .clamp-3.open { display: block; }
+  .vol-grid { transition: opacity 200ms ease-out; }
+
+
+  /* ---------- Admin ---------- */
+  :root { --chart: #2E9A7E; }
+  .admin-link { display: flex; align-items: center; gap: 0.75rem; height: 2.25rem; padding-inline: 0.75rem; border-radius: var(--radius-md);
+    font-size: 0.875rem; font-weight: 600; color: var(--muted-foreground); transition: background-color 150ms ease-out, color 150ms ease-out; }
+  .admin-link:hover { background: var(--accent); color: var(--foreground); }
+  .admin-link[aria-current="page"] { background: var(--muted); color: var(--foreground); }
+  .admin-link .count { margin-inline-start: auto; min-width: 1.25rem; height: 1.25rem; padding-inline: 0.375rem; border-radius: 9999px; display: grid; place-items: center;
+    background: var(--foreground); color: var(--background); font-size: 0.6875rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .nav-group { padding-inline: 0.75rem; margin-top: 1.5rem; margin-bottom: 0.375rem; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-foreground); }
+  .seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--radius-lg); background: var(--muted); }
+  .seg button { height: 2rem; padding-inline: 0.875rem; border-radius: calc(var(--radius-lg) - 3px); font-size: 0.8125rem; font-weight: 600; color: var(--muted-foreground); transition: background-color 150ms ease-out, color 150ms ease-out, box-shadow 150ms ease-out; }
+  .seg button:hover { color: var(--foreground); }
+  .seg button[aria-pressed="true"] { background: var(--card); color: var(--foreground); box-shadow: var(--shadow-border); }
+  .seg button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .bar { fill: var(--chart); transition: opacity 150ms ease-out; }
+  .chart:has(.hit:hover) .bar { opacity: 0.45; }
+  .chart .col:has(.hit:hover) .bar, .chart .col.focus .bar { opacity: 1; }
+  .hit { fill: transparent; cursor: default; }
+  .tip { pointer-events: none; opacity: 0; translate: 0 4px; transition: opacity 120ms ease-out, translate 120ms ease-out; }
+  .tip.show { opacity: 1; translate: 0 0; }
+  .dtable th, .dtable td { padding-block: 0.625rem; }
+  .row-link { transition: background-color 150ms ease-out; }
+  .row-link:hover { background: var(--muted); }
+  .stock-pill { display: inline-flex; align-items: center; gap: 0.375rem; height: 1.5rem; padding-inline: 0.5rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: no-preference) {
+    .enter { animation: fade-up 300ms var(--ease-out-soft); }
+    @keyframes fade-up { from { opacity: 0; translate: 0 8px; } }
+  }
+  .tool-input, .tool-select { height: 2.25rem; border: 1px solid var(--input); border-radius: var(--radius-md); background: var(--card); padding-inline: 0.75rem; font-size: 0.8125rem; transition: box-shadow 150ms; }
+  .tool-input { width: 100%; }
+  .tool-input-icon { padding-inline-start: 2.25rem; }
+  .sort-btn { display: inline-flex; align-items: center; gap: 0.25rem; height: 1.75rem; padding-inline: 0.5rem; border-radius: var(--radius-sm); font-weight: 600; color: inherit; transition: background-color 150ms ease-out, color 150ms ease-out; }
+  .sort-btn:hover { background: var(--muted); color: var(--foreground); }
+  .sort-btn[data-dir="asc"], .sort-btn[data-dir="desc"] { color: var(--foreground); }
+  .sort-btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+  .sort-btn:hover svg { opacity: 0.6; }
+  .sort-btn[data-dir="asc"] svg, .sort-btn[data-dir="desc"] svg { opacity: 1; }
+  .tool-input::placeholder { color: var(--muted-foreground); }
+  .tool-select { appearance: none; padding-inline-end: 2rem; font-weight: 600; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7471' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.625rem center; background-size: 0.875rem; }
+  .tool-input:focus-visible, .tool-select:focus-visible { outline: none; box-shadow: 0 0 0 4px color-mix(in oklab, var(--foreground) 10%, transparent); }
+  .chip-toggle { display: inline-flex; align-items: center; gap: 0.5rem; height: 2.25rem; padding-inline: 0.75rem; border-radius: var(--radius-md); background: var(--card); box-shadow: var(--shadow-border); font-size: 0.8125rem; font-weight: 600; cursor: pointer; }
+  .chip-toggle:has(input:checked) { box-shadow: 0 0 0 1.5px var(--foreground); }
+  .row-link:focus-within { background: var(--muted); }
+  .row-link a:focus-visible { outline: none; }
+  .row-link:has(a:focus-visible) { outline: 2px solid var(--ring); outline-offset: -2px; }
+
+  /* ---------- Product form ---------- */
+  .label { display: block; font-size: 0.8125rem; font-weight: 600; margin-bottom: 0.375rem; }
+  .label .opt { font-weight: 500; color: var(--muted-foreground); }
+  .field { width: 100%; height: 2.5rem; border: 1px solid var(--input); border-radius: var(--radius-md); background: var(--background); padding-inline: 0.75rem; font-size: 0.875rem; transition: box-shadow 150ms, border-color 150ms; }
+  .field::placeholder { color: var(--muted-foreground); }
+  .field:focus-visible, .combo:focus-within { outline: none; box-shadow: 0 0 0 4px color-mix(in oklab, var(--foreground) 10%, transparent); }
+  .field[aria-invalid="true"], .combo[aria-invalid="true"] { border-color: var(--destructive); }
+  textarea.field { height: auto; min-height: 9rem; padding-block: 0.625rem; line-height: 1.6; resize: vertical; }
+  select.field { appearance: none; padding-inline-end: 2.25rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7471' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 1rem; }
+  .field-prefix { position: relative; }
+  .field-prefix > span { position: absolute; inset-block: 0; inset-inline-start: 0.75rem; display: grid; place-items: center; font-size: 0.875rem; color: var(--muted-foreground); pointer-events: none; }
+  .field-prefix > .field { padding-inline-start: 1.5rem; }
+  .hint { margin-top: 0.375rem; font-size: 0.75rem; color: var(--muted-foreground); }
+  .error { margin-top: 0.375rem; font-size: 0.75rem; font-weight: 600; color: var(--destructive); }
+  .panel { background: var(--card); border-radius: 1rem; box-shadow: var(--shadow-border); padding: 1.5rem; }
+  .panel-title { font-size: 0.9375rem; font-weight: 700; }
+  .tabs { display: flex; gap: 1.5rem; border-bottom: 1px solid var(--border); }
+  .tabs button { position: relative; height: 2.75rem; display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; font-weight: 600; color: var(--muted-foreground); transition: color 150ms ease-out; }
+  .tabs button:hover { color: var(--foreground); }
+  .tabs button[aria-selected="true"] { color: var(--foreground); }
+  .tabs button[aria-selected="true"]::after { content: ""; position: absolute; inset-inline: 0; bottom: -1px; height: 2px; border-radius: 2px; background: var(--foreground); }
+  .tabs button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 4px; }
+  .tag { display: inline-flex; align-items: center; gap: 0.25rem; height: 1.75rem; padding-inline: 0.625rem 0.375rem; border-radius: 9999px; background: var(--muted); font-size: 0.8125rem; font-weight: 600; }
+  .tag button { display: grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 9999px; color: var(--muted-foreground); }
+  .tag button:hover { background: var(--border); color: var(--foreground); }
+  .combo { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; min-height: 2.5rem; padding: 0.375rem 0.5rem; border: 1px solid var(--input); border-radius: var(--radius-md); background: var(--background); transition: box-shadow 150ms; }
+  .combo input { flex: 1; min-width: 8rem; height: 1.75rem; background: transparent; font-size: 0.875rem; outline: none; }
+  .combo input::placeholder { color: var(--muted-foreground); }
+  .combo-list { position: absolute; z-index: 20; inset-inline: 0; top: calc(100% + 4px); max-height: 15rem; overflow-y: auto; padding: 0.375rem; border-radius: var(--radius-lg); background: var(--card); box-shadow: var(--shadow-lift); }
+  .combo-list [role="option"] { display: flex; align-items: center; justify-content: space-between; height: 2.25rem; padding-inline: 0.625rem; border-radius: var(--radius-md); font-size: 0.875rem; cursor: pointer; }
+  .combo-list [role="option"][aria-selected="true"], .combo-list [role="option"]:hover { background: var(--accent); }
+  .pick { display: inline-flex; align-items: center; height: 2rem; padding-inline: 0.75rem; border-radius: 9999px; font-size: 0.8125rem; font-weight: 600; background: var(--card); box-shadow: var(--shadow-border); cursor: pointer; transition: background-color 150ms, box-shadow 150ms, color 150ms; }
+  .pick:hover { box-shadow: var(--shadow-border-hover); }
+  .pick:has(input:checked) { background: var(--foreground); color: var(--background); box-shadow: none; }
+  .pick:has(input:focus-visible) { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .pick input { position: absolute; opacity: 0; pointer-events: none; }
+  .type-opt { flex: 1; display: flex; align-items: center; justify-content: center; height: 2.5rem; border-radius: var(--radius-md); font-size: 0.875rem; font-weight: 600; background: var(--card); box-shadow: var(--shadow-border); cursor: pointer; transition: box-shadow 150ms; }
+  .type-opt:has(input:checked) { box-shadow: 0 0 0 2px var(--foreground); }
+  .type-opt:has(input:focus-visible) { outline: 2px solid var(--ring); outline-offset: 3px; }
+  .type-opt input { position: absolute; opacity: 0; pointer-events: none; }
+  .reveal-field { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 300ms var(--ease-out-soft), opacity 200ms ease-out; }
+  .reveal-field > div { min-height: 0; overflow: hidden; padding: 4px; margin: -4px; }
+  .reveal-field.open { grid-template-rows: 1fr; opacity: 1; }
+  .savebar { position: sticky; bottom: 1rem; z-index: 30; translate: 0 calc(100% + 1.5rem); opacity: 0; pointer-events: none; transition: translate 300ms var(--ease-out-soft), opacity 200ms ease-out; }
+  .savebar.show { translate: 0 0; opacity: 1; pointer-events: auto; }
+  dialog.modal { margin: auto; width: min(26rem, calc(100% - 2rem)); border-radius: 1rem; background: var(--card); color: var(--foreground); padding: 1.75rem; box-shadow: var(--shadow-lift); }
+  dialog.modal::backdrop { background: oklch(0.18 0.01 170 / 0.4); }
+  .btn-danger { background: oklch(0.55 0.2 27); color: white; }
+  .btn-danger:hover { background: oklch(0.5 0.2 27); }
+  #toast { position: fixed; bottom: 1.5rem; inset-inline-end: 1.5rem; z-index: 50; opacity: 0; translate: 0 8px; pointer-events: none; transition: opacity 200ms ease-out, translate 200ms ease-out; }
+  #toast.show { opacity: 1; translate: 0 0; pointer-events: auto; }
+  @media (prefers-reduced-motion: no-preference) {
+    dialog.modal[open] { animation: modal-in 200ms var(--ease-out-soft); }
+    @keyframes modal-in { from { opacity: 0; scale: 0.96; } }
+  }
+</style>
+</head>
+<body class="min-h-dvh overflow-x-clip">
+
+<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 btn btn-primary">Saltar al contenido</a>
+
+<div class="grid min-h-dvh grid-cols-[15rem_minmax(0,1fr)]">
+  <!-- Admin navigation -->
+  <aside class="sticky top-0 flex h-dvh flex-col border-e bg-card">
+    <a href="16-admin-panel.html" class="flex items-center gap-2.5 px-5 pt-5 pb-2">
+      <svg viewBox="0 0 200 200" class="size-8" aria-hidden="true"><use href="#logo"/></svg>
+      <span class="text-lg font-extrabold tracking-tight">Mangateca</span>
+      <span class="rounded-sm bg-muted px-1.5 py-0.5 text-[0.6875rem] font-bold text-muted-foreground">Admin</span>
+    </a>
+    <nav aria-label="Administración" class="flex-1 overflow-y-auto px-3 pb-4" id="admin-nav"></nav>
+    <div class="border-t p-3">
+      <a href="03-inicio.html" class="admin-link"><svg class="icon size-4" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Ver la tienda
+        <svg class="icon ms-auto size-3.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+      <div class="mt-2 flex items-center gap-3 px-3 py-2">
+        <span class="grid size-8 shrink-0 place-items-center rounded-full bg-accent text-xs font-bold text-brand-ink">MP</span>
+        <div class="min-w-0 flex-1">
+          <p class="truncate text-[0.8125rem] font-semibold">Martina Pérez</p>
+          <p class="truncate text-xs text-muted-foreground">admin@mangateca.cl</p>
+        </div>
+        <a href="09-acceso.html" class="btn btn-ghost btn-icon size-8 text-muted-foreground" aria-label="Cerrar sesión"><svg class="icon size-4" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></a>
+      </div>
+    </div>
+  </aside>
+
+  <main id="main" class="min-w-0 px-10 pt-8 pb-16"></main>
+</div>
+
+<dialog id="confirm" class="modal" aria-labelledby="confirm-title"></dialog>
+<div id="toast" role="status" class="flex w-80 items-center gap-3 rounded-xl bg-card p-3 shadow-[var(--shadow-lift)]">
+  <span class="grid size-8 shrink-0 place-items-center rounded-full bg-accent text-brand-ink"><svg class="icon size-4" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+  <p class="min-w-0 flex-1 text-[0.8125rem]"></p>
+</div>
+
+<svg width="0" height="0" class="absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 200 200">
+    <path d="M100 24 C56 24 24 54 24 90 C24 116 42 138 68 148 L60 176 L92 150 C95 150.3 97.5 150.5 100 150.5 C144 150.5 176 120.5 176 90 C176 54 144 24 100 24 Z" fill="#4EBA9D"/>
+    <g transform="translate(100,92)">
+      <path d="M-36 -22 L-2 -28 L-2 24 L-36 30 C-39 30.5 -42 28 -42 25 L-42 -14 C-42 -18 -39 -21.5 -36 -22 Z" fill="#F4F1EA"/>
+      <path d="M36 -22 L2 -28 L2 24 L36 30 C39 30.5 42 28 42 25 L42 -14 C42 -18 39 -21.5 36 -22 Z" fill="#FFFFFF"/>
+      <line x1="-32" y1="-8" x2="-8" y2="-11" stroke="#4EBA9D" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="-32" y1="2" x2="-8" y2="-1" stroke="#4EBA9D" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="-32" y1="12" x2="-14" y2="9" stroke="#4EBA9D" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="18" cy="-6" r="9" fill="#F2A93B"/>
+      <path d="M12 -2 L18 -10 L24 -2 Z" fill="#ffffff"/>
+    </g>
+    <g transform="translate(158,42)"><path d="M0 -10 L2.5 -2.5 L10 0 L2.5 2.5 L0 10 L-2.5 2.5 L-10 0 L-2.5 -2.5 Z" fill="#E85D5D"/></g>
+    <g transform="translate(30,140)"><circle r="5" fill="#FFC94A"/></g>
+  </symbol>
+</svg>
+<script>
+  /* ---------- Mock data (visual only) ---------- */
+  const C = {
+    teal: ['#4EBA9D', '#1F5E4D'], red: ['#E85D5D', '#7A2424'], blue: ['#7FA7D9', '#2F4C78'],
+    amber: ['#F2A93B', '#8A5512'], indigo: ['#5A6FD6', '#232E73'], ink: ['#4A4945', '#121211'],
+    pink: ['#C46BAE', '#5C2550'], green: ['#6BBF73', '#24572A'], sand: ['#B8A587', '#4F4636'],
+    wine: ['#9E4747', '#2B1010'], gold: ['#D9C36B', '#6B5A1C'], sky: ['#5BB6D9', '#1D4F66'],
+  };
+  // Admin thumbnails show only the cover art: no mock title or volume drawn on top.
+  function cover(title, vol, [c1, c2]) {
+    return `<div class="cover" style="background:linear-gradient(160deg,${c1},${c2})" aria-hidden="true"></div>`;
+  }
+  /* ---------- Admin navigation (shared by every admin page) ---------- */
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const clp = (n) => n.toLocaleString('es-CL');
+  const I = (d) => `<svg class="icon size-4" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const NAV = [
+    [null, [['Panel', '16-admin-panel.html', '<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>', 0, 'panel']]],
+    ['Catálogo', [
+      ['Productos', '17-admin-productos.html', '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>'],
+      ['Inventario', '19-admin-inventario.html', '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>'],
+      ['Series', '25-admin-series.html', '<path d="M4 19V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v14M9 19V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v12"/><path d="m14.5 6.6 2.9-.8a1 1 0 0 1 1.2.7l2.9 11.6a1 1 0 0 1-.7 1.2l-2.9.8M3 19h18"/>'],
+      ['Clasificaciones', '24-admin-clasificaciones.html', '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>'],
+      ['Colecciones', '26-admin-colecciones.html', '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>'],
+    ]],
+    ['Ventas', [
+      ['Pedidos', '20-admin-pedidos.html', '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/>', 8],
+      ['Devoluciones', '22-admin-devoluciones.html', '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>', 2],
+    ]],
+    ['Clientes', [
+      ['Usuarios', '27-admin-usuarios.html', '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>'],
+      ['Reseñas', '23-admin-resenas.html', '<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/>'],
+      ['Mensajes', '29-admin-mensajes.html', '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>', 3],
+      ['Boletín', '30-admin-boletin.html', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'],
+    ]],
+    ['Sistema', [
+      ['Auditoría', '31-admin-auditoria.html', '<path d="M12 8v4l3 3"/><path d="M3.1 11a9 9 0 1 1 .5 4M3 4v5h5"/>'],
+    ]],
+  ];
+  const CURRENT = 'Productos';
+  document.getElementById('admin-nav').innerHTML = NAV.map(([group, items]) => `
+    ${group ? `<p class="nav-group">${group}</p>` : '<div class="h-3"></div>'}
+    <ul class="space-y-0.5" role="list">${items.map(([label, href, icon, count]) => `
+      <li><a href="${href}" class="admin-link" ${label === CURRENT ? 'aria-current="page"' : ''}>${I(icon)}${label}${count ? `<span class="count" aria-label="${count} por atender">${count}</span>` : ''}</a></li>`).join('')}
+    </ul>`).join('');
+
+  /* ---------- Product form (mock) ---------- */
+  // Views: ?view=new (/admin/products/new) · ?id=frieren (/admin/products/:id, published, default) | dandadan (draft) | sandman (withdrawn)
+  // &tab=stock opens the stock tab · &state=conflict makes the next save or adjustment fail with a stale version.
+  // In the prototype, ISBN 978-84-679-6310-6 is already used by "Frieren 10", and Frieren volume 10 already exists.
+  const qs = new URLSearchParams(location.search);
+  const IS_NEW = qs.get('view') === 'new';
+  const CONFLICT = qs.get('state') === 'conflict';
+  const TYPE = { MANGA: 'Manga', COMIC: 'Cómic', LIBRO: 'Libro' };
+  const STATUS = {
+    PUBLISHED: ['Publicado', 'bg-accent text-brand-ink'],
+    DRAFT: ['Borrador', 'bg-muted text-muted-foreground'],
+    UNPUBLISHED: ['Retirado', 'bg-[oklch(0.96_0.04_60)] text-[oklch(0.48_0.11_55)]'],
+  };
+  const AUTHORS = ['Alan Moore', 'Brian K. Vaughan', 'Eiichiro Oda', 'Fiona Staples', 'Frank Herbert', 'Kanehito Yamada', 'Kentaro Miura', 'Naoki Urasawa', 'Neil Gaiman', 'Tatsuki Fujimoto', 'Tsukasa Abe', 'Yukinobu Tatsu'];
+  const PUBLISHERS = ['Debolsillo', 'ECC', 'Ivrea', 'Norma', 'Panini', 'Planeta', 'Salamandra'];
+  const GENRES = ['Acción', 'Aventura', 'Ciencia ficción', 'Clásicos', 'Drama', 'Fantasía', 'Histórico', 'Humor', 'Misterio', 'Policial negro', 'Romance', 'Seinen', 'Shōnen', 'Superhéroes', 'Terror'];
+  const SERIES = ['Berserk', 'Chainsaw Man', 'Dandadan', 'Frieren', 'Monstruo', 'One Piece', 'Saga', 'Sandman', 'Spy×Family', 'Vagabond'];
+  const LOW = 5;
+
+  const P = {
+    frieren: {
+      title: 'Frieren', type: 'MANGA', authors: ['Kanehito Yamada', 'Tsukasa Abe'], publisher: 'Norma', genres: ['Aventura', 'Fantasía', 'Shōnen'],
+      series: 'Frieren', vol: 11, language: 'Español', pages: 192, date: '2026-10-02', isbn: '978-84-679-6311-3', price: 10990,
+      sale: { price: 8990, old: 10990, from: '2026-11-10', to: '2026-11-30' }, colors: C.blue, coverUrl: 'https://img.mangateca.cl/frieren-11.jpg',
+      gallery: [C.sky, C.indigo],
+      synopsis: 'Frieren y sus compañeros cruzan el norte en busca del lugar donde descansan las almas. En el camino, un recuerdo de Himmel la obliga a mirar de otra forma el tiempo que pasó con él.',
+      status: 'PUBLISHED', version: 7, created: '3 oct. 2026', firstPublished: '5 oct. 2026', updated: 'hace 2 horas',
+      stock: { qty: 23, version: 12, updated: '14 nov., 10:12' },
+      moves: [
+        ['14 nov., 10:12', 'ORDER', -2, 23, 'Pedido #FF05BDF0', ''],
+        ['13 nov., 18:40', 'RELEASE', 1, 25, 'Pedido #6F1276B7', 'Pedido vencido'],
+        ['13 nov., 09:05', 'RESTOCK', 20, 24, 'martina@mangateca.cl', 'Llegó la reposición de Norma'],
+        ['10 nov., 16:22', 'LOSS', -1, 4, 'martina@mangateca.cl', 'Ejemplar dañado en bodega'],
+        ['8 nov., 11:30', 'ORDER', -3, 5, 'Pedido #8B9ADBA7', ''],
+        ['5 oct., 09:00', 'CORRECTION', 8, 8, 'martina@mangateca.cl', 'Conteo inicial'],
+      ],
+    },
+    dandadan: {
+      title: 'Dandadan', type: 'MANGA', authors: ['Yukinobu Tatsu'], publisher: 'Ivrea', genres: ['Acción', 'Humor', 'Shōnen'],
+      series: 'Dandadan', vol: 13, language: 'Español', pages: 200, date: '2026-12-04', isbn: '', price: 9490, sale: null, colors: C.indigo,
+      coverUrl: 'https://img.mangateca.cl/dandadan-13.jpg', gallery: [],
+      synopsis: 'Momo y Okarun enfrentan a un nuevo enemigo que no es ni fantasma ni alienígena, mientras la escuela prepara su festival.',
+      status: 'DRAFT', version: 1, created: '12 nov. 2026', firstPublished: '', updated: 'hace 3 días',
+      stock: { qty: 0, version: 0, updated: '12 nov., 15:02' }, moves: [],
+    },
+    sandman: {
+      title: 'Sandman', type: 'COMIC', authors: ['Neil Gaiman'], publisher: 'ECC', genres: ['Fantasía', 'Terror'],
+      series: 'Sandman', vol: 1, language: 'Español', pages: 296, date: '2024-03-15', isbn: '978-84-1834-591-3', price: 34990, sale: null, colors: C.ink,
+      coverUrl: 'https://img.mangateca.cl/sandman-1.jpg', gallery: [],
+      synopsis: 'Morfeo, el Señor de los Sueños, escapa tras setenta años de cautiverio y sale a recuperar los objetos que le robaron.',
+      status: 'UNPUBLISHED', version: 14, created: '2 feb. 2025', firstPublished: '4 feb. 2025', updated: 'hace 1 semana',
+      stock: { qty: 7, version: 9, updated: '1 nov., 12:00' },
+      moves: [['1 nov., 12:00', 'CORRECTION', -2, 7, 'martina@mangateca.cl', 'Ajuste tras inventario']],
+    },
+  };
+  const EMPTY = { title: '', type: 'MANGA', authors: [], publisher: '', genres: [], series: '', vol: '', language: 'Español', pages: '', date: '', isbn: '', price: '', sale: null, colors: C.sand, coverUrl: '', gallery: [], synopsis: '', status: 'DRAFT', version: 0, stock: { qty: 0, version: 0 }, moves: [] };
+  const ID = P[qs.get('id')] ? qs.get('id') : 'frieren';
+  const D = structuredClone(IS_NEW ? EMPTY : P[ID]);
+  let tab = qs.get('tab') === 'stock' && !IS_NEW ? 'stock' : 'data';
+  let dirty = false;
+  const name = () => `${D.title} ${D.series && D.vol ? D.vol : ''}`.trim();
+  const main = document.getElementById('main');
+  const $ = (id) => document.getElementById(id);
+  const svg = (d, c = 'size-4') => `<svg class="icon ${c}" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const X = '<path d="M18 6 6 18M6 6l12 12"/>';
+  const alertIcon = svg('<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>', 'mt-px size-4');
+  const alertBox = (html, action = '') => `<div role="alert" class="mb-5 flex items-start gap-2.5 rounded-lg bg-[oklch(0.97_0.02_27)] p-3 text-[0.8125rem] text-[oklch(0.45_0.17_27)]">${alertIcon}<p class="flex-1 text-pretty">${html}</p>${action}</div>`;
+
+  function toast(html) {
+    const t = $('toast');
+    t.querySelector('p').innerHTML = html;
+    t.classList.add('show');
+    clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 4000);
+  }
+
+  /* --- Header --- */
+  function header() {
+    if (IS_NEW) return `<a href="17-admin-productos.html" class="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">${svg('<path d="m15 18-6-6 6-6"/>')}Productos</a>
+      <h1 class="mt-4 text-[1.75rem] font-extrabold tracking-tight">Nuevo producto</h1>
+      <p class="mt-1 text-sm text-muted-foreground">Se crea como borrador: no se ve en la tienda hasta que lo publiques.</p>`;
+    const [label, tone] = STATUS[D.status];
+    const actions = {
+      DRAFT: `<button type="button" class="btn btn-ghost text-[oklch(0.5_0.19_27)]" data-act="delete">Eliminar borrador</button>
+              <button type="button" class="btn btn-primary h-10 px-5" data-act="publish" ${dirty ? 'disabled' : ''}>Publicar</button>`,
+      PUBLISHED: `<a href="05-producto.html" class="btn btn-ghost">Ver en la tienda${svg('<path d="M7 17 17 7M8 7h9v9"/>', 'size-3.5')}</a>
+              <button type="button" class="btn btn-outline h-10 px-4" data-act="unpublish" ${dirty ? 'disabled' : ''}>Retirar de la tienda</button>`,
+      UNPUBLISHED: `<button type="button" class="btn btn-primary h-10 px-5" data-act="publish" ${dirty ? 'disabled' : ''}>Volver a publicar</button>`,
+    }[D.status];
+    return `<a href="17-admin-productos.html" class="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">${svg('<path d="m15 18-6-6 6-6"/>')}Productos</a>
+      <div class="mt-4 flex items-start justify-between gap-6">
+        <div class="flex items-center gap-4">
+          <div class="w-12 shrink-0">${cover('', '', D.colors)}</div>
+          <div>
+            <div class="flex items-center gap-3"><h1 class="text-[1.75rem] font-extrabold leading-tight tracking-tight">${esc(name())}</h1>
+              <span class="inline-flex h-6 items-center rounded-full px-2.5 text-xs font-bold ${tone}">${label}</span></div>
+            <p class="mt-1 text-[0.8125rem] text-muted-foreground">Creado el ${D.created}${D.firstPublished ? ` · Publicado por primera vez el ${D.firstPublished}` : ''} · Modificado ${D.updated}</p>
+          </div>
+        </div>
+        <div class="flex shrink-0 items-center gap-2">${actions}</div>
+      </div>
+      <div class="tabs mt-6" role="tablist">
+        <button type="button" role="tab" id="tab-data" aria-controls="panel" aria-selected="${tab === 'data'}" data-tab="data">Datos</button>
+        <button type="button" role="tab" id="tab-stock" aria-controls="panel" aria-selected="${tab === 'stock'}" data-tab="stock">Stock
+          <span class="rounded-full bg-muted px-1.5 text-xs font-bold tabular-nums ${D.stock.qty === 0 ? 'text-[oklch(0.5_0.19_27)]' : ''}">${clp(D.stock.qty)}</span></button>
+      </div>`;
+  }
+
+  /* --- Data tab --- */
+  const fieldWrap = (id, label, input, { hint = '', opt = false } = {}) => `<div>
+      <label class="label" for="${id}">${label}${opt ? ' <span class="opt">(opcional)</span>' : ''}</label>
+      ${input}${hint ? `<p class="hint" id="${id}-hint">${hint}</p>` : ''}</div>`;
+  const pct = () => (D.sale && D.sale.old > D.sale.price ? Math.round((1 - D.sale.price / D.sale.old) * 100) : 0);
+
+  function dataTab() {
+    return `<form id="form" novalidate class="enter mt-6">
+      <div id="form-alert"></div>
+      <div class="grid grid-cols-[minmax(0,1fr)_22rem] items-start gap-6">
+        <div class="space-y-6">
+          <section class="panel" aria-labelledby="h-general">
+            <h2 id="h-general" class="panel-title">General</h2>
+            <div class="mt-5 space-y-5">
+              ${fieldWrap('title', 'Título', `<input class="field" id="title" maxlength="300" value="${esc(D.title)}" placeholder="Por ejemplo, Frieren">`, { hint: 'Sin el número de volumen: se añade solo cuando el producto es parte de una serie.' })}
+              <fieldset><legend class="label">Tipo</legend>
+                <div class="flex gap-2">${Object.entries(TYPE).map(([v, l]) => `<label class="type-opt"><input type="radio" name="type" value="${v}" ${D.type === v ? 'checked' : ''}>${l}</label>`).join('')}</div>
+              </fieldset>
+              ${fieldWrap('synopsis', 'Sinopsis', `<textarea class="field" id="synopsis" rows="5" placeholder="De qué trata, sin destripar el final.">${esc(D.synopsis)}</textarea>`)}
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="h-class">
+            <h2 id="h-class" class="panel-title">Autoría y clasificación</h2>
+            <div class="mt-5 space-y-5">
+              <div>
+                <label class="label" for="author-input" id="authors-label">Autores</label>
+                <div class="relative">
+                  <div class="combo" id="authors" aria-labelledby="authors-label">
+                    <span id="author-tags" class="contents"></span>
+                    <input id="author-input" role="combobox" aria-expanded="false" aria-controls="author-list" aria-autocomplete="list" autocomplete="off" placeholder="Busca un autor">
+                  </div>
+                  <div id="author-list" role="listbox" class="combo-list" hidden></div>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-4">
+                ${fieldWrap('publisher', 'Editorial', `<select class="field" id="publisher"><option value="">Elige la editorial</option>${PUBLISHERS.map((p) => `<option ${D.publisher === p ? 'selected' : ''}>${p}</option>`).join('')}</select>`)}
+                ${fieldWrap('series', 'Serie', `<select class="field" id="series"><option value="">Sin serie</option>${SERIES.map((s) => `<option ${D.series === s ? 'selected' : ''}>${s}</option>`).join('')}</select>`, { opt: true })}
+              </div>
+              <div id="vol-wrap" class="reveal-field ${D.series ? 'open' : ''} ${D.series ? '' : '-mt-5'}" aria-hidden="${!D.series}">
+                <div class="w-40">${fieldWrap('vol', 'N.º de volumen', `<input class="field tabular-nums" id="vol" type="number" min="1" inputmode="numeric" value="${D.vol}" ${D.series ? '' : 'tabindex="-1"'}>`)}</div>
+              </div>
+              <fieldset id="genres" tabindex="-1" class="outline-none"><legend class="label">Géneros</legend>
+                <div class="flex flex-wrap gap-2">${GENRES.map((g) => `<label class="pick"><input type="checkbox" name="genre" value="${g}" ${D.genres.includes(g) ? 'checked' : ''}>${g}</label>`).join('')}</div>
+              </fieldset>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="h-details">
+            <h2 id="h-details" class="panel-title">Detalles</h2>
+            <div class="mt-5 grid grid-cols-2 gap-x-4 gap-y-5">
+              ${fieldWrap('language', 'Idioma', `<input class="field" id="language" maxlength="35" value="${esc(D.language)}">`)}
+              ${fieldWrap('pages', 'N.º de páginas', `<input class="field tabular-nums" id="pages" type="number" min="1" inputmode="numeric" value="${D.pages}">`)}
+              ${fieldWrap('date', 'Fecha de publicación', `<input class="field tabular-nums" id="date" type="date" value="${D.date}">`, { hint: 'La de la edición. Si es futura, el producto aparece en Próximos lanzamientos.' })}
+              ${fieldWrap('isbn', 'ISBN', `<input class="field tabular-nums" id="isbn" inputmode="numeric" value="${esc(D.isbn)}" placeholder="978-84-679-6311-3" aria-describedby="isbn-hint">`, { opt: true, hint: 'ISBN-10 o ISBN-13, con o sin guiones.' })}
+            </div>
+          </section>
+        </div>
+
+        <div class="space-y-6">
+          <section class="panel" aria-labelledby="h-cover">
+            <h2 id="h-cover" class="panel-title">Imágenes</h2>
+            <div class="mx-auto mt-5 w-36" id="cover-preview">${D.coverUrl ? cover('', '', D.colors) : `<div class="grid aspect-[2/3] place-items-center rounded-sm bg-muted text-muted-foreground">${svg('<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>', 'size-6')}</div>`}</div>
+            <div class="mt-5">${fieldWrap('coverUrl', 'Portada', `<input class="field" id="coverUrl" type="url" value="${esc(D.coverUrl)}" placeholder="https://" aria-describedby="coverUrl-hint">`, { hint: 'Dirección de la imagen, empieza por https://. Se muestra entera, sin recortar.' })}</div>
+            <div class="mt-5">
+              <p class="label">Más imágenes <span class="opt">(opcional)</span></p>
+              <ul class="flex flex-wrap gap-2" role="list" id="gallery">${galleryItems()}</ul>
+              <p class="hint">Interiores o contraportada. Se ven en la galería de la ficha, después de la portada.</p>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="h-price">
+            <h2 id="h-price" class="panel-title">Precio</h2>
+            <div class="mt-5 space-y-5">
+              ${fieldWrap('price', 'Precio', `<div class="field-prefix"><span>$</span><input class="field tabular-nums" id="price" type="number" min="1" inputmode="numeric" value="${D.price}"></div>`, { hint: 'En pesos chilenos, con IVA.' })}
+              <label class="flex items-center justify-between gap-3 text-sm font-semibold">En oferta<input type="checkbox" class="switch" id="onSale" ${D.sale ? 'checked' : ''}></label>
+              <div id="sale-wrap" class="reveal-field ${D.sale ? 'open' : '-mt-5'}" aria-hidden="${!D.sale}">
+                <div class="space-y-4">
+                  <div class="grid grid-cols-2 gap-3">
+                    ${fieldWrap('salePrice', 'Precio de oferta', `<div class="field-prefix"><span>$</span><input class="field tabular-nums" id="salePrice" type="number" min="1" inputmode="numeric" value="${D.sale?.price || ''}"></div>`)}
+                  ${fieldWrap('oldPrice', 'Precio anterior', `<div class="field-prefix"><span>$</span><input class="field tabular-nums" id="oldPrice" type="number" min="1" inputmode="numeric" value="${D.sale?.old || D.price}"></div>`, { hint: 'Se muestra tachado.' })}
+                  </div>
+                  <div class="grid grid-cols-2 gap-3">
+                    ${fieldWrap('saleFrom', 'Desde', `<input class="field tabular-nums" id="saleFrom" type="date" value="${D.sale?.from || ''}">`)}
+                    ${fieldWrap('saleTo', 'Hasta', `<input class="field tabular-nums" id="saleTo" type="date" value="${D.sale?.to || ''}">`)}
+                  </div>
+                  <div class="rounded-lg bg-muted/60 p-3 text-[0.8125rem]" id="sale-preview">${salePreview()}</div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div id="savebar" class="savebar mt-6 ${IS_NEW ? 'show' : ''}">
+        <div class="flex items-center justify-between gap-4 rounded-2xl bg-foreground px-5 py-3 text-background shadow-[var(--shadow-lift)]">
+          <p class="text-sm font-semibold">${IS_NEW ? 'Nuevo producto · se guarda como borrador' : `Cambios sin guardar${D.status !== 'PUBLISHED' ? '' : ' · se verán en la tienda al guardar'}`}</p>
+          <div class="flex gap-2">
+            ${IS_NEW ? '<a href="17-admin-productos.html" class="btn h-10 px-4 text-background hover:bg-white/10">Cancelar</a>' : '<button type="button" class="btn h-10 px-4 text-background hover:bg-white/10" data-act="discard">Descartar</button>'}
+            <button type="submit" id="save" class="btn btn-primary h-10 px-5">${IS_NEW ? 'Crear borrador' : 'Guardar cambios'}</button>
+          </div>
+        </div>
+      </div>
+    </form>`;
+  }
+  function galleryItems() {
+    return D.gallery.map((c, i) => `<li class="relative w-14">${cover('', '', c)}
+        <button type="button" class="absolute -end-2 -top-2 grid size-6 place-items-center rounded-full bg-card text-muted-foreground shadow-[var(--shadow-border)] hover:text-foreground" data-remove-img="${i}" aria-label="Quitar imagen ${i + 1}">${svg(X, 'size-3.5')}</button></li>`).join('')
+      + `<li><button type="button" class="grid aspect-[2/3] w-14 place-items-center rounded-sm border border-dashed border-input text-muted-foreground transition-colors hover:border-foreground hover:text-foreground" data-act="add-img" aria-label="Añadir imagen">${svg('<path d="M12 5v14M5 12h14"/>')}</button></li>`;
+  }
+  function salePreview() {
+    const price = +($('salePrice')?.value ?? D.sale?.price) || 0, old = +($('oldPrice')?.value ?? D.sale?.old) || 0;
+    if (!price || !old || old <= price) return '<span class="text-muted-foreground">En la tienda se verá el precio en rojo con el anterior tachado.</span>';
+    return `<span class="text-muted-foreground">En la tienda:</span>
+      <span class="ms-1 font-bold tabular-nums text-[oklch(0.55_0.2_27)]">$${clp(price)}</span>
+      <span class="ms-1 text-xs tabular-nums text-muted-foreground line-through">$${clp(old)}</span>
+      <span class="ms-1 rounded-sm bg-[oklch(0.55_0.2_27)] px-1 py-0.5 text-[0.6875rem] font-bold text-white">−${Math.round((1 - price / old) * 100)}%</span>`;
+  }
+
+  /* Authors combobox */
+  function renderTags() {
+    $('author-tags').innerHTML = D.authors.map((a) => `<span class="tag">${esc(a)}<button type="button" data-remove-author="${esc(a)}" aria-label="Quitar ${esc(a)}">${svg(X, 'size-3')}</button></span>`).join('');
+    $('author-input').placeholder = D.authors.length ? 'Añadir otro' : 'Busca un autor';
+  }
+  let active = 0;
+  function renderList() {
+    const q = $('author-input').value.trim().toLowerCase();
+    const opts = AUTHORS.filter((a) => !D.authors.includes(a) && a.toLowerCase().includes(q));
+    const list = $('author-list');
+    active = Math.min(active, Math.max(opts.length - 1, 0));
+    list.innerHTML = opts.length
+      ? opts.map((a, i) => `<div role="option" id="opt-${i}" data-author="${esc(a)}" aria-selected="${i === active}">${esc(a)}</div>`).join('')
+      : `<p class="px-2.5 py-2 text-[0.8125rem] text-muted-foreground">Ningún autor coincide. Créalo en <a href="#" class="font-semibold text-foreground underline underline-offset-4">Clasificaciones</a>.</p>`;
+    list.hidden = false;
+    $('author-input').setAttribute('aria-expanded', 'true');
+    $('author-input').setAttribute('aria-activedescendant', opts.length ? `opt-${active}` : '');
+    return opts;
+  }
+  function closeList() { $('author-list').hidden = true; $('author-input').setAttribute('aria-expanded', 'false'); }
+  function addAuthor(a) { D.authors.push(a); $('author-input').value = ''; renderTags(); markDirty(); clearError($('authors')); renderList(); }
+
+  /* --- Stock tab --- */
+  const REASON = { RESTOCK: 'Reposición', CORRECTION: 'Corrección', LOSS: 'Pérdida', ORDER: 'Venta', RELEASE: 'Devuelto al stock' };
+  let reason = 'RESTOCK', sign = 1;
+  function stockState(q) {
+    return q === 0 ? ['Agotado', 'bg-[oklch(0.96_0.03_27)] text-[oklch(0.5_0.19_27)]']
+      : q <= LOW ? ['Stock bajo', 'bg-[oklch(0.96_0.05_85)] text-[oklch(0.47_0.11_70)]'] : ['Disponible', 'bg-accent text-brand-ink'];
+  }
+  function stockTab() {
+    const [sl, st] = stockState(D.stock.qty);
+    return `<div class="enter mt-6 grid grid-cols-[22rem_minmax(0,1fr)] items-start gap-6">
+      <section class="panel" aria-labelledby="h-stock">
+        <h2 id="h-stock" class="panel-title">Stock actual</h2>
+        <p class="mt-3 flex items-baseline gap-2"><span class="text-4xl font-extrabold tracking-tight tabular-nums" id="qty">${clp(D.stock.qty)}</span><span class="text-sm text-muted-foreground">${D.stock.qty === 1 ? 'unidad' : 'unidades'}</span>
+          <span class="ms-auto inline-flex h-6 items-center rounded-full px-2.5 text-xs font-bold ${st}">${sl}</span></p>
+        <p class="mt-1 text-xs text-muted-foreground">Actualizado el ${D.stock.updated}. Stock bajo con ${LOW} unidades o menos.</p>
+
+        <form id="adjust" novalidate class="mt-6 border-t pt-5">
+          <h3 class="text-sm font-bold">Ajustar stock</h3>
+          <div id="adjust-alert" class="mt-3"></div>
+          <fieldset class="mt-3"><legend class="label">Motivo</legend>
+            <div class="grid gap-2">${[['RESTOCK', 'Reposición', 'Llegaron unidades nuevas. Suma.'], ['CORRECTION', 'Corrección', 'El conteo no coincide. Suma o resta.'], ['LOSS', 'Pérdida', 'Se dañó o se perdió. Resta.']].map(([v, l, d]) => `
+              <label class="type-opt !h-auto !justify-start gap-3 px-3 py-2.5 text-start"><input type="radio" name="reason" value="${v}" ${reason === v ? 'checked' : ''}>
+                <span><span class="block">${l}</span><span class="block text-xs font-medium text-muted-foreground">${d}</span></span></label>`).join('')}</div>
+          </fieldset>
+          <div id="sign-wrap" class="reveal-field ${reason === 'CORRECTION' ? 'open mt-4' : ''}" aria-hidden="${reason !== 'CORRECTION'}">
+            <div><div class="seg w-full" role="group" aria-label="Sumar o restar">
+              <button type="button" class="flex-1" data-sign="1" aria-pressed="${sign === 1}" ${reason === 'CORRECTION' ? '' : 'tabindex="-1"'}>Sumar</button>
+              <button type="button" class="flex-1" data-sign="-1" aria-pressed="${sign === -1}" ${reason === 'CORRECTION' ? '' : 'tabindex="-1"'}>Restar</button></div></div>
+          </div>
+          <div class="mt-4">${fieldWrap('delta', 'Unidades', `<input class="field tabular-nums" id="delta" type="number" min="1" max="100000" inputmode="numeric" placeholder="0" aria-describedby="delta-hint">`)}</div>
+          <p class="hint" id="delta-hint" aria-live="polite">${preview()}</p>
+          <div class="mt-4">${fieldWrap('note', 'Nota', `<textarea class="field !min-h-20" id="note" rows="2" maxlength="500" placeholder="Por ejemplo, factura 4521 de Norma"></textarea>`, { opt: true })}</div>
+          <button type="submit" class="btn btn-primary mt-5 h-10 w-full" id="apply">Aplicar ajuste</button>
+        </form>
+      </section>
+
+      <section class="panel !p-0" aria-labelledby="h-moves">
+        <div class="px-6 pt-5"><h2 id="h-moves" class="panel-title">Historial</h2>
+          <p class="mt-0.5 text-[0.8125rem] text-muted-foreground">Ajustes y ventas, del más reciente al más antiguo.</p></div>
+        ${D.moves.length ? `<table class="mt-4 w-full text-[0.8125rem]">
+          <thead class="border-y bg-muted/40 text-xs text-muted-foreground"><tr>
+            <th scope="col" class="py-2.5 ps-6 text-start font-semibold">Fecha</th><th scope="col" class="py-2.5 text-start font-semibold">Motivo</th>
+            <th scope="col" class="py-2.5 text-end font-semibold">Cambio</th><th scope="col" class="py-2.5 text-end font-semibold">Stock</th>
+            <th scope="col" class="py-2.5 ps-6 pe-6 text-start font-semibold">Origen</th></tr></thead>
+          <tbody class="divide-y" id="moves">${D.moves.map(moveRow).join('')}</tbody>
+        </table>` : `<div class="px-6 py-16 text-center"><p class="text-sm font-semibold">Todavía no hay movimientos</p>
+          <p class="mt-1 text-[0.8125rem] text-muted-foreground">Un producto nuevo empieza con 0 unidades. Suma las primeras con una reposición.</p></div>`}
+      </section>
+    </div>`;
+  }
+  function moveRow([date, r, delta, after, who, note]) {
+    const order = who.startsWith('Pedido');
+    return `<tr class="align-top">
+      <td class="py-3 ps-6 whitespace-nowrap text-muted-foreground tabular-nums">${date}</td>
+      <td class="py-3 font-semibold">${REASON[r]}${note ? `<span class="mt-0.5 block max-w-64 text-xs font-normal text-muted-foreground">${esc(note)}</span>` : ''}</td>
+      <td class="py-3 text-end font-bold tabular-nums ${delta > 0 ? 'text-[oklch(0.48_0.11_160)]' : 'text-[oklch(0.52_0.19_27)]'}">${delta > 0 ? '+' : '−'}${clp(Math.abs(delta))}</td>
+      <td class="py-3 text-end tabular-nums">${clp(after)}</td>
+      <td class="py-3 ps-6 pe-6 ${order ? '' : 'text-muted-foreground'}">${order ? `<a href="#" class="font-semibold underline-offset-4 hover:underline">${who}</a>` : esc(who)}</td></tr>`;
+  }
+  function preview() {
+    const n = +($('delta')?.value || 0);
+    if (!n) return 'Cuántas unidades sumas o restas.';
+    const s = reason === 'RESTOCK' ? 1 : reason === 'LOSS' ? -1 : sign;
+    const after = D.stock.qty + s * n;
+    return after < 0 ? `<span class="font-semibold text-[oklch(0.5_0.19_27)]">Solo hay ${clp(D.stock.qty)} ${D.stock.qty === 1 ? 'unidad' : 'unidades'}.</span>`
+      : `Quedará en <span class="font-semibold text-foreground tabular-nums">${clp(after)} ${after === 1 ? 'unidad' : 'unidades'}</span>.`;
+  }
+
+  /* --- Render --- */
+  function render() {
+    main.innerHTML = `${header()}<div id="panel" role="tabpanel" aria-labelledby="tab-${tab}">${tab === 'data' || IS_NEW ? dataTab() : stockTab()}</div>`;
+    if (tab === 'data' || IS_NEW) renderTags();
+  }
+  function markDirty() {
+    if (IS_NEW || dirty) return;
+    dirty = true;
+    $('savebar').classList.add('show');
+    main.querySelectorAll('[data-act="publish"], [data-act="unpublish"]').forEach((b) => { b.disabled = true; b.title = 'Guarda o descarta los cambios primero'; });
+  }
+  function clearDirty() {
+    dirty = false;
+    $('savebar')?.classList.remove('show');
+    main.querySelectorAll('[data-act="publish"], [data-act="unpublish"]').forEach((b) => { b.disabled = false; b.title = ''; });
+  }
+  addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); });
+
+  /* Errors */
+  function setError(el, text, after = el) {
+    el.setAttribute('aria-invalid', 'true');
+    const id = `${el.id}-error`;
+    let p = document.getElementById(id);
+    if (!p) { p = document.createElement('p'); p.className = 'error'; p.id = id; (document.getElementById(`${el.id}-hint`) || after).insertAdjacentElement('afterend', p); }
+    p.textContent = text;
+  }
+  function clearError(el) { if (!el) return; el.removeAttribute('aria-invalid'); document.getElementById(`${el.id}-error`)?.remove(); }
+
+  function isbnValid(v) {
+    const s = v.replace(/[-\s]/g, '').toUpperCase();
+    if (/^\d{9}[\dX]$/.test(s)) return [...s].reduce((a, c, i) => a + (c === 'X' ? 10 : +c) * (10 - i), 0) % 11 === 0;
+    if (/^\d{13}$/.test(s)) return [...s].reduce((a, c, i) => a + +c * (i % 2 ? 3 : 1), 0) % 10 === 0;
+    return false;
+  }
+
+  function validate() {
+    const v = (id) => $(id).value.trim();
+    const series = v('series'), onSale = $('onSale').checked;
+    const checks = [
+      ['title', !v('title'), 'Escribe el título.'],
+      ['synopsis', !v('synopsis'), 'Escribe la sinopsis.'],
+      ['authors', !D.authors.length, 'Elige al menos un autor.'],
+      ['publisher', !v('publisher'), 'Elige la editorial.'],
+      ['vol', series && !(+v('vol') > 0), 'Escribe un número de volumen mayor que 0.'],
+      ['vol', series === 'Frieren' && v('vol') === '10', 'Frieren ya tiene un volumen 10.'],
+      ['genres', !main.querySelectorAll('[name=genre]:checked').length, 'Elige al menos un género.'],
+      ['language', !v('language'), 'Escribe el idioma.'],
+      ['pages', !(+v('pages') > 0), 'Escribe un número de páginas mayor que 0.'],
+      ['date', !v('date'), 'Elige la fecha de publicación.'],
+      ['isbn', v('isbn') && !isbnValid(v('isbn')), 'Revisa el ISBN: no es un ISBN-10 ni un ISBN-13 válido.'],
+      ['isbn', v('isbn').replace(/-/g, '') === '9788467963106', 'Ya hay otro producto con este ISBN: Frieren 10.'],
+      ['coverUrl', !/^https:\/\/\S+$/.test(v('coverUrl')), 'Escribe la dirección de la portada; tiene que empezar por https://.'],
+      ['price', !(+v('price') > 0), 'Escribe un precio mayor que 0.'],
+      ['salePrice', onSale && !(+v('salePrice') > 0), 'Escribe el precio de oferta.'],
+      ['oldPrice', onSale && !(+v('oldPrice') > +v('salePrice')), 'El precio anterior tiene que ser mayor que el de oferta.'],
+      ['saleFrom', onSale && !v('saleFrom'), 'Elige desde cuándo está en oferta.'],
+      ['saleTo', onSale && !v('saleTo'), 'Elige hasta cuándo está en oferta.'],
+      ['saleTo', onSale && v('saleTo') && v('saleTo') <= v('saleFrom'), 'Tiene que ser posterior al inicio.'],
+    ];
+    ['title', 'synopsis', 'authors', 'publisher', 'vol', 'genres', 'language', 'pages', 'date', 'isbn', 'coverUrl', 'price', 'salePrice', 'oldPrice', 'saleFrom', 'saleTo'].forEach((id) => clearError($(id)));
+    let first = null;
+    checks.forEach(([id, bad, text]) => {
+      if (!bad || document.getElementById(`${id}-error`)) return;
+      const el = $(id);
+      setError(el, text, id === 'authors' ? el.parentElement : id === 'genres' ? el.lastElementChild : el.closest('.field-prefix') || el);
+      first ??= id === 'authors' ? $('author-input') : el;
+    });
+    return first;
+  }
+
+  /* --- Events --- */
+  main.addEventListener('input', (e) => {
+    if (e.target.closest('#form')) {
+      markDirty(); clearError(e.target);
+      if (['salePrice', 'oldPrice'].includes(e.target.id)) $('sale-preview').innerHTML = salePreview();
+      if (e.target.id === 'author-input') { active = 0; renderList(); }
+    }
+    if (e.target.id === 'delta') { $('delta-hint').innerHTML = preview(); clearError(e.target); $('adjust-alert').innerHTML = ''; }
+  });
+  main.addEventListener('change', (e) => {
+    const t = e.target;
+    if (t.closest('#form')) { markDirty(); if (t.name === 'genre') clearError($('genres')); }
+    if (t.id === 'series') {
+      const open = !!t.value, w = $('vol-wrap');
+      w.classList.toggle('open', open); w.classList.toggle('-mt-5', !open); w.setAttribute('aria-hidden', String(!open));
+      $('vol').tabIndex = open ? 0 : -1; clearError($('vol'));
+    }
+    if (t.id === 'onSale') {
+      const w = $('sale-wrap');
+      w.classList.toggle('open', t.checked); w.classList.toggle('-mt-5', !t.checked); w.setAttribute('aria-hidden', String(!t.checked));
+      w.querySelectorAll('input').forEach((i) => { i.tabIndex = t.checked ? 0 : -1; });
+    }
+    if (t.id === 'coverUrl') $('cover-preview').innerHTML = /^https:\/\//.test(t.value) ? cover('', '', D.colors) : $('cover-preview').innerHTML;
+    if (t.name === 'reason') {
+      reason = t.value; const w = $('sign-wrap'), open = reason === 'CORRECTION';
+      w.classList.toggle('open', open); w.classList.toggle('mt-4', open); w.setAttribute('aria-hidden', String(!open));
+      w.querySelectorAll('button').forEach((b) => { b.tabIndex = open ? 0 : -1; });
+      $('delta-hint').innerHTML = preview();
+    }
+  });
+  main.addEventListener('keydown', (e) => {
+    if (e.target.id !== 'author-input') return;
+    const list = $('author-list');
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const n = list.querySelectorAll('[role=option]').length; if (!n) return; active = (active + (e.key === 'ArrowDown' ? 1 : n - 1)) % n; renderList(); }
+    else if (e.key === 'Enter') { e.preventDefault(); const o = list.querySelector('[aria-selected="true"]'); if (!list.hidden && o) addAuthor(o.dataset.author); }
+    else if (e.key === 'Escape') closeList();
+    else if (e.key === 'Backspace' && !e.target.value && D.authors.length) { D.authors.pop(); renderTags(); markDirty(); }
+  });
+  main.addEventListener('focusin', (e) => { if (e.target.id === 'author-input') renderList(); });
+  document.addEventListener('click', (e) => { if ($('author-list') && !e.target.closest('#authors, #author-list')) closeList(); });
+
+  main.addEventListener('click', (e) => {
+    const t = e.target;
+    const tb = t.closest('[data-tab]');
+    if (tb) {
+      if (dirty && tb.dataset.tab !== tab) { toast('Guarda o descarta los cambios antes de cambiar de pestaña.'); return; }
+      tab = tb.dataset.tab; render(); $(`tab-${tab}`).focus(); return;
+    }
+    const opt = t.closest('[data-author]'); if (opt) { addAuthor(opt.dataset.author); $('author-input').focus(); return; }
+    const ra = t.closest('[data-remove-author]'); if (ra) { D.authors = D.authors.filter((a) => a !== ra.dataset.removeAuthor); renderTags(); markDirty(); $('author-input').focus(); return; }
+    const ri = t.closest('[data-remove-img]'); if (ri) { D.gallery.splice(+ri.dataset.removeImg, 1); $('gallery').innerHTML = galleryItems(); markDirty(); return; }
+    const sg = t.closest('[data-sign]'); if (sg) { sign = +sg.dataset.sign; main.querySelectorAll('[data-sign]').forEach((b) => b.setAttribute('aria-pressed', String(b === sg))); $('delta-hint').innerHTML = preview(); return; }
+    const act = t.closest('[data-act]')?.dataset.act;
+    if (act === 'add-img') { D.gallery.push([C.teal, C.gold, C.pink, C.green][D.gallery.length % 4]); $('gallery').innerHTML = galleryItems(); markDirty(); toast('En la aplicación real se pega la dirección https de la imagen.'); }
+    if (act === 'discard') { Object.assign(D, structuredClone(P[ID])); clearDirty(); render(); }
+    if (act === 'publish') { D.status = 'PUBLISHED'; D.version++; D.firstPublished ||= '16 nov. 2026'; D.updated = 'hace un momento'; render(); toast(`Publicamos <span class="font-semibold">${esc(name())}</span>. Ya se ve en la tienda.`); }
+    if (act === 'unpublish') openConfirm('unpublish');
+    if (act === 'delete') openConfirm('delete');
+  });
+
+  main.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (e.target.id === 'form') {
+      $('form-alert').innerHTML = '';
+      const first = validate();
+      if (first) { $('form-alert').innerHTML = alertBox('Revisa los campos marcados.'); first.focus(); return; }
+      const btn = $('save'); btn.disabled = true; btn.textContent = IS_NEW ? 'Creando…' : 'Guardando…';
+      setTimeout(() => {
+        if (CONFLICT) {
+          btn.disabled = false; btn.textContent = 'Guardar cambios';
+          $('form-alert').innerHTML = alertBox('<span class="font-semibold">Otra persona cambió este producto mientras lo editabas.</span> Tus cambios no se guardaron. Recarga para ver la versión actual y vuelve a hacerlos.', '<button type="button" class="btn btn-outline btn-sm shrink-0" onclick="location.reload()">Recargar</button>');
+          $('form-alert').scrollIntoView({ block: 'center' }); return;
+        }
+        if (IS_NEW) { location.href = '?id=dandadan&created=1'; return; }
+        ['title', 'synopsis', 'language', 'isbn', 'coverUrl', 'publisher', 'series'].forEach((id) => { D[id] = $(id).value.trim(); });
+        D.vol = +$('vol').value || ''; D.pages = +$('pages').value; D.price = +$('price').value; D.date = $('date').value;
+        D.type = main.querySelector('[name=type]:checked').value;
+        D.genres = [...main.querySelectorAll('[name=genre]:checked')].map((i) => i.value);
+        D.sale = $('onSale').checked ? { price: +$('salePrice').value, old: +$('oldPrice').value, from: $('saleFrom').value, to: $('saleTo').value } : null;
+        D.version++; D.updated = 'hace un momento'; P[ID] = structuredClone(D);
+        clearDirty(); render(); toast('Guardamos los cambios.');
+      }, 700);
+    }
+    if (e.target.id === 'adjust') {
+      const el = $('delta'), n = +el.value;
+      clearError(el); $('adjust-alert').innerHTML = '';
+      const s = reason === 'RESTOCK' ? 1 : reason === 'LOSS' ? -1 : sign;
+      const bad = !n || n < 1 ? 'Escribe cuántas unidades, un número mayor que 0.'
+        : n > 100000 ? 'Hasta 100.000 unidades por ajuste.'
+        : D.stock.qty + s * n < 0 ? `No puedes restar ${clp(n)}: solo hay ${clp(D.stock.qty)} ${D.stock.qty === 1 ? 'unidad' : 'unidades'}.` : '';
+      if (bad) { setError(el, bad, $('delta-hint')); el.focus(); return; }
+      const btn = $('apply'); btn.disabled = true; btn.textContent = 'Aplicando…';
+      setTimeout(() => {
+        if (CONFLICT) {
+          btn.disabled = false; btn.textContent = 'Aplicar ajuste';
+          $('adjust-alert').innerHTML = alertBox('<span class="font-semibold">El stock cambió mientras ajustabas</span>, por ejemplo por una venta. No aplicamos el ajuste: revisa la cantidad actual e inténtalo otra vez.');
+          return;
+        }
+        D.stock.qty += s * n; D.stock.version++; D.stock.updated = '16 nov., 12:30';
+        D.moves.unshift(['16 nov., 12:30', reason, s * n, D.stock.qty, 'martina@mangateca.cl', $('note').value.trim()]);
+        reason = 'RESTOCK'; sign = 1; render();
+        toast(`Stock actualizado: <span class="font-semibold tabular-nums">${clp(D.stock.qty)} ${D.stock.qty === 1 ? 'unidad' : 'unidades'}</span>.`);
+      }, 600);
+    }
+  });
+
+  /* Confirm dialogs */
+  const CONFIRM = {
+    unpublish: () => [`¿Retirar ${esc(name())} de la tienda?`, 'Deja de verse en el catálogo, la búsqueda y su serie, como si no existiera. Los pedidos ya hechos no cambian. Puedes volver a publicarlo cuando quieras.', 'Retirar de la tienda', 'btn-outline'],
+    delete: () => ['¿Eliminar este borrador?', 'Se borran también su stock y su historial. No se puede deshacer.', 'Eliminar borrador', 'btn-danger'],
+  };
+  function openConfirm(kind) {
+    const [title, body, cta, cls] = CONFIRM[kind]();
+    const d = $('confirm');
+    d.innerHTML = `<h2 class="text-lg font-bold" id="confirm-title">${title}</h2>
+      <p class="mt-2 text-sm leading-relaxed text-muted-foreground text-pretty">${body}</p>
+      <form method="dialog" class="mt-6 flex justify-end gap-3">
+        <button value="cancel" class="btn btn-outline" autofocus>Cancelar</button>
+        <button value="${kind}" class="btn ${cls}">${cta}</button></form>`;
+    d.showModal();
+  }
+  $('confirm').addEventListener('close', () => {
+    const v = $('confirm').returnValue;
+    if (v === 'unpublish') { D.status = 'UNPUBLISHED'; D.version++; D.updated = 'hace un momento'; render(); toast(`Retiramos <span class="font-semibold">${esc(name())}</span> de la tienda.`); }
+    if (v === 'delete') location.href = '17-admin-productos.html';
+  });
+
+  render();
+  if (qs.get('created')) toast('Creamos el borrador. Suma su stock y publícalo cuando esté listo.');
+</script>
+</body>
+</html>

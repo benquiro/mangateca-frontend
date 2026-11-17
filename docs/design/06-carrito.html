@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mangateca · Carrito</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+<style type="text/tailwindcss">
+  @theme inline {
+    --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-brand-ink: var(--brand-ink);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-accent: var(--accent);
+    --color-destructive: var(--destructive);
+    --color-warning: var(--warning);
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --ease-out-soft: cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  :root {
+    --radius: 0.625rem;
+    --background: oklch(0.985 0.002 170);
+    --foreground: oklch(0.18 0.01 170);
+    --card: oklch(1 0 0);
+    --primary: #4EBA9D;
+    --primary-foreground: oklch(0.24 0.04 170);
+    --brand-ink: oklch(0.45 0.08 170);
+    --muted: oklch(0.955 0.006 170);
+    --muted-foreground: oklch(0.47 0.01 170);
+    --accent: oklch(0.95 0.02 170);
+    --destructive: oklch(0.55 0.2 27);
+    --warning: oklch(0.5 0.13 60);
+    --border: oklch(0.91 0.006 170);
+    --input: oklch(0.88 0.006 170);
+    --ring: oklch(0.45 0.08 170);
+    --shadow-border:
+      0 0 0 1px oklch(0 0 0 / 0.06), 0 1px 2px -1px oklch(0 0 0 / 0.06), 0 2px 4px 0 oklch(0 0 0 / 0.04);
+    --shadow-border-hover:
+      0 0 0 1px oklch(0 0 0 / 0.08), 0 1px 2px -1px oklch(0 0 0 / 0.08), 0 2px 4px 0 oklch(0 0 0 / 0.06);
+    --shadow-lift:
+      0 0 0 1px oklch(0 0 0 / 0.04), 0 12px 24px -8px oklch(0 0 0 / 0.18), 0 4px 8px -4px oklch(0 0 0 / 0.1);
+    --image-outline: oklch(0 0 0 / 0.1);
+    --star: oklch(0.76 0.15 75);
+  }
+
+  @layer base {
+    * { @apply border-border; }
+    body { @apply bg-background text-foreground font-sans antialiased; }
+    :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+    .scroller :focus-visible { outline-offset: -2px; }
+  }
+
+  @layer components {
+    .btn {
+      @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-semibold h-10 px-4 select-none
+             transition-[background-color,color,box-shadow,scale] duration-150 ease-out
+             motion-safe:active:scale-[0.96] disabled:pointer-events-none disabled:opacity-40;
+    }
+    .btn-primary { @apply bg-primary text-primary-foreground hover:bg-[color-mix(in_oklab,var(--primary)_88%,white)]; box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.25), 0 1px 2px oklch(0 0 0 / 0.12); }
+    .btn-outline { @apply bg-card text-foreground hover:bg-accent; box-shadow: var(--shadow-border); }
+    .btn-outline:hover { box-shadow: var(--shadow-border-hover); }
+    .btn-ghost { @apply text-foreground hover:bg-accent; }
+    .btn-icon { @apply size-10 px-0; }
+    .btn-sm { @apply h-9 px-3; }
+    .surface { box-shadow: var(--shadow-border); transition: box-shadow 200ms ease-out; }
+    .surface-hover:hover { box-shadow: var(--shadow-border-hover); }
+    .icon { @apply size-[1.125rem] shrink-0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .eyebrow { @apply text-xs font-bold uppercase tracking-[0.08em] text-brand-ink; }
+
+    /* Book cover: square corners, neutral image outline, manga halftone. */
+    .cover { position: relative; overflow: hidden; aspect-ratio: 2 / 3; outline: 1px solid var(--image-outline); outline-offset: -1px; }
+    .cover::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background-image: radial-gradient(oklch(1 0 0 / 0.16) 1px, transparent 1.6px);
+      background-size: 7px 7px;
+      mask-image: linear-gradient(200deg, black 0%, transparent 55%);
+    }
+    .cover::after { /* spine highlight */
+      content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 6%;
+      background: linear-gradient(90deg, oklch(0 0 0 / 0.22), oklch(1 0 0 / 0.08) 60%, transparent);
+    }
+
+    /* Swap two icons with the contextual icon animation. */
+    .swap { display: grid; }
+    .swap > * { grid-area: 1 / 1; transition: opacity 300ms var(--ease-out-soft), scale 300ms var(--ease-out-soft), filter 300ms var(--ease-out-soft); }
+    .swap .on { opacity: 0; scale: 0.25; filter: blur(4px); }
+    [aria-pressed="true"] .swap .on, .is-done .swap .on { opacity: 1; scale: 1; filter: none; }
+    [aria-pressed="true"] .swap .off, .is-done .swap .off { opacity: 0; scale: 0.25; filter: blur(4px); }
+  }
+
+  /* Book card lift */
+  .book-cover { transition: translate 300ms var(--ease-out-soft), box-shadow 300ms var(--ease-out-soft); box-shadow: 0 1px 2px oklch(0 0 0 / 0.08); }
+  .book:hover .book-cover, .book:focus-within .book-cover { translate: 0 -6px; box-shadow: var(--shadow-lift); }
+  .book .fav { opacity: 0; translate: 0 -4px; transition: opacity 200ms ease-out, translate 200ms ease-out, background-color 150ms ease-out; }
+  .book:hover .fav, .book:focus-within .fav, .book .fav[aria-pressed="true"] { opacity: 1; translate: 0 0; }
+
+  /* Carousel edge fades */
+  .scroller { scrollbar-width: none; }
+  .scroller::-webkit-scrollbar { display: none; }
+  .scroller[data-fade~="end"] { mask-image: linear-gradient(to right, black calc(100% - 72px), transparent); }
+  .scroller[data-fade~="start"] { mask-image: linear-gradient(to right, transparent, black 72px); }
+  .scroller[data-fade~="start"][data-fade~="end"] { mask-image: linear-gradient(to right, transparent, black 72px, black calc(100% - 72px), transparent); }
+
+  /* Genre tiles: covers fan out on hover */
+  .tile .mini { transition: translate 400ms var(--ease-out-soft), rotate 400ms var(--ease-out-soft); }
+  .tile:hover .mini-1 { translate: -18px -6px; rotate: -14deg; }
+  .tile:hover .mini-2 { translate: 0 -12px; rotate: 0deg; }
+  .tile:hover .mini-3 { translate: 18px -6px; rotate: 14deg; }
+
+  /* Header state */
+  #site-header { transition: box-shadow 200ms ease-out, background-color 200ms ease-out; }
+  #site-header.scrolled { box-shadow: 0 1px 0 var(--border), 0 8px 24px -16px oklch(0 0 0 / 0.25); }
+
+  /* Genres popover */
+  .menu-panel { opacity: 0; translate: 0 -6px; pointer-events: none; transition: opacity 150ms ease-out, translate 150ms ease-out; }
+  .menu:hover .menu-panel, .menu:focus-within .menu-panel { opacity: 1; translate: 0 0; pointer-events: auto; }
+
+  /* Toast */
+  #toast { opacity: 0; translate: 0 12px; scale: 0.98; pointer-events: none; transition: opacity 250ms var(--ease-out-soft), translate 250ms var(--ease-out-soft), scale 250ms var(--ease-out-soft); }
+  #toast.show { opacity: 1; translate: 0 0; scale: 1; pointer-events: auto; }
+  @keyframes bump { 0% { scale: 1; } 40% { scale: 1.35; } 100% { scale: 1; } }
+  .bump { animation: bump 400ms var(--ease-out-soft); }
+
+  /* Hero slide crossfade */
+  .hero-text, .hero-art { transition: opacity 300ms ease-out, translate 300ms var(--ease-out-soft); }
+  .hero-out .hero-text { opacity: 0; translate: 0 8px; }
+  .hero-out .hero-art { opacity: 0; translate: 16px 0; }
+  .hero-cover { transition: rotate 500ms var(--ease-out-soft), translate 500ms var(--ease-out-soft); }
+  .hero-art:hover .hc-1 { rotate: -12deg; translate: -16px 4px; }
+  .hero-art:hover .hc-3 { rotate: 12deg; translate: 16px 4px; }
+  .hero-art:hover .hc-2 { translate: 0 -8px; }
+  .dot { transition: width 300ms var(--ease-out-soft), background-color 200ms ease-out; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .scroller { scroll-behavior: smooth; }
+    .reveal { opacity: 0; translate: 0 20px; transition: opacity 700ms ease-out, translate 700ms var(--ease-out-soft); }
+    .reveal.in { opacity: 1; translate: 0 0; }
+    .stagger > * { opacity: 0; translate: 0 12px; animation: enter 600ms var(--ease-out-soft) forwards; }
+    .stagger > *:nth-child(2) { animation-delay: 100ms; }
+    .stagger > *:nth-child(3) { animation-delay: 200ms; }
+    .stagger > *:nth-child(4) { animation-delay: 300ms; }
+    @keyframes enter { to { opacity: 1; translate: 0 0; } }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .book:hover .book-cover, .book:focus-within .book-cover { translate: none; }
+    .tile:hover .mini, .hero-art:hover .hero-cover { translate: none; rotate: none; }
+  }
+
+  /* ---------- Catalog ---------- */
+  .check { appearance: none; display: grid; place-content: center; width: 1rem; height: 1rem; flex-shrink: 0; border-radius: 0.25rem;
+    border: 1px solid var(--input); background: var(--card); transition: background-color 150ms ease-out, border-color 150ms ease-out; }
+  .check::before { content: ""; width: 0.625rem; height: 0.625rem; scale: 0; transition: scale 150ms var(--ease-out-soft);
+    background: var(--primary-foreground); clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%); }
+  .check:checked { background: var(--primary); border-color: var(--primary); }
+  .check:checked::before { scale: 1; }
+  .check[type="radio"] { border-radius: 9999px; }
+  .check[type="radio"]::before { clip-path: circle(50%); width: 0.4rem; height: 0.4rem; }
+  .check:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+  .switch { appearance: none; position: relative; width: 2.25rem; height: 1.25rem; flex-shrink: 0; border-radius: 9999px;
+    background: var(--input); transition: background-color 200ms ease-out; }
+  .switch::before { content: ""; position: absolute; top: 2px; inset-inline-start: 2px; width: 1rem; height: 1rem; border-radius: 9999px;
+    background: white; box-shadow: 0 1px 2px oklch(0 0 0 / 0.2); transition: translate 200ms var(--ease-out-soft); }
+  .switch:checked { background: var(--primary); }
+  .switch:checked::before { translate: 1rem 0; }
+  .switch:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+  .facet > summary { list-style: none; cursor: pointer; }
+  .facet > summary::-webkit-details-marker { display: none; }
+  .facet .chev { transition: rotate 200ms var(--ease-out-soft); }
+  .facet[open] .chev { rotate: 180deg; }
+
+  .field { @apply h-9 w-full rounded-md border border-input bg-background px-3 text-sm transition-[box-shadow] duration-150
+           placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-foreground/10; }
+
+  .results { transition: opacity 200ms ease-out; }
+  .results.loading { opacity: 0.4; }
+  .page-btn[aria-current="page"] { background: var(--foreground); color: var(--background); box-shadow: none; }
+
+  /* ---------- Product ---------- */
+  .stage { aspect-ratio: 2 / 3; }
+  .stage > .shot { position: absolute; inset: 0; transition: opacity 250ms ease-out; }
+  .stage > .shot > * { height: 100%; }
+  .stage.fading > .shot { opacity: 0; }
+
+  .thumb { display: block; width: 100%; opacity: 0.6; outline: 2px solid transparent; outline-offset: -2px;
+    transition: opacity 150ms ease-out, outline-color 150ms ease-out; }
+  .thumb:hover { opacity: 1; }
+  .thumb[aria-current="true"] { opacity: 1; outline-color: var(--foreground); }
+
+  .clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+  .clamp.open { display: block; }
+  [aria-expanded="true"] > .chev { rotate: 180deg; }
+  .chev { transition: rotate 200ms var(--ease-out-soft); }
+
+  .stars { position: relative; display: inline-block; line-height: 0; }
+  .stars .fill { position: absolute; inset: 0 auto 0 0; overflow: hidden; white-space: nowrap; }
+  .stars svg { display: inline-block; }
+
+  .bar { height: 0.5rem; border-radius: 9999px; background: var(--muted); overflow: hidden; }
+  .bar > span { display: block; height: 100%; border-radius: inherit; background: var(--star); transition: width 600ms var(--ease-out-soft); }
+  .dist-btn[aria-pressed="true"] { background: var(--accent); }
+  .dist-btn[aria-pressed="true"] .lbl { color: var(--foreground); text-decoration: underline; text-underline-offset: 4px; }
+
+  .stepper { display: inline-flex; align-items: center; height: 2.5rem; border-radius: var(--radius-md); background: var(--card); box-shadow: var(--shadow-border); }
+  .stepper button { display: grid; place-items: center; width: 2.25rem; height: 100%; color: var(--muted-foreground); transition: color 150ms ease-out; }
+  .stepper button:hover:not(:disabled) { color: var(--foreground); }
+  .stepper button:disabled { opacity: 0.35; }
+  .stepper output { min-width: 1.75rem; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; font-size: 0.875rem; }
+
+  .current-vol .book-cover { outline: 2px solid var(--foreground); outline-offset: 3px; }
+  #free-ship .bar > span { background: var(--primary); }
+  .empty-art::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image: radial-gradient(var(--accent) 1.5px, transparent 2px); background-size: 14px 14px;
+    mask-image: radial-gradient(ellipse at center, black 0%, transparent 70%); }
+</style>
+</head>
+<body class="min-h-dvh overflow-x-clip">
+
+<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 btn btn-primary">Saltar al contenido</a>
+
+<!-- Announcement -->
+<div class="bg-foreground text-background">
+  <p class="mx-auto flex max-w-7xl items-center justify-center gap-2 px-6 py-2 text-[0.8125rem] font-medium">
+    <svg class="icon size-4 text-primary" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.5"/><circle cx="17" cy="18" r="1.5"/></svg>
+    Envío gratis en compras desde $50.000 · Despachos a todo Chile
+  </p>
+</div>
+
+<!-- Header -->
+<header id="site-header" class="relative z-30 border-b bg-card">
+  <div class="mx-auto flex max-w-7xl items-center gap-6 px-6 py-3.5">
+    <a href="#" class="flex items-center gap-2.5 rounded-md">
+      <svg viewBox="0 0 200 200" class="size-9" aria-hidden="true"><use href="#logo"/></svg>
+      <span class="text-xl font-extrabold tracking-tight">Mangateca</span>
+    </a>
+
+    <form role="search" class="group relative max-w-md flex-1" onsubmit="return false">
+      <label for="q" class="sr-only">Buscar en Mangateca</label>
+      <svg class="icon pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-foreground" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" name="q" type="search" autocomplete="off" placeholder="Título, autor o editorial"
+        class="h-10 w-full rounded-md border border-input bg-background ps-10 pe-3 text-sm transition-[box-shadow] duration-150 placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-foreground/10">
+    </form>
+
+    <nav aria-label="Principal" class="flex items-center gap-1">
+      <a href="#" class="btn btn-ghost">Manga</a>
+      <a href="#" class="btn btn-ghost">Cómics</a>
+      <a href="#" class="btn btn-ghost">Libros</a>
+      <div class="menu relative">
+        <button type="button" class="btn btn-ghost" aria-haspopup="true" aria-controls="explore-menu">
+          Explorar
+          <svg class="icon size-4 text-muted-foreground" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="menu-panel absolute -end-24 top-full z-40 pt-2">
+          <div class="grid w-[40rem] grid-cols-[15rem_minmax(0,1fr)] gap-2 rounded-xl bg-card p-2 shadow-[var(--shadow-lift)]" id="explore-menu"></div>
+        </div>
+      </div>
+      <a href="#" class="btn btn-ghost">Ofertas</a>
+    </nav>
+
+    <div class="ms-auto flex items-center gap-1">
+      <a href="#" class="btn btn-ghost btn-icon" aria-label="Lista de deseos">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg>
+      </a>
+      <a href="#" class="btn btn-ghost btn-icon" aria-label="Mi cuenta">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+      </a>
+      <a href="#" class="btn btn-ghost btn-icon relative" aria-label="Carrito">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L22 7H6"/></svg>
+        <span id="cart-count" class="absolute end-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[0.6875rem] font-bold tabular-nums text-primary-foreground">2</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="mx-auto max-w-7xl px-6 pb-24">
+
+  <div class="pt-8">
+    <h1 class="text-3xl font-extrabold tracking-tight">Carrito</h1>
+    <p class="mt-1.5 text-sm text-muted-foreground tabular-nums" id="cart-summary" aria-live="polite"></p>
+  </div>
+
+  <div id="cart" class="mt-8 grid grid-cols-[minmax(0,1fr)_22rem] items-start gap-10">
+    <section aria-label="Productos del carrito" class="min-w-0">
+      <div id="free-ship" class="surface mb-5 rounded-2xl bg-card px-6 py-5"></div>
+      <ul id="lines" class="surface divide-y rounded-2xl bg-card px-6" role="list"></ul>
+    </section>
+
+    <aside aria-labelledby="summary-title" class="sticky top-6">
+      <div class="surface rounded-2xl bg-card p-6">
+        <h2 id="summary-title" class="text-base font-bold">Resumen</h2>
+        <dl class="mt-5 space-y-3 text-sm">
+          <div class="flex justify-between gap-4"><dt class="text-muted-foreground">Productos</dt><dd class="font-semibold tabular-nums" id="sum-items"></dd></div>
+          <div class="flex justify-between gap-4"><dt class="text-muted-foreground">Envío</dt><dd class="font-semibold tabular-nums" id="sum-ship"></dd></div>
+          <div class="flex items-baseline justify-between gap-4 border-t pt-4"><dt class="font-bold">Total</dt><dd class="text-2xl font-extrabold tabular-nums" id="sum-total"></dd></div>
+        </dl>
+        <div id="blocked" hidden class="mt-5 flex gap-2.5 rounded-lg bg-[oklch(0.97_0.03_80)] p-3 text-[0.8125rem] text-[oklch(0.42_0.1_60)]">
+          <svg class="icon mt-px size-4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+          <p class="text-pretty">Revisa los productos marcados para poder continuar.</p>
+        </div>
+        <a href="07-compra.html" id="checkout" class="btn btn-primary mt-5 h-11 w-full aria-disabled:pointer-events-none aria-disabled:opacity-40">Finalizar compra</a>
+        <p class="mt-4 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+          <svg class="icon size-3.5" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          Pago seguro con tarjeta en el siguiente paso
+        </p>
+      </div>
+      <a href="#" class="mt-4 flex items-center justify-center gap-1 text-sm font-semibold text-brand-ink underline-offset-4 hover:underline">
+        <svg class="icon size-4" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Seguir comprando</a>
+    </aside>
+  </div>
+
+  <div id="pending" hidden class="surface mt-6 flex items-center gap-4 rounded-2xl bg-card px-6 py-4" role="status">
+    <span class="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-brand-ink">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>
+    </span>
+    <div class="min-w-0 flex-1 text-sm">
+      <p class="font-semibold">Tienes un pedido pendiente de pago</p>
+      <p class="mt-0.5 text-[0.8125rem] text-muted-foreground">Pedido #3B74B152 · quedan <span class="pending-timer font-semibold text-foreground tabular-nums">27:12</span> para pagarlo. Tus productos siguen apartados.</p>
+    </div>
+    <a href="08-pago.html" class="btn btn-primary shrink-0">Continuar al pago</a>
+  </div>
+
+  <div id="empty" hidden class="empty-art surface relative mt-8 overflow-hidden rounded-2xl bg-card px-8 py-16 text-center">
+    <svg class="relative mx-auto h-44 w-auto" viewBox="0 0 320 180" aria-hidden="true">
+      <ellipse cx="160" cy="168" rx="130" ry="8" fill="var(--muted)"/>
+      <!-- empty shelf -->
+      <rect x="40" y="140" width="240" height="10" rx="2" fill="var(--border)"/>
+      <rect x="52" y="150" width="8" height="18" fill="var(--border)"/>
+      <rect x="260" y="150" width="8" height="18" fill="var(--border)"/>
+      <!-- one book leaning on the shelf -->
+      <g transform="rotate(-14 214 140)">
+        <rect x="200" y="62" width="30" height="78" fill="var(--primary)" opacity=".85"/>
+        <rect x="200" y="62" width="4" height="78" fill="oklch(0 0 0 / .18)"/>
+        <rect x="208" y="74" width="16" height="3" rx="1.5" fill="white" opacity=".7"/>
+        <rect x="208" y="81" width="11" height="3" rx="1.5" fill="white" opacity=".7"/>
+      </g>
+      <!-- speech bubble from the brand -->
+      <path d="M112 30c-26 0-46 16-46 37 0 14 9 26 23 32l-4 15 17-12c3 .4 6 .6 10 .6 26 0 46-16 46-36S138 30 112 30Z" fill="var(--card)" stroke="var(--border)" stroke-width="2"/>
+      <circle cx="96" cy="67" r="4" fill="var(--brand-ink)"/><circle cx="112" cy="67" r="4" fill="var(--brand-ink)"/><circle cx="128" cy="67" r="4" fill="var(--brand-ink)"/>
+      <!-- sparkles -->
+      <path d="M262 46l2.5 6.5L271 55l-6.5 2.5L262 64l-2.5-6.5L253 55l6.5-2.5Z" fill="var(--primary)" opacity=".6"/>
+      <circle cx="56" cy="110" r="4" fill="var(--primary)" opacity=".35"/>
+    </svg>
+    <h2 class="relative mt-6 text-xl font-bold">Tu carrito está vacío</h2>
+    <p class="relative mx-auto mt-2 max-w-md text-[0.9375rem] text-muted-foreground text-pretty">Toda gran colección empieza con un primer tomo.</p>
+    <div class="relative mt-7 flex justify-center gap-3">
+      <a href="#" class="btn btn-primary">Ver novedades</a>
+      <a href="#" class="btn btn-outline">Mi lista de deseos</a>
+    </div>
+  </div>
+
+  <div id="row-related"></div>
+</main>
+
+<!-- Footer -->
+<footer class="border-t bg-card">
+  <div class="mx-auto grid max-w-7xl grid-cols-[1.5fr_1fr_1fr_1fr] gap-10 px-6 py-14">
+    <div>
+      <a href="#" class="flex items-center gap-2.5">
+        <svg viewBox="0 0 200 200" class="size-9" aria-hidden="true"><use href="#logo"/></svg>
+        <span class="text-xl font-extrabold tracking-tight">Mangateca</span>
+      </a>
+      <p class="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">Tu librería especializada en manga, cómics y libros en español.</p>
+    </div>
+    <nav aria-label="Tienda"><p class="text-sm font-bold">Tienda</p><ul class="mt-4 space-y-3 text-sm text-muted-foreground"><li><a class="hover:text-foreground" href="#">Manga</a></li><li><a class="hover:text-foreground" href="#">Cómics</a></li><li><a class="hover:text-foreground" href="#">Libros</a></li><li><a class="hover:text-foreground" href="11-series.html">Series</a></li><li><a class="hover:text-foreground" href="#">Novedades</a></li><li><a class="hover:text-foreground" href="#">Coleccionismo</a></li><li><a class="hover:text-foreground" href="#">Ofertas</a></li></ul></nav>
+    <nav aria-label="Ayuda"><p class="text-sm font-bold">Ayuda</p><ul class="mt-4 space-y-3 text-sm text-muted-foreground"><li><a class="hover:text-foreground" href="14-ayuda.html?topic=shipping">Envíos y entregas</a></li><li><a class="hover:text-foreground" href="14-ayuda.html?topic=returns">Devoluciones</a></li><li><a class="hover:text-foreground" href="#">Seguimiento de pedido</a></li><li><a class="hover:text-foreground" href="13-contacto.html">Contacto</a></li></ul></nav>
+    <nav aria-label="Mi cuenta"><p class="text-sm font-bold">Mi cuenta</p><ul class="mt-4 space-y-3 text-sm text-muted-foreground"><li><a class="hover:text-foreground" href="#">Mis pedidos</a></li><li><a class="hover:text-foreground" href="#">Lista de deseos</a></li><li><a class="hover:text-foreground" href="#">Mis reseñas</a></li></ul></nav>
+  </div>
+  <div class="border-t">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-5 text-[0.8125rem] text-muted-foreground">
+      <p>© 2026 Mangateca</p>
+      <div class="flex gap-6"><a class="hover:text-foreground" href="14-ayuda.html?topic=privacy">Privacidad</a><a class="hover:text-foreground" href="14-ayuda.html?topic=privacy#cookies">Cookies</a><a class="hover:text-foreground" href="14-ayuda.html?topic=terms">Términos</a></div>
+    </div>
+  </div>
+</footer>
+
+<!-- Toast -->
+<div id="toast" role="status" class="fixed bottom-6 end-6 z-50 flex w-80 items-center gap-3 rounded-xl bg-card p-3 shadow-[var(--shadow-lift)]">
+  <div id="toast-cover" class="w-10 shrink-0"></div>
+  <div class="min-w-0 flex-1">
+    <p class="text-sm font-bold">Añadido al carrito</p>
+    <p id="toast-title" class="truncate text-[0.8125rem] text-muted-foreground"></p>
+  </div>
+  <a href="#" class="btn btn-ghost btn-sm text-brand-ink">Ver carrito</a>
+  <button type="button" id="toast-close" class="btn btn-ghost btn-icon size-8" aria-label="Cerrar aviso"><svg class="icon size-4" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+</div>
+
+<svg width="0" height="0" class="absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 200 200">
+    <path d="M100 24 C56 24 24 54 24 90 C24 116 42 138 68 148 L60 176 L92 150 C95 150.3 97.5 150.5 100 150.5 C144 150.5 176 120.5 176 90 C176 54 144 24 100 24 Z" fill="#4EBA9D"/>
+    <g transform="translate(100,92)">
+      <path d="M-36 -22 L-2 -28 L-2 24 L-36 30 C-39 30.5 -42 28 -42 25 L-42 -14 C-42 -18 -39 -21.5 -36 -22 Z" fill="#F4F1EA"/>
+      <path d="M36 -22 L2 -28 L2 24 L36 30 C39 30.5 42 28 42 25 L42 -14 C42 -18 39 -21.5 36 -22 Z" fill="#FFFFFF"/>
+      <line x1="-32" y1="-8" x2="-8" y2="-11" stroke="#4EBA9D" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="-32" y1="2" x2="-8" y2="-1" stroke="#4EBA9D" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="-32" y1="12" x2="-14" y2="9" stroke="#4EBA9D" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="18" cy="-6" r="9" fill="#F2A93B"/>
+      <path d="M12 -2 L18 -10 L24 -2 Z" fill="#ffffff"/>
+    </g>
+    <g transform="translate(158,42)"><path d="M0 -10 L2.5 -2.5 L10 0 L2.5 2.5 L0 10 L-2.5 2.5 L-10 0 L-2.5 -2.5 Z" fill="#E85D5D"/></g>
+    <g transform="translate(30,140)"><circle r="5" fill="#FFC94A"/></g>
+  </symbol>
+</svg>
+<script>
+  const C = {
+    teal: ['#4EBA9D', '#1F5E4D'], red: ['#E85D5D', '#7A2424'], blue: ['#7FA7D9', '#2F4C78'],
+    amber: ['#F2A93B', '#8A5512'], indigo: ['#5A6FD6', '#232E73'], ink: ['#4A4945', '#121211'],
+    pink: ['#C46BAE', '#5C2550'], green: ['#6BBF73', '#24572A'], sand: ['#B8A587', '#4F4636'],
+    wine: ['#9E4747', '#2B1010'], gold: ['#D9C36B', '#6B5A1C'], sky: ['#5BB6D9', '#1D4F66'],
+  };
+
+  /* ---------- Templates ---------- */
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const clp = (n) => n.toLocaleString('es-CL');
+
+  function cover(title, vol, [c1, c2], { size = 'md', publisher = '' } = {}) {
+    const t = { sm: 'text-[0.5rem]', md: 'text-[0.8125rem]', lg: 'text-base', xl: 'text-[1.75rem]' }[size];
+    const n = { sm: 'text-sm', md: 'text-[1.75rem]', lg: 'text-4xl', xl: 'text-7xl' }[size];
+    const pad = { sm: 'inset-x-1.5 top-1.5', xl: 'inset-x-6 top-6' }[size] || 'inset-x-3 top-3';
+    return `<div class="cover" style="background:linear-gradient(160deg,${c1},${c2})">
+      ${publisher && size !== 'sm' ? `<span class="absolute end-2.5 top-2.5 text-[0.5625rem] font-bold uppercase tracking-[0.12em] text-white/60">${esc(publisher)}</span>` : ''}
+      <span class="absolute ${pad} ${t} pe-16 font-extrabold uppercase leading-[1.1] tracking-tight text-white text-balance drop-shadow-sm">${esc(title)}</span>
+      <span class="absolute bottom-2 end-2.5 ${n} font-extrabold tabular-nums leading-none text-white/95 drop-shadow">${vol}</span>
+    </div>`;
+  }
+
+  const BADGE = {
+    'Novedad': 'bg-primary text-primary-foreground',
+    'Oferta': 'bg-[oklch(0.55_0.2_27)] text-white',
+    'Últimas unidades': 'bg-white text-[oklch(0.5_0.13_60)]',
+    'Agotado': 'bg-white text-[oklch(0.5_0.2_27)]',
+  };
+
+  const heartIcon = `<span class="swap">
+      <svg class="icon off size-4" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg>
+      <svg class="icon on size-4 text-[oklch(0.6_0.2_27)]" viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg>
+    </span>`;
+
+  function bookCard([title, vol, author, price, colors, badge, publisher, oldPrice]) {
+    const name = `${title} ${vol}`.trim();
+    const soldOut = badge === 'Agotado';
+    return `<li>
+      <article class="book relative flex h-full flex-col">
+        <a href="#" class="block">
+          <div class="book-cover relative">
+            ${cover(title, vol, colors, { publisher })}
+            ${badge ? `<span class="absolute bottom-2.5 start-2.5 rounded-sm px-1.5 py-0.5 text-[0.6875rem] font-bold whitespace-nowrap shadow-sm ${BADGE[badge]}">${badge}</span>` : ''}
+          </div>
+          <h3 class="mt-3 line-clamp-1 text-sm font-semibold" title="${esc(name)}">${esc(name)}</h3>
+        </a>
+        <button type="button" class="fav btn btn-icon absolute end-2 top-2 size-8 rounded-full bg-white/90 text-[oklch(0.25_0.01_170)] shadow-sm hover:bg-white" aria-pressed="false" aria-label="Guardar ${esc(name)} en la lista de deseos">${heartIcon}</button>
+        <p class="mt-0.5 truncate text-[0.8125rem] text-muted-foreground">${esc(author)}</p>
+        <div class="mt-auto flex items-center justify-between gap-2 pt-3">
+          <p class="flex items-baseline gap-1.5 tabular-nums">
+            <span class="text-base font-bold ${soldOut ? 'text-muted-foreground line-through decoration-1' : oldPrice ? 'text-[oklch(0.55_0.2_27)]' : ''}">$${clp(price)}</span>
+            ${oldPrice ? `<span class="text-xs text-muted-foreground line-through"><span class="sr-only">Antes </span>$${clp(oldPrice)}</span>` : ''}
+          </p>
+          ${soldOut
+            ? `<button type="button" class="btn btn-outline btn-sm" aria-label="Avisarme cuando vuelva ${esc(name)}">Avisarme</button>`
+            : `<button type="button" class="add btn btn-outline btn-icon size-9 hover:!bg-primary hover:!text-primary-foreground" data-name="${esc(name)}" data-cover='${JSON.stringify([title, vol, colors])}' aria-label="Añadir al carrito ${esc(name)}">
+                 <span class="swap">
+                   <svg class="icon off size-4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                   <svg class="icon on size-4" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                 </span>
+               </button>`}
+        </div>
+      </article>
+    </li>`;
+  }
+
+
+
+  /* ---------- Cart (mock) ---------- */
+  // Preview other states with ?state=issues | empty | pending
+  const STATE = new URLSearchParams(location.search).get('state') || 'default';
+  const FLAT_RATE = 3990;
+  const FREE_FROM = 50000;
+  const MAX_QTY = 10;
+  // stock is never shown to the customer; it only drives the mock line status.
+  let LINES = [
+    { id: 1, title: 'Frieren', vol: 11, author: 'Kanehito Yamada', publisher: 'Norma', colors: C.blue, price: 8990, qty: 1, stock: 23 },
+    { id: 2, title: 'Chainsaw Man', vol: 15, author: 'Tatsuki Fujimoto', publisher: 'Norma', colors: C.red, price: 8990, qty: 2, stock: 4 },
+    { id: 3, title: 'Saga', vol: 11, author: 'Brian K. Vaughan', publisher: 'Image', colors: C.pink, price: 17990, qty: 1, stock: 9 },
+  ];
+  if (STATE === 'issues') LINES.push(
+    { id: 4, title: 'Death Note', vol: 2, author: 'Tsugumi Ohba', publisher: 'Norma', colors: C.ink, price: 9990, qty: 3, stock: 1 },
+    { id: 5, title: 'Berserk Maximum', vol: 6, author: 'Kentaro Miura', publisher: 'Panini', colors: C.wine, price: 21990, qty: 1, stock: 0 },
+    { id: 6, title: 'Watchmen Absolute', vol: '', author: 'Alan Moore', publisher: 'DC', colors: C.gold, price: 59990, qty: 1, stock: 5, retired: true },
+  );
+  if (STATE === 'empty' || STATE === 'pending') LINES = [];
+
+  const statusOf = (l) => l.retired ? 'UNAVAILABLE' : l.stock === 0 ? 'OUT_OF_STOCK' : l.qty > l.stock ? 'INSUFFICIENT_STOCK' : 'AVAILABLE';
+  const lineName = (l) => `${l.title} ${l.vol}`.trim();
+  let removed = null;
+
+  const minus = `<svg class="icon size-4" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>`;
+  const trash = `<svg class="icon size-4" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>`;
+  const plus = `<svg class="icon size-4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
+  const warn = `<svg class="icon mt-px size-4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>`;
+  const NOTICE = {
+    INSUFFICIENT_STOCK: ['text-[oklch(0.45_0.11_60)]', 'No tenemos stock para esa cantidad. Prueba con menos unidades.'],
+    OUT_OF_STOCK: ['text-[oklch(0.5_0.2_27)]', 'Agotado. Quítalo para continuar o pide que te avisemos cuando vuelva.'],
+    UNAVAILABLE: ['text-[oklch(0.5_0.2_27)]', 'Este producto ya no está a la venta. Quítalo para continuar.'],
+  };
+
+  function lineTpl(l) {
+    const st = statusOf(l);
+    const name = lineName(l);
+    const dead = st === 'OUT_OF_STOCK' || st === 'UNAVAILABLE';
+    const notice = NOTICE[st];
+    return `<li class="line grid grid-cols-[5rem_minmax(0,1fr)_auto_7rem] items-start gap-x-6 py-6" data-id="${l.id}">
+      <a href="#" class="block ${dead ? 'opacity-50' : ''}" tabindex="-1" aria-hidden="true">${cover(l.title, l.vol, l.colors, { size: 'sm' })}</a>
+      <div class="min-w-0">
+        <h3 class="text-[0.9375rem] font-bold"><a href="#" class="underline-offset-4 hover:underline">${esc(name)}</a></h3>
+        <p class="mt-0.5 text-[0.8125rem] text-muted-foreground">${esc(l.author)} · ${esc(l.publisher)}</p>
+        ${notice ? `<p class="mt-2.5 flex gap-1.5 text-[0.8125rem] font-semibold ${notice[0]}">${warn}<span class="text-pretty">${notice[1]}</span></p>` : ''}
+        ${st === 'OUT_OF_STOCK' ? `<p class="mt-3 text-[0.8125rem]"><button type="button" class="notify font-semibold text-brand-ink underline-offset-4 hover:underline" data-act="notify">Avisarme</button></p>` : ''}
+      </div>
+      ${dead ? `<div class="stepper"><button type="button" data-act="remove" aria-label="Quitar ${esc(name)} del carrito">${trash}</button></div>`
+        : `<div class="stepper" role="group" aria-label="Cantidad de ${esc(name)}">
+          ${l.qty === 1
+            ? `<button type="button" data-act="remove" aria-label="Quitar ${esc(name)} del carrito">${trash}</button>`
+            : `<button type="button" data-act="dec" aria-label="Quitar una unidad">${minus}</button>`}
+          <output aria-live="polite">${l.qty}</output>
+          <button type="button" data-act="inc" aria-label="Añadir una unidad" ${l.qty >= MAX_QTY ? 'disabled' : ''}>${plus}</button>
+        </div>`}
+      <div class="pt-2 text-end tabular-nums">
+        ${st === 'UNAVAILABLE' ? '' : `<p class="text-base font-bold ${dead ? 'text-muted-foreground line-through decoration-1' : ''}">$${clp(l.price * l.qty)}</p>`}
+      </div>
+    </li>`;
+  }
+
+  const undoTpl = (l) => `<li class="flex items-center justify-between gap-4 py-5 text-sm" data-undo>
+      <p class="text-muted-foreground">Quitaste <span class="font-semibold text-foreground">${esc(lineName(l))}</span> del carrito.</p>
+      <button type="button" class="font-semibold text-brand-ink underline-offset-4 hover:underline" data-act="undo">Deshacer</button>
+    </li>`;
+
+  function render() {
+    const units = LINES.reduce((a, l) => a + l.qty, 0);
+    const buyable = LINES.filter((l) => statusOf(l) === 'AVAILABLE');
+    const blocked = LINES.length > buyable.length;
+    const items = buyable.reduce((a, l) => a + l.price * l.qty, 0);
+    const ship = items === 0 || items >= FREE_FROM ? 0 : FLAT_RATE;
+    const missing = Math.max(0, FREE_FROM - items);
+
+    const empty = LINES.length === 0 && !removed;
+    document.getElementById('cart').hidden = empty;
+    document.getElementById('empty').hidden = !empty;
+    document.getElementById('cart-count').textContent = units;
+    document.getElementById('cart-count').hidden = units === 0;
+    document.getElementById('cart-summary').textContent = units ? `${units} ${units === 1 ? 'producto' : 'productos'}` : '';
+
+    let html = LINES.map(lineTpl).join('');
+    if (removed) {
+      const at = Math.min(removed.index, LINES.length);
+      const parts = LINES.map(lineTpl);
+      parts.splice(at, 0, undoTpl(removed.line));
+      html = parts.join('');
+    }
+    document.getElementById('lines').innerHTML = html;
+
+    document.getElementById('free-ship').hidden = items === 0;
+    document.getElementById('free-ship').innerHTML = missing === 0
+      ? `<p class="flex items-center gap-2 text-sm font-semibold text-brand-ink">
+           <svg class="icon size-4" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Tu pedido tiene envío gratis</p>
+         <div class="bar mt-3"><span style="width:100%"></span></div>`
+      : `<p class="text-sm">Te faltan <span class="font-bold tabular-nums">$${clp(missing)}</span> para el <span class="font-semibold">envío gratis</span>.</p>
+         <div class="bar mt-3" role="progressbar" aria-label="Progreso hacia el envío gratis" aria-valuemin="0" aria-valuemax="${FREE_FROM}" aria-valuenow="${items}"><span style="width:${(items / FREE_FROM) * 100}%"></span></div>`;
+
+    document.getElementById('sum-items').textContent = `$${clp(items)}`;
+    document.getElementById('sum-ship').innerHTML = items === 0 ? '—' : ship === 0 ? '<span class="text-brand-ink">Gratis</span>' : `$${clp(ship)}`;
+    document.getElementById('sum-total').textContent = `$${clp(items + ship)}`;
+    document.getElementById('blocked').hidden = !blocked;
+    const go = document.getElementById('checkout');
+    const disabled = blocked || items === 0;
+    go.toggleAttribute('aria-disabled', disabled);
+    if (disabled) go.setAttribute('aria-disabled', 'true');
+  }
+
+  document.getElementById('lines').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-act]'); if (!btn) return;
+    const act = btn.dataset.act;
+    if (act === 'undo') {
+      LINES.splice(removed.index, 0, removed.line); removed = null; render(); return;
+    }
+    const li = btn.closest('[data-id]');
+    const index = LINES.findIndex((l) => l.id === +li.dataset.id);
+    const l = LINES[index];
+    if (act === 'inc') l.qty = Math.min(MAX_QTY, l.qty + 1);
+    if (act === 'dec') l.qty = Math.max(1, l.qty - 1);
+    if (act === 'notify') { btn.textContent = 'Te avisaremos'; btn.disabled = true; return; }
+    if (act === 'remove') {
+      LINES.splice(index, 1);
+      removed = LINES.length ? { line: l, index } : null;
+    }
+    render();
+    if (act === 'inc' || act === 'dec') {
+      const li2 = document.querySelector(`[data-id="${l.id}"]`);
+      (li2.querySelector(`[data-act="${act}"]`) || li2.querySelector('[data-act="remove"], [data-act="dec"]'))?.focus();
+    }
+    if (act === 'remove') (document.querySelector('[data-act="undo"]') || document.querySelector('#empty a'))?.focus();
+  });
+
+  /* ---------- Related carousel ---------- */
+  const arrows = (label) => `
+    <button type="button" class="btn btn-outline btn-icon size-9" data-prev aria-label="Anteriores en ${label}"><svg class="icon size-4" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+    <button type="button" class="btn btn-outline btn-icon size-9" data-next aria-label="Siguientes en ${label}"><svg class="icon size-4" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>`;
+  const slide = (html) => html.replace('<li>', '<li class="w-[11.5rem] shrink-0 snap-start pt-2">');
+  const RELATED = [
+    ['Frieren', 12, 'Kanehito Yamada', 8990, C.sky, 'Novedad', 'Norma', null],
+    ['Dandadan', 9, 'Yukinobu Tatsu', 8990, C.indigo, null, 'Planeta', null],
+    ['Chainsaw Man', 16, 'Tatsuki Fujimoto', 8990, C.red, 'Novedad', 'Norma', null],
+    ['Vagabond', 12, 'Takehiko Inoue', 12990, C.wine, null, 'Ivrea', null],
+    ['Monster Kanzenban', 4, 'Naoki Urasawa', 19990, C.sand, null, 'Planeta', null],
+    ['Hunter x Hunter', 37, 'Yoshihiro Togashi', 8990, C.green, 'Novedad', 'Panini', null],
+    ['El nombre del viento', '', 'Patrick Rothfuss', 24990, C.sand, 'Oferta', 'Plaza & Janés', 29990],
+    ['Akira', 3, 'Katsuhiro Otomo', 29990, C.red, null, 'Norma', null],
+  ];
+  document.getElementById('row-related').outerHTML = `<section id="related" class="reveal mt-20" aria-labelledby="related-title">
+      <div class="mb-6 flex items-end justify-between gap-4">
+        <div>
+          <p class="eyebrow">Recomendados</p>
+          <h2 id="related-title" class="mt-1.5 text-2xl font-bold tracking-tight">También te puede gustar</h2>
+        </div>
+        <div class="flex gap-2" data-arrows="related">${arrows('También te puede gustar')}</div>
+      </div>
+      <div class="scroller overflow-x-auto pb-4 snap-x snap-mandatory" tabindex="0" role="region" aria-label="También te puede gustar" data-scroller="related">
+        <ul class="flex gap-6" role="list">${RELATED.map((b) => slide(bookCard(b))).join('')}</ul>
+      </div>
+    </section>`;
+
+  document.querySelectorAll('[data-scroller]').forEach((sc) => {
+    const box = document.querySelector(`[data-arrows="${sc.dataset.scroller}"]`);
+    const prev = box.querySelector('[data-prev]');
+    const next = box.querySelector('[data-next]');
+    const update = () => {
+      const start = sc.scrollLeft > 4;
+      const end = sc.scrollLeft + sc.clientWidth < sc.scrollWidth - 4;
+      prev.disabled = !start; next.disabled = !end;
+      sc.dataset.fade = [start && 'start', end && 'end'].filter(Boolean).join(' ');
+    };
+    prev.addEventListener('click', () => sc.scrollBy({ left: -sc.clientWidth * 0.85 }));
+    next.addEventListener('click', () => sc.scrollBy({ left: sc.clientWidth * 0.85 }));
+    sc.addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+    requestAnimationFrame(update);
+  });
+
+  // Adding from the carousel puts the product in the cart.
+  document.addEventListener('click', (e) => {
+    const fav = e.target.closest('.fav');
+    if (fav) fav.setAttribute('aria-pressed', String(fav.getAttribute('aria-pressed') !== 'true'));
+    const add = e.target.closest('.add');
+    if (add) {
+      add.classList.add('is-done');
+      setTimeout(() => add.classList.remove('is-done'), 1600);
+      const [t, v, c] = JSON.parse(add.dataset.cover);
+      const src = RELATED.find(([rt, rv]) => rt === t && rv === v);
+      const existing = LINES.find((l) => l.title === t && l.vol === v);
+      if (existing) existing.qty = Math.min(MAX_QTY, existing.qty + 1);
+      else LINES.push({ id: Date.now(), title: t, vol: v, author: src[2], publisher: src[6], colors: c, price: src[3], qty: 1, stock: 10 });
+      removed = null;
+      render();
+      const count = document.getElementById('cart-count');
+      count.classList.remove('bump'); void count.offsetWidth; count.classList.add('bump');
+    }
+  });
+
+  /* ---------- Header: "Explorar" menu ---------- */
+  const DISCOVER = [
+    ['Novedades', '04-catalogo.html', '<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>'],
+    ['Más vendidos', '04-catalogo.html', '<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>'],
+    ['Mejor valorados', '04-catalogo.html', '<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/>'],
+    ['Próximos lanzamientos', '04-catalogo.html', '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>'],
+    ['Series', '11-series.html', '<path d="M4 19V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v14M9 19V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v12"/><path d="m14.5 6.6 2.9-.8a1 1 0 0 1 1.2.7l2.9 11.6a1 1 0 0 1-.7 1.2l-2.9.8M3 19h18"/>'],
+  ];
+  const MENU_GENRES = ['Fantasía', 'Ciencia ficción', 'Superhéroes', 'Shōnen', 'Seinen', 'Policial negro', 'Terror', 'Romance', 'Humor', 'Clásicos'];
+  const menuLink = 'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold transition-[background-color] duration-150 hover:bg-accent';
+  document.getElementById('explore-menu').innerHTML = `
+    <div class="rounded-lg bg-muted/60 p-2">
+      <p class="px-3 pb-1 pt-2 text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground">Descubrir</p>
+      <ul role="list">${DISCOVER.map(([l, h, icon]) => `<li><a href="${h}" class="${menuLink}">
+        <svg class="icon size-4 text-brand-ink" viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>${l}</a></li>`).join('')}</ul>
+    </div>
+    <div class="p-2">
+      <p class="px-3 pb-1 pt-2 text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground">Géneros</p>
+      <ul class="grid grid-cols-2" role="list">${MENU_GENRES.map((g) => `<li><a href="04-catalogo.html" class="${menuLink} font-medium">${g}</a></li>`).join('')}</ul>
+      <a href="04-catalogo.html" class="mt-1 inline-flex items-center gap-1 px-3 py-2 text-[0.8125rem] font-semibold text-brand-ink underline-offset-4 hover:underline">Ver todos los géneros
+        <svg class="icon size-3.5" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+    </div>`;
+
+
+  // Pending order: countdown shared by the banner (and the summary note on /checkout).
+  function startPendingTimer() {
+    let left = 27 * 60 + 12;
+    const paint = () => {
+      const t = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+      document.querySelectorAll('.pending-timer').forEach((el) => { el.textContent = t; });
+      if (left > 0) left -= 1;
+    };
+    paint(); setInterval(paint, 1000);
+  }
+  if (STATE === 'pending') { document.getElementById('pending').hidden = false; startPendingTimer(); }
+
+  render();
+  const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+    if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+  }), { rootMargin: '0px 0px -10% 0px' });
+  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+</script>
+</body>
+</html>
