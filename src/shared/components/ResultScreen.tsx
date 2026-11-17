@@ -15,7 +15,7 @@ interface ResultScreenProps {
   /** Small grey line above the title, for example "Error 404". */
   eyebrow?: string
   title: string
-  description: string
+  description: ReactNode
   actions?: ReactNode
   footer?: ReactNode
   /** Moves the focus to the title when it appears, so keyboard and screen reader users land on it. */
