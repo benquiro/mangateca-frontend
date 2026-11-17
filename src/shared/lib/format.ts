@@ -65,3 +65,10 @@ export function formatDateTime(value: string | Date) {
 export function pluralize(count: number, one: string, many: string) {
   return `${count} ${count === 1 ? one : many}`
 }
+
+const integer = new Intl.NumberFormat('es-CL', { useGrouping: 'always', maximumFractionDigits: 0 })
+
+/** `1234` → `1.234` (thousands dot, also for four digits). */
+export function formatNumber(value: number) {
+  return integer.format(value)
+}

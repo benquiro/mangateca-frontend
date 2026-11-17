@@ -14,6 +14,9 @@ interface AddToCartButtonProps extends Pick<
   productId: string
   quantity?: number
   label?: string
+  /** Only the icon, as on a product card; `name` then gives the accessible name. */
+  iconOnly?: boolean
+  name?: string
 }
 
 /**
@@ -24,6 +27,8 @@ export function AddToCartButton({
   productId,
   quantity = 1,
   label = 'Añadir al carrito',
+  iconOnly = false,
+  name,
   ...style
 }: AddToCartButtonProps) {
   const add = useAddToCart()
@@ -39,11 +44,12 @@ export function AddToCartButton({
     <Button
       {...style}
       busy={add.isPending}
-      busyLabel="Añadiendo…"
+      busyLabel={iconOnly ? '' : 'Añadiendo…'}
+      aria-label={iconOnly ? `${label} ${name ?? ''}`.trim() : undefined}
       onClick={() => add.mutate({ productId, quantity }, { onSuccess: () => setAdded(true) })}
     >
       {added ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}
-      {added ? 'Añadido' : label}
+      {!iconOnly && (added ? 'Añadido' : label)}
     </Button>
   )
 }
