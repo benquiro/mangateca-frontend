@@ -17,4 +17,4 @@ Specification and delivery plan: [`docs/README.md`](docs/README.md).
 | `npm run build`                   | Type-check and build to `dist/`                                         |
 | `npm run test`                    | Vitest (jsdom, Testing Library, MSW)                                    |
 | `npm run lint` / `npm run format` | ESLint / Prettier                                                       |
-| `npm run api:generate`            | Generate the API client from `api/openapi.json` (from E1)               |
+| `npm run api:generate`            | Regenerate the API client in `src/shared/api/generated/` from `api/openapi.json`               |
