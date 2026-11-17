@@ -170,3 +170,32 @@ describe('fieldMessages', () => {
     expect(fieldMessages(new Error('x'))).toEqual({})
   })
 })
+
+describe('ApiError safety', () => {
+  it('keeps the backend detail out of message', () => {
+    const error = new ApiError({ status: 409, detail: 'SQL constraint uq_isbn violated' })
+
+    expect(error.message).not.toContain('SQL')
+    expect(error.detail).toBe('SQL constraint uq_isbn violated')
+  })
+
+  it.each(['__proto__', 'constructor', 'toString', 'hasOwnProperty'])(
+    'falls back to the status text for the hostile code %s',
+    (type) => {
+      expect(toUserMessage(new ApiError({ status: 409, type }))).toBe(
+        'Los datos cambiaron mientras trabajabas. Recarga para ver la versión actual.',
+      )
+    },
+  )
+
+  it('keeps a hostile __proto__ key as plain data', () => {
+    const response = new Response(null, { status: 409 })
+    const body = JSON.parse('{"type":"about:blank","__proto__":{"polluted":true},"lines":[1]}')
+
+    const error = ApiError.fromProblem(response, body)
+
+    expect(Object.getPrototypeOf(error.extensions)).toBe(Object.prototype)
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined()
+    expect(error.extensions.lines).toEqual([1])
+  })
+})

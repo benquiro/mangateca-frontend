@@ -34,6 +34,8 @@ export class ApiError extends Error {
   readonly errors: FieldError[]
   readonly requestId: string | null
   readonly retryAfterSeconds: number | null
+  /** Backend text for logs only; never show it to the user. */
+  readonly detail: string | null
   /** Extra problem properties, such as `lines` in `cart-not-purchasable`. */
   readonly extensions: Record<string, unknown>
 
@@ -46,13 +48,15 @@ export class ApiError extends Error {
     retryAfterSeconds?: number | null
     extensions?: Record<string, unknown>
   }) {
-    super(init.detail ?? `Request failed with status ${init.status}`)
+    // `message` is what screens might render by mistake, so it never carries the backend `detail`.
+    super(`Request failed with status ${init.status}`)
     this.name = 'ApiError'
     this.status = init.status
     this.type = init.type ?? null
     this.errors = init.errors ?? []
     this.requestId = init.requestId ?? null
     this.retryAfterSeconds = init.retryAfterSeconds ?? null
+    this.detail = init.detail ?? null
     this.extensions = init.extensions ?? {}
   }
 
@@ -75,12 +79,11 @@ export class ApiError extends Error {
         ? problem.requestId
         : response.headers.get('X-Request-Id')
 
-    const extensions: Record<string, unknown> = isRecord(problem.properties)
-      ? { ...problem.properties }
-      : {}
-    for (const [key, value] of Object.entries(problem)) {
-      if (!KNOWN_PROBLEM_KEYS.has(key)) extensions[key] = value
-    }
+    // `Object.fromEntries` creates plain own properties, so a hostile `__proto__` key stays data.
+    const extensions: Record<string, unknown> = Object.fromEntries([
+      ...(isRecord(problem.properties) ? Object.entries(problem.properties) : []),
+      ...Object.entries(problem).filter(([key]) => !KNOWN_PROBLEM_KEYS.has(key)),
+    ])
 
     return new ApiError({
       status: response.status,

@@ -1,10 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
 import { onSessionExpired, setAccessToken } from '@/shared/api/access-token'
 import { logout, me } from '@/shared/api/generated/endpoints/auth/auth'
 import type { TokenResponse, UserResponse } from '@/shared/api/generated/model'
-import { refreshAccessToken } from '@/shared/api/http-client'
+import { refreshAccessToken, waitForRefresh } from '@/shared/api/http-client'
 
 import { expiredSessionUrl, isLoginRoute } from './expired-session-url'
 import { SessionContext, type SessionStatus, type SessionValue } from './session-context'
@@ -15,13 +15,14 @@ interface SessionProviderProps {
   navigate?: (to: string) => void
 }
 
-export function SessionProvider({
-  children,
-  navigate = (to) => window.location.assign(to),
-}: SessionProviderProps) {
+const reloadTo = (to: string) => window.location.assign(to)
+
+export function SessionProvider({ children, navigate = reloadTo }: SessionProviderProps) {
   const queryClient = useQueryClient()
   const [status, setStatus] = useState<SessionStatus>('loading')
   const [user, setUser] = useState<UserResponse | null>(null)
+  // Bumped by sign-in and sign-out so a slower restore on load never overrides them.
+  const epoch = useRef(0)
 
   const anonymous = useCallback(() => {
     setAccessToken(null)
@@ -33,15 +34,20 @@ export function SessionProvider({
   // Recover the session on load. A visitor without a refresh cookie is simply anonymous.
   useEffect(() => {
     let cancelled = false
+    const started = epoch.current
+    const stale = () => cancelled || epoch.current !== started
     async function restore() {
       try {
-        if (!(await refreshAccessToken())) return !cancelled && anonymous()
+        const result = await refreshAccessToken()
+        if (stale()) return
+        // A visitor, an expired cookie or a server that is down all start anonymous and silent.
+        if (result.kind !== 'renewed') return anonymous()
         const account = await me()
-        if (cancelled) return
+        if (stale()) return
         setUser(account)
         setStatus('authenticated')
       } catch {
-        if (!cancelled) anonymous()
+        if (!stale()) anonymous()
       }
     }
     void restore()
@@ -62,14 +68,23 @@ export function SessionProvider({
   )
 
   const signIn = useCallback(async (token: TokenResponse) => {
+    epoch.current += 1
     setAccessToken(token.access_token)
-    const account = await me()
-    setUser(account)
-    setStatus('authenticated')
+    try {
+      const account = await me()
+      setUser(account)
+      setStatus('authenticated')
+    } catch (error) {
+      setAccessToken(null)
+      throw error
+    }
   }, [])
 
   const signOut = useCallback(async () => {
+    epoch.current += 1
     try {
+      // A renewal that started earlier would rotate the cookie after the logout revoked it.
+      await waitForRefresh()
       await logout()
     } catch {
       // The local session ends even if the server could not be reached.

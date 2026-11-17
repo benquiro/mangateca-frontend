@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 
@@ -7,7 +7,7 @@ import { getAccessToken, setAccessToken } from '@/shared/api/access-token'
 import { httpClient } from '@/shared/api/http-client'
 import { server } from '@/test/server'
 
-import { expiredSessionUrl } from './expired-session-url'
+import { expiredSessionUrl, isLoginRoute, safeRedirect } from './expired-session-url'
 import { SessionProvider } from './SessionProvider'
 import { useSession } from './useSession'
 
@@ -183,8 +183,120 @@ describe('SessionProvider', () => {
   })
 })
 
+describe('SessionProvider edge cases', () => {
+  it('starts anonymous, without redirecting, when the renewal fails because the server is down', async () => {
+    server.use(
+      http.post('/api/v1/auth/refresh', () =>
+        HttpResponse.json(
+          {},
+          { status: 503, headers: { 'Content-Type': 'application/problem+json' } },
+        ),
+      ),
+    )
+
+    const { navigate } = renderSession()
+
+    expect(await screen.findByText('status: anonymous')).toBeInTheDocument()
+    expect(navigate).not.toHaveBeenCalled()
+  })
+
+  it('stays signed out when the user signs out while the session is still being restored', async () => {
+    let releaseRefresh = () => {}
+    const refreshGate = new Promise<void>((resolve) => {
+      releaseRefresh = resolve
+    })
+    server.use(
+      http.post('/api/v1/auth/refresh', async () => {
+        await refreshGate
+        return HttpResponse.json(TOKEN)
+      }),
+      http.post('/api/v1/auth/logout', () => new HttpResponse(null, { status: 204 })),
+    )
+    useMeEndpoint()
+    renderSession()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Salir' }))
+    await act(async () => {
+      releaseRefresh()
+      await new Promise((resolve) => setTimeout(resolve, 50))
+    })
+
+    expect(screen.getByText('status: anonymous')).toBeInTheDocument()
+    expect(screen.getByText('user: nobody')).toBeInTheDocument()
+  })
+
+  it('drops the token and rethrows when the account cannot be loaded after signing in', async () => {
+    server.use(
+      http.post('/api/v1/auth/refresh', () =>
+        HttpResponse.json(
+          {},
+          { status: 401, headers: { 'Content-Type': 'application/problem+json' } },
+        ),
+      ),
+      http.get('/api/v1/auth/me', () =>
+        HttpResponse.json(
+          {},
+          { status: 503, headers: { 'Content-Type': 'application/problem+json' } },
+        ),
+      ),
+    )
+    let signInFn: ReturnType<typeof useSession>['signIn'] | undefined
+    function Capture() {
+      signInFn = useSession().signIn
+      return null
+    }
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <SessionProvider navigate={vi.fn()}>
+          <Probe />
+          <Capture />
+        </SessionProvider>
+      </QueryClientProvider>,
+    )
+    await screen.findByText('status: anonymous')
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+
+    await expect(
+      signInFn!({ access_token: 'new', token_type: 'Bearer', expires_in: 900 }),
+    ).rejects.toMatchObject({ status: 503 })
+    consoleError.mockRestore()
+
+    expect(getAccessToken()).toBeNull()
+  })
+})
+
 describe('expiredSessionUrl', () => {
   it('builds the login URL with the route to come back to', () => {
     expect(expiredSessionUrl('/cart')).toBe('/login?redirect=%2Fcart&reason=expired')
+  })
+
+  it('never sends the user outside the site after signing in', () => {
+    expect(expiredSessionUrl('//evil.test/x')).toBe('/login?redirect=%2F&reason=expired')
+  })
+})
+
+describe('safeRedirect', () => {
+  it.each(['/cart', '/account/orders?page=2', '/'])('keeps the in-app path %s', (path) => {
+    expect(safeRedirect(path)).toBe(path)
+  })
+
+  it.each([null, undefined, '', 'cart', 'https://evil.test', '//evil.test/x', '/\\evil.test'])(
+    'falls back to the home page for %s',
+    (value) => {
+      expect(safeRedirect(value)).toBe('/')
+    },
+  )
+
+  it('accepts another fallback', () => {
+    expect(safeRedirect('//evil.test', '/account')).toBe('/account')
+  })
+})
+
+describe('isLoginRoute', () => {
+  it('matches the login page only', () => {
+    expect(isLoginRoute('/login')).toBe(true)
+    expect(isLoginRoute('/login/')).toBe(true)
+    expect(isLoginRoute('/login-help')).toBe(false)
+    expect(isLoginRoute('/account')).toBe(false)
   })
 })

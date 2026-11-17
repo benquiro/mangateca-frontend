@@ -231,4 +231,175 @@ describe('httpClient', () => {
       expect((error as ApiError).isNetworkError).toBe(true)
     })
   })
+
+  describe('hardening', () => {
+    it('retries with the current token, without renewing again, when another request already renewed it', async () => {
+      setAccessToken('old')
+      let refreshCalls = 0
+      const seen: (string | null)[] = []
+      server.use(
+        http.post('/api/v1/auth/refresh', () => {
+          refreshCalls += 1
+          return HttpResponse.json({ access_token: 'newer', token_type: 'Bearer', expires_in: 900 })
+        }),
+        http.get('/api/v1/carts/me', async ({ request }) => {
+          const authorization = request.headers.get('Authorization')
+          seen.push(authorization)
+          if (authorization === 'Bearer old') {
+            await new Promise((resolve) => setTimeout(resolve, 20))
+            return problem(401)
+          }
+          return HttpResponse.json({ ok: true })
+        }),
+      )
+
+      const pending = httpClient('/api/v1/carts/me')
+      setAccessToken('renewed-by-someone-else')
+      await expect(pending).resolves.toEqual({ ok: true })
+
+      expect(refreshCalls).toBe(0)
+      expect(seen).toEqual(['Bearer old', 'Bearer renewed-by-someone-else'])
+    })
+
+    it.each([
+      ['a 503', () => problem(503), 503],
+      ['a 429', () => problem(429, {}, { 'Retry-After': '60' }), 429],
+      ['a network error', () => HttpResponse.error(), 0],
+    ])(
+      'keeps the session when the renewal fails with %s',
+      async (_name, refreshResponse, status) => {
+        setAccessToken('expired')
+        server.use(
+          http.post('/api/v1/auth/refresh', refreshResponse),
+          http.get('/api/v1/carts/me', () => problem(401)),
+        )
+        const expired = vi.fn()
+        const stop = onSessionExpired(expired)
+
+        await expect(httpClient('/api/v1/carts/me')).rejects.toMatchObject({ status })
+        stop()
+
+        expect(expired).not.toHaveBeenCalled()
+        expect(getAccessToken()).toBe('expired')
+      },
+    )
+
+    it.each([
+      ['a 403', () => problem(403)],
+      ['a 200 without an access token', () => HttpResponse.json({})],
+      ['a 200 with a non-string token', () => HttpResponse.json({ access_token: { a: 1 } })],
+    ])('ends the session when the renewal answers %s', async (_name, refreshResponse) => {
+      setAccessToken('expired')
+      server.use(
+        http.post('/api/v1/auth/refresh', refreshResponse),
+        http.get('/api/v1/carts/me', () => problem(401)),
+      )
+      const expired = vi.fn()
+      const stop = onSessionExpired(expired)
+
+      await expect(httpClient('/api/v1/carts/me')).rejects.toMatchObject({ status: 401 })
+      stop()
+
+      expect(expired).toHaveBeenCalledTimes(1)
+      expect(getAccessToken()).toBeNull()
+    })
+
+    it.each([
+      '/api/v1/auth/register',
+      '/api/v1/auth/logout',
+      '/api/v1/auth/password-resets',
+      '/api/v1/auth/login?remember=1',
+    ])('never renews after a 401 from %s', async (url) => {
+      let refreshCalls = 0
+      server.use(
+        http.post('/api/v1/auth/refresh', () => {
+          refreshCalls += 1
+          return problem(401)
+        }),
+        http.post(`http://localhost:5173${url.split('?')[0]}`, () => problem(401)),
+      )
+
+      await expect(httpClient(url, { method: 'POST' })).rejects.toMatchObject({ status: 401 })
+
+      expect(refreshCalls).toBe(0)
+    })
+
+    it('renews after a 401 from /auth/me', async () => {
+      setAccessToken('expired')
+      server.use(
+        http.post('/api/v1/auth/refresh', () =>
+          HttpResponse.json({ access_token: 'fresh', token_type: 'Bearer', expires_in: 900 }),
+        ),
+        http.get('/api/v1/auth/me', ({ request }) =>
+          request.headers.get('Authorization') === 'Bearer fresh'
+            ? HttpResponse.json({ id: 'u-1' })
+            : problem(401),
+        ),
+      )
+
+      await expect(httpClient('/api/v1/auth/me')).resolves.toEqual({ id: 'u-1' })
+    })
+
+    it('logs errors the user cannot fix, with type, status and request id only', async () => {
+      const log = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+      server.use(
+        http.get('/api/v1/a', () =>
+          problem(500, { type: 'about:blank', requestId: 'req-500', detail: 'stack trace here' }),
+        ),
+        http.post('/api/v1/b', () => problem(422, { requestId: 'req-422' })),
+        http.post('/api/v1/c', () => problem(400, { requestId: 'req-400' })),
+      )
+
+      await httpClient('/api/v1/a').catch(() => undefined)
+      await httpClient('/api/v1/b', { method: 'POST' }).catch(() => undefined)
+      await httpClient('/api/v1/c', { method: 'POST' }).catch(() => undefined)
+
+      expect(log).toHaveBeenCalledTimes(3)
+      expect(log).toHaveBeenNthCalledWith(1, '[api] unexpected error', {
+        type: null,
+        status: 500,
+        requestId: 'req-500',
+      })
+      expect(JSON.stringify(log.mock.calls)).not.toContain('stack trace')
+      log.mockRestore()
+    })
+
+    it('does not log errors the user can act on', async () => {
+      const log = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+      server.use(
+        http.post('/api/v1/a', () => problem(409, { type: 'urn:mangateca:problem:cart-full' })),
+        http.post('/api/v1/b', () =>
+          problem(400, { errors: [{ field: 'email', message: 'inválido' }] }),
+        ),
+        http.get('/api/v1/c', () => problem(404)),
+        http.post('/api/v1/d', () => problem(429)),
+      )
+
+      await httpClient('/api/v1/a', { method: 'POST' }).catch(() => undefined)
+      await httpClient('/api/v1/b', { method: 'POST' }).catch(() => undefined)
+      await httpClient('/api/v1/c').catch(() => undefined)
+      await httpClient('/api/v1/d', { method: 'POST' }).catch(() => undefined)
+
+      expect(log).not.toHaveBeenCalled()
+      log.mockRestore()
+    })
+
+    it('ignores a trailing slash in VITE_API_BASE_URL', async () => {
+      vi.stubEnv('VITE_API_BASE_URL', 'http://api.test///')
+      vi.resetModules()
+      const { httpClient: freshClient } = await import('./http-client')
+      let url = ''
+      server.use(
+        http.get('http://api.test/api/v1/genres', ({ request }) => {
+          url = request.url
+          return HttpResponse.json({})
+        }),
+      )
+
+      await freshClient('/api/v1/genres')
+      vi.unstubAllEnvs()
+
+      expect(url).toBe('http://api.test/api/v1/genres')
+    })
+  })
 })
