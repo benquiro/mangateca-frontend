@@ -162,6 +162,7 @@ Reglas:
 
 - Los mocks de MSW salen de Orval; cada prueba sobrescribe solo la respuesta que le importa.
 - Se prueba a través de lo que ve el usuario, no la implementación.
+- MSW 3 llama `onUnhandledFrame` a lo que antes era `onUnhandledRequest`; la configuración de pruebas usa `'error'`, así que una petición sin mock falla la prueba. jsdom corre en `http://localhost:5173`, de modo que las rutas relativas de los mocks (`/api/v1/...`) coinciden con las del navegador.
 
 ## Scripts previstos
 
