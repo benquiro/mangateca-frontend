@@ -47,8 +47,10 @@ describe('login (T14)', () => {
     await click('Iniciar sesión')
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/catalog'))
-    await userEvent.click(await screen.findByRole('button', { name: 'Mi cuenta' }))
-    expect(await screen.findByText('Camila Rojas')).toBeVisible()
+    // Signed in, the header account icon leads to the account instead of the sign-in page.
+    await waitFor(() =>
+      expect(screen.getByRole('link', { name: 'Mi cuenta' })).toHaveAttribute('href', '/account'),
+    )
   })
 
   it('goes to the home page when there is no `redirect`', async () => {
@@ -205,8 +207,10 @@ describe('register (T15)', () => {
     await waitFor(() => expect(here(router)).toBe('/'))
     expect(calls).toEqual(['register', 'login'])
     expect(body).toEqual({ displayName: 'Camila', email: EMAIL, password: PASSWORD })
-    await userEvent.click(await screen.findByRole('button', { name: 'Mi cuenta' }))
-    expect(await screen.findByText('Camila Rojas')).toBeVisible()
+    // Signed in, the header account icon leads to the account instead of the sign-in page.
+    await waitFor(() =>
+      expect(screen.getByRole('link', { name: 'Mi cuenta' })).toHaveAttribute('href', '/account'),
+    )
   })
 
   it('shows the text under the email, with links, when the email already has an account', async () => {
