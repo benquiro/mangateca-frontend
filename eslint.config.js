@@ -21,4 +21,9 @@ export default tseslint.config(
     files: ['src/shared/ui/**'],
     rules: { 'react-refresh/only-export-components': 'off' },
   },
+  {
+    // Test helpers export components and functions together; there is no fast refresh in tests.
+    files: ['src/test/**', '**/*.test.{ts,tsx}'],
+    rules: { 'react-refresh/only-export-components': 'off' },
+  },
 )

@@ -152,7 +152,8 @@ src/
 Reglas:
 - Una funcionalidad no importa los archivos internos de otra; lo que compartan va a `shared/`.
 - Qué componente existe, en qué capa vive y quién lo usa está en `docs/componentes.md`; se consulta antes de crear uno.
-- Los componentes de presentación no importan hooks de datos ni el router.
+- Los componentes de presentación no importan hooks de datos ni hooks del router (`useNavigate`, `useSearchParams`). Sí pueden usar `Link` y `NavLink` para enlazar; sus pruebas se envuelven en un `MemoryRouter`.
+- `src/app/routes.tsx` es la tabla de rutas: `RootLayout` (sesión) → `StoreLayout` → un `ErrorBoundary` que muestra `ErrorPage` dentro del diseño → las rutas de cada entrega, cargadas con `lazy`. Cada entrega añade las suyas ahí.
 - Cada ruta se carga en diferido; todo `admin/` queda fuera del paquete de la tienda.
 
 ## Pruebas
@@ -165,6 +166,7 @@ Reglas:
 
 - Los mocks de MSW salen de Orval; cada prueba sobrescribe solo la respuesta que le importa.
 - Se prueba a través de lo que ve el usuario, no la implementación.
+- `src/test/render.tsx` trae `renderWithApp` (cliente de consultas, router y sesión), `renderRoutes` (la tabla de rutas real), `visitor()` y `signedIn(usuario)` (la renovación de la sesión), `problem()` (respuestas `problem+json`) y `LocationProbe` (la URL final de una navegación).
 - MSW 3 llama `onUnhandledFrame` a lo que antes era `onUnhandledRequest`; la configuración de pruebas usa `'error'`, así que una petición sin mock falla la prueba. jsdom corre en `http://localhost:5173`, de modo que las rutas relativas de los mocks (`/api/v1/...`) coinciden con las del navegador.
 
 ## Scripts previstos

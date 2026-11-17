@@ -194,10 +194,10 @@ Están aquí para que nadie los duplique ni los mueva a `shared/` sin una segund
 
 | Nombre | Carpeta | Contenido | Pantallas |
 |---|---|---|---|
-| `StoreLayout` | `app/layouts/` | Cabecera completa, pie, "Saltar al contenido" y avisos de carrito | T1–T13, T18, T21–T32 |
+| `StoreLayout` | `app/layouts/` | Cabecera completa, pie, "Saltar al contenido" y avisos de carrito. Sus piezas viven en `app/layouts/store/`: `StoreHeader` (con `AnnouncementBar`), `SearchBox`, `ExploreMenu`, `AccountMenu` y `StoreFooter` | T1–T13, T18, T21–T32 |
 | `CheckoutLayout` | `app/layouts/` | Logo y `Stepper`; pie de una línea | T19, T20 |
 | `AuthLayout` | `app/layouts/` | Solo logo; caja centrada de `28rem` | T14–T17 |
-| `MessageLayout` | `app/layouts/` | Columna centrada sin caja para un `ResultScreen` | 404, error, boletín |
+| `MessageLayout` | `app/layouts/` | Columna centrada sin caja para un `ResultScreen`. Va **dentro** de `StoreLayout`: el 404 y el error se ven con la cabecera y el pie de la tienda | 404, error, boletín |
 | `SideNavLayout` | `shared/components/` | Contenido con `SideNav` de `14rem` fijo | `AccountLayout`, `HelpLayout` |
 | `TwoColumnWithSummary` | `shared/components/` | Contenido y columna fija de `22rem` | T18, T19, T20 |
 | `AdminLayout` | `features/admin/shared/` | `AdminSidebar` de `15rem` sin barra superior | A1–A16 |
@@ -216,6 +216,7 @@ A7, A8 y A14 (colas de moderación) usan `PageHeader`, `ToggleGroup` con "pendie
 |---|---|---|
 | `useUrlState(schema)` | Filtros, orden y página **escritos y leídos** en la URL con un esquema Zod; cambiar un filtro vuelve a la página 1; "Limpiar filtros" lo reinicia todo | T2–T13, T21, A2–A16 |
 | `useDebouncedValue(value, 300)` | Aplica búsquedas y precio mínimo y máximo cuando se deja de escribir; **300 ms en todo el proyecto** | Cabecera, T2–T8, admin |
+| `useDismissable(ref, active, onDismiss)` | Cierra un panel con `Esc` o al pulsar fuera de él | Menú de cuenta, "Explorar" |
 | `useCountdown(deadline, { warnAt: 5 min })` | `mm:ss`, tono ámbar al final y aviso al llegar a 0 | T18–T21 |
 | `useUnsavedChanges(isDirty)` | Pide confirmar antes de cerrar un diálogo, salir de la ruta (`useBlocker`) o cerrar la pestaña (`beforeunload`) | `FormDialog`, A3 |
 | `useConfirm()` | Abre `ConfirmDialog` y devuelve una promesa con la respuesta | Toda acción destructiva |
