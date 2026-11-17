@@ -11,10 +11,10 @@ Specification and delivery plan: [`docs/README.md`](docs/README.md).
 
 ## Scripts
 
-| Script                            | What it does                                                            |
-| --------------------------------- | ----------------------------------------------------------------------- |
-| `npm run dev`                     | Dev server at `http://localhost:5173`; `/api` is proxied to the backend |
-| `npm run build`                   | Type-check and build to `dist/`                                         |
-| `npm run test`                    | Vitest (jsdom, Testing Library, MSW)                                    |
-| `npm run lint` / `npm run format` | ESLint / Prettier                                                       |
-| `npm run api:generate`            | Regenerate the API client in `src/shared/api/generated/` from `api/openapi.json`               |
+| Script                            | What it does                                                                     |
+| --------------------------------- | -------------------------------------------------------------------------------- |
+| `npm run dev`                     | Dev server at `http://localhost:5173`; `/api` is proxied to the backend          |
+| `npm run build`                   | Type-check and build to `dist/`                                                  |
+| `npm run test`                    | Vitest (jsdom, Testing Library, MSW)                                             |
+| `npm run lint` / `npm run format` | ESLint / Prettier                                                                |
+| `npm run api:generate`            | Regenerate the API client in `src/shared/api/generated/` from `api/openapi.json` |
