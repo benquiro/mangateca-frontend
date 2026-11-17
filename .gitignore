@@ -6,3 +6,8 @@ coverage/
 .env*
 !.env.example
 .atl/
+
+# Local working material, not versioned
+docs/
+CLAUDE.md
+.claude/

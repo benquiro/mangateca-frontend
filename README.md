@@ -2,7 +2,7 @@
 
 Mangateca storefront and admin. Vite + React + TypeScript, Tailwind v4, shadcn/ui, TanStack Query.
 
-Specification and delivery plan: [`docs/README.md`](docs/README.md).
+Specification, design guide and delivery plan live in a local `docs/` folder that is not versioned.
 
 ## Requirements
 

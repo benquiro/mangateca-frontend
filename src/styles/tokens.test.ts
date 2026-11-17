@@ -1,9 +1,12 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
 const root = path.resolve(import.meta.dirname, '../..')
 const css = readFileSync(path.join(root, 'src/styles/globals.css'), 'utf8')
-const guide = readFileSync(path.join(root, 'docs/design/guia-de-diseno.md'), 'utf8')
+// `docs/` is not versioned, so the comparison with the guide runs only where the folder exists.
+const guidePath = path.join(root, 'docs/design/guia-de-diseno.md')
+const hasGuide = existsSync(guidePath)
+const guide = hasGuide ? readFileSync(guidePath, 'utf8') : ''
 
 const normalize = (value: string) => value.replace(/\s+/g, ' ').trim().toLowerCase()
 
@@ -21,7 +24,7 @@ function cssVariable(name: string) {
 }
 
 describe('design tokens', () => {
-  it('defines every color token of the guide with the guide value', () => {
+  it.skipIf(!hasGuide)('defines every color token of the guide with the guide value', () => {
     const tokens = guideColorTokens()
     expect(tokens.length).toBeGreaterThanOrEqual(15)
 
@@ -30,7 +33,7 @@ describe('design tokens', () => {
     }
   })
 
-  it('exposes every color token as a Tailwind utility color', () => {
+  it.skipIf(!hasGuide)('exposes every color token as a Tailwind utility color', () => {
     for (const [name] of guideColorTokens()) {
       const token = name.replace('--', '')
       expect(css, token).toContain(`--color-${token}: var(${name});`)
