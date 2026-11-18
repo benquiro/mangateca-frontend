@@ -1,3 +1,5 @@
+import { Bell } from 'lucide-react'
+
 import { Button } from '@/shared/ui/button'
 
 import { useNotifyMe } from './useNotifyMe'
@@ -12,6 +14,7 @@ export function NotifyButton({
   returnTo,
   appearance = 'link',
   alreadyNotified = false,
+  icon = false,
 }: {
   productId: string
   name: string
@@ -19,6 +22,8 @@ export function NotifyButton({
   appearance?: 'link' | 'button'
   /** The product is already on the wishlist. */
   alreadyNotified?: boolean
+  /** A bell before the text, on the home's upcoming cards. */
+  icon?: boolean
 }) {
   const { notified: justNotified, pending, notify } = useNotifyMe(returnTo)
   const notified = justNotified || alreadyNotified
@@ -34,6 +39,7 @@ export function NotifyButton({
           if (!pending) notify(productId)
         }}
       >
+        {icon && <Bell aria-hidden="true" className="size-4" />}
         {notified ? 'Te avisaremos' : 'Avisarme'}
       </Button>
     )

@@ -4,7 +4,8 @@ import { Link } from 'react-router'
 import { useGetProductFacets } from '@/shared/api/generated/endpoints/products/products'
 
 import type { ProductType } from '../listing'
-import { titlesLabel } from './queries'
+import { CoverFan } from './CoverFan'
+import { TILE_TINT, titlesLabel } from './queries'
 
 const TILES: { type: ProductType; label: string; to: string; text: string }[] = [
   {
@@ -34,22 +35,23 @@ function TypeTile({ tile }: { tile: (typeof TILES)[number] }) {
     <li>
       <Link
         to={tile.to}
-        className="group flex h-52 flex-col rounded-xl bg-card p-7 shadow-border transition-shadow duration-150 hover:shadow-border-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+        style={TILE_TINT}
+        className="group relative flex h-52 overflow-hidden rounded-xl bg-card p-7 shadow-border transition-shadow duration-150 hover:shadow-border-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
       >
-        <h2 className="text-2xl font-extrabold tracking-tight">{tile.label}</h2>
-        {total !== undefined && (
-          <p className="mt-1 text-xs font-bold text-brand-ink tabular-nums">{titlesLabel(total)}</p>
-        )}
-        <p className="mt-1.5 max-w-[16rem] text-sm leading-snug text-muted-foreground">
-          {tile.text}
-        </p>
-        <span className="mt-auto inline-flex items-center gap-1.5 text-sm font-bold text-brand-ink">
-          Ver {tile.label.toLowerCase()}
-          <ArrowRight
-            aria-hidden="true"
-            className="size-4 transition-[translate] duration-200 ease-out group-hover:translate-x-1 motion-reduce:transition-none"
-          />
-        </span>
+        <div className="relative z-10 flex flex-col">
+          <h2 className="text-2xl font-extrabold tracking-tight">{tile.label}</h2>
+          <p className="mt-1.5 max-w-[12rem] text-sm leading-snug text-muted-foreground">
+            {tile.text}
+          </p>
+          <span className="mt-auto inline-flex items-center gap-1.5 text-sm font-bold text-brand-ink">
+            Ver {total === undefined ? tile.label.toLowerCase() : titlesLabel(total)}
+            <ArrowRight
+              aria-hidden="true"
+              className="size-4 transition-[translate] duration-200 ease-out group-hover:translate-x-1 motion-reduce:transition-none"
+            />
+          </span>
+        </div>
+        <CoverFan filters={{ type: tile.type }} size="md" />
       </Link>
     </li>
   )

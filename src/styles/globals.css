@@ -135,3 +135,72 @@
     }
   }
 }
+
+/* Product card (guide, "Movimiento"): the cover lifts 6px and the heart appears on hover or focus. */
+.product-card-cover {
+  transition:
+    translate 300ms var(--ease-out-soft),
+    box-shadow 300ms var(--ease-out-soft);
+}
+.product-card:hover .product-card-cover,
+.product-card:focus-within .product-card-cover {
+  translate: 0 -6px;
+  box-shadow: var(--shadow-lift);
+}
+/* With a mouse the heart hides until the card is touched; on touch screens it is always there. */
+@media (hover: hover) {
+  .product-card-heart {
+    opacity: 0;
+    translate: 0 -4px;
+    transition:
+      opacity 200ms ease-out,
+      translate 200ms ease-out;
+  }
+  .product-card:hover .product-card-heart,
+  .product-card:focus-within .product-card-heart,
+  .product-card-heart:has([aria-pressed='true']) {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* Sections appear once while scrolling; the main block enters staggered on the first load. */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    opacity: 0;
+    translate: 0 20px;
+    transition:
+      opacity 700ms ease-out,
+      translate 700ms var(--ease-out-soft);
+  }
+  .reveal[data-in] {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .stagger > * {
+    opacity: 0;
+    translate: 0 12px;
+    animation: enter-in 600ms var(--ease-out-soft) forwards;
+  }
+  .stagger > *:nth-child(2) {
+    animation-delay: 100ms;
+  }
+  .stagger > *:nth-child(3) {
+    animation-delay: 200ms;
+  }
+  .stagger > *:nth-child(4) {
+    animation-delay: 300ms;
+  }
+  @keyframes enter-in {
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .product-card:hover .product-card-cover,
+  .product-card:focus-within .product-card-cover {
+    translate: none;
+  }
+}

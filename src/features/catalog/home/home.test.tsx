@@ -162,6 +162,61 @@ describe('home page', () => {
     expect(screen.getByRole('link', { name: /Shōnen.*1 título$/ })).toBeVisible()
   })
 
+  it('fans out the covers of the best sellers of each type and genre on their tiles', async () => {
+    open()
+
+    await screen.findByRole('link', { name: /Fantasía/ })
+    await waitFor(() => {
+      const sent = productRequests.map((query) => Object.fromEntries(query))
+      for (const filter of [
+        { type: 'MANGA' },
+        { type: 'COMIC' },
+        { type: 'LIBRO' },
+        { genreId: 'g-1' },
+      ]) {
+        expect(sent).toContainEqual(
+          expect.objectContaining({ ...filter, sort: 'bestSelling', size: '3' }),
+        )
+      }
+    })
+  })
+
+  it('shows the type tile with its count as the call to action', async () => {
+    open()
+
+    const types = within(await screen.findByRole('region', { name: 'Comprar por tipo' }))
+    expect(await types.findByText('Ver 3.200 títulos')).toBeVisible()
+  })
+
+  it("shows the main block's covers from the collection", async () => {
+    server.use(
+      http.get('/api/v1/collections/primera', () =>
+        HttpResponse.json({
+          slug: 'primera',
+          title: 'Primera',
+          products: [product('h-1', 'Uno'), product('h-2', 'Dos'), product('h-3', 'Tres')],
+        }),
+      ),
+    )
+    open()
+
+    const hero = await screen.findByRole('region', { name: 'Destacados' })
+    await waitFor(() => expect(hero.querySelectorAll('img')).toHaveLength(3))
+  })
+
+  it("shows the main block's next collection after the fade", async () => {
+    const user = userEvent.setup()
+    open()
+    const hero = within(await screen.findByRole('region', { name: 'Destacados' }))
+    await hero.findByRole('heading', { level: 2, name: 'Primera' })
+
+    await user.click(hero.getByRole('button', { name: 'Destacado siguiente' }))
+    await user.click(hero.getByRole('button', { name: 'Destacado siguiente' }))
+
+    // Two quick clicks count from where the first one was going: Primera → Segunda → Tercera.
+    expect(await hero.findByRole('heading', { level: 2, name: 'Tercera' })).toBeVisible()
+  })
+
   it('shows the first collections by position in the main block, one at a time', async () => {
     const user = userEvent.setup()
     open()

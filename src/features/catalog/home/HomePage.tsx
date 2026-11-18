@@ -1,3 +1,4 @@
+import { Reveal } from '@/shared/components/Reveal'
 import { NewsletterSection } from '@/shared/domain/newsletter/NewsletterSection'
 import { ProductCarouselSection } from '@/shared/domain/product/ProductCarouselSection'
 
@@ -35,27 +36,49 @@ export function HomePage() {
     <>
       <h1 className="sr-only">Mangateca: manga, cómics y libros en español</h1>
       <HeroSection />
-      <TypeTiles />
-      <NewReleasesRow />
-      <TopTenRow />
-      <ProductsRow
-        eyebrow="Precio rebajado"
-        title="Ofertas"
-        link={{ label: 'Ver todas', to: '/deals' }}
-        params={{ onSale: true }}
-      />
-      <PromoPair />
-      <GenreTiles />
-      <CollectorRow />
-      <ProductsRow
-        eyebrow="Lo que más gusta"
-        title="Mejor valorados"
-        link={{ label: 'Ver todos', to: '/catalog?sort=rating' }}
-        params={{ sort: 'rating' }}
-      />
-      <UpcomingSection />
-      <RecentRow />
-      <NewsletterSection />
+      <Reveal>
+        <TypeTiles />
+      </Reveal>
+      <Reveal>
+        <NewReleasesRow />
+      </Reveal>
+      <Reveal>
+        <TopTenRow />
+      </Reveal>
+      <Reveal>
+        <ProductsRow
+          eyebrow="Precio rebajado"
+          title="Ofertas"
+          link={{ label: 'Ver todas', to: '/deals' }}
+          params={{ onSale: true }}
+        />
+      </Reveal>
+      <Reveal>
+        <PromoPair />
+      </Reveal>
+      <Reveal>
+        <GenreTiles />
+      </Reveal>
+      <Reveal>
+        <CollectorRow />
+      </Reveal>
+      <Reveal>
+        <ProductsRow
+          eyebrow="Lo que más gusta"
+          title="Mejor valorados"
+          link={{ label: 'Ver todos', to: '/catalog?sort=rating' }}
+          params={{ sort: 'rating' }}
+        />
+      </Reveal>
+      <Reveal>
+        <UpcomingSection />
+      </Reveal>
+      <Reveal>
+        <RecentRow />
+      </Reveal>
+      <Reveal>
+        <NewsletterSection />
+      </Reveal>
     </>
   )
 }

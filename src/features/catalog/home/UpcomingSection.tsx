@@ -1,12 +1,55 @@
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 
-import { ProductGrid } from '@/shared/domain/product/ProductGrid'
+import { NotifyButton } from '@/features/cart'
+import type { ProductSummaryResponse } from '@/shared/api/generated/model'
+import { ProductCover } from '@/shared/domain/product/ProductCover'
 import { Skeleton } from '@/shared/ui/skeleton'
 
-import { CatalogProductCard } from '../CatalogProductCard'
 import { useWishlistedIds } from '../useWishlist'
 import { isoDay } from '../listing'
 import { useHomeProducts } from './queries'
+
+/** Horizontal card of the prototype: cover, title, author and "Avisarme" (the API sends no date). */
+function UpcomingCard({ product, saved }: { product: ProductSummaryResponse; saved: boolean }) {
+  const { pathname, search } = useLocation()
+  const title = product.title ?? ''
+  const authors = product.authors?.map((author) => author.name).join(', ')
+  return (
+    <li className="product-card flex gap-4 rounded-xl bg-card p-4 shadow-border transition-shadow duration-150 hover:shadow-border-hover">
+      <Link
+        to={`/products/${product.id}`}
+        tabIndex={-1}
+        aria-hidden="true"
+        className="w-20 shrink-0"
+      >
+        <div className="product-card-cover rounded-sm">
+          <ProductCover coverUrl={product.coverUrl} className="w-full" />
+        </div>
+      </Link>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <h3 className="truncate text-sm font-bold" title={title}>
+          <Link
+            to={`/products/${product.id}`}
+            className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            {title}
+          </Link>
+        </h3>
+        {authors && <p className="truncate text-[0.8125rem] text-muted-foreground">{authors}</p>}
+        <div className="mt-auto pt-3">
+          <NotifyButton
+            appearance="button"
+            icon
+            productId={product.id ?? ''}
+            name={title}
+            returnTo={pathname + search}
+            alreadyNotified={saved}
+          />
+        </div>
+      </div>
+    </li>
+  )
+}
 
 /** "Próximos lanzamientos": titles published from today on, always with "Avisarme" (no presale). */
 export function UpcomingSection() {
@@ -21,9 +64,9 @@ export function UpcomingSection() {
       <div aria-hidden="true" className="mt-20">
         <Skeleton className="h-4 w-24" />
         <Skeleton className="mt-3 h-7 w-72" />
-        <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 4 }, (_, index) => (
-            <Skeleton key={index} className="aspect-[2/3]" />
+            <Skeleton key={index} className="h-36" />
           ))}
         </div>
       </div>
@@ -46,17 +89,15 @@ export function UpcomingSection() {
           Ver calendario
         </Link>
       </div>
-      <ProductGrid label="Próximos lanzamientos">
+      <ul
+        role="list"
+        aria-label="Próximos lanzamientos"
+        className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4"
+      >
         {products.map((product) => (
-          <li key={product.id}>
-            <CatalogProductCard
-              product={product}
-              saved={saved.has(product.id ?? '')}
-              mode="notify"
-            />
-          </li>
+          <UpcomingCard key={product.id} product={product} saved={saved.has(product.id ?? '')} />
         ))}
-      </ProductGrid>
+      </ul>
     </section>
   )
 }
