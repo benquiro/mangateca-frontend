@@ -2,6 +2,7 @@ import { Link, useLocation } from 'react-router'
 
 import { NotifyButton } from '@/features/cart'
 import type { ProductSummaryResponse } from '@/shared/api/generated/model'
+import { Eyebrow } from '@/shared/components/Eyebrow'
 import { ProductCover } from '@/shared/domain/product/ProductCover'
 import { Skeleton } from '@/shared/ui/skeleton'
 
@@ -22,7 +23,7 @@ function UpcomingCard({ product, saved }: { product: ProductSummaryResponse; sav
         aria-hidden="true"
         className="w-20 shrink-0"
       >
-        <div className="product-card-cover rounded-sm">
+        <div className="product-card-cover">
           <ProductCover coverUrl={product.coverUrl} className="w-full" />
         </div>
       </Link>
@@ -77,7 +78,7 @@ export function UpcomingSection() {
     <section className="mt-20" aria-labelledby="upcoming-title">
       <div className="mb-6 flex items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-bold tracking-widest text-brand-ink uppercase">Próximamente</p>
+          <Eyebrow>Próximamente</Eyebrow>
           <h2 id="upcoming-title" className="mt-1.5 text-2xl font-bold tracking-tight">
             Lanzamientos de las próximas semanas
           </h2>

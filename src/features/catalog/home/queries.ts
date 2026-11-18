@@ -34,9 +34,3 @@ export function useHomeProducts(params: ListProductsParams) {
 export function titlesLabel(count: number) {
   return `${formatNumber(count)} ${count === 1 ? 'título' : 'títulos'}`
 }
-
-/** Soft green wash, as in the prototype tiles. */
-export const TILE_TINT = {
-  backgroundImage:
-    'linear-gradient(135deg, color-mix(in oklab, var(--primary) 16%, var(--card)), var(--card) 70%)',
-}

@@ -19,6 +19,7 @@ export function Carousel({
   label,
   header,
   toolbar,
+  listClassName = 'gap-6',
   children,
 }: {
   /** Accessible name of the row ("Volúmenes de Frieren"). */
@@ -26,6 +27,8 @@ export function Carousel({
   header: ReactNode
   /** Controls between the header and the row (the type chips of the home's new releases). */
   toolbar?: ReactNode
+  /** Spacing of the slides; the top 10 sits tighter than a row of cards. */
+  listClassName?: string
   children: ReactNode
 }) {
   const scroller = useRef<HTMLDivElement>(null)
@@ -89,9 +92,9 @@ export function Carousel({
         tabIndex={0}
         onScroll={measure}
         style={fade ? { maskImage: FADES[fade] } : undefined}
-        className="snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto pb-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring motion-safe:scroll-smooth [&::-webkit-scrollbar]:hidden"
+        className="snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto pb-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring motion-safe:scroll-smooth [&::-webkit-scrollbar]:hidden"
       >
-        <ul className="flex gap-6">{children}</ul>
+        <ul className={cn('flex', listClassName)}>{children}</ul>
       </div>
     </>
   )

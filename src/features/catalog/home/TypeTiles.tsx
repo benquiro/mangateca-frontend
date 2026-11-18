@@ -1,11 +1,11 @@
 import { ArrowRight } from 'lucide-react'
-import { Link } from 'react-router'
 
 import { useGetProductFacets } from '@/shared/api/generated/endpoints/products/products'
 
 import type { ProductType } from '../listing'
-import { CoverFan } from './CoverFan'
-import { TILE_TINT, titlesLabel } from './queries'
+import { CoverTile } from './CoverTile'
+import { titlesLabel } from './queries'
+import { TYPE_TINT } from './tints'
 
 const TILES: { type: ProductType; label: string; to: string; text: string }[] = [
   {
@@ -33,26 +33,19 @@ function TypeTile({ tile }: { tile: (typeof TILES)[number] }) {
   const total = useGetProductFacets({ type: tile.type }).data?.total
   return (
     <li>
-      <Link
-        to={tile.to}
-        style={TILE_TINT}
-        className="group relative flex h-52 overflow-hidden rounded-xl bg-card p-7 shadow-border transition-shadow duration-150 hover:shadow-border-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-      >
-        <div className="relative z-10 flex flex-col">
-          <h2 className="text-2xl font-extrabold tracking-tight">{tile.label}</h2>
-          <p className="mt-1.5 max-w-[12rem] text-sm leading-snug text-muted-foreground">
-            {tile.text}
-          </p>
-          <span className="mt-auto inline-flex items-center gap-1.5 text-sm font-bold text-brand-ink">
-            Ver {total === undefined ? tile.label.toLowerCase() : titlesLabel(total)}
-            <ArrowRight
-              aria-hidden="true"
-              className="size-4 transition-[translate] duration-200 ease-out group-hover:translate-x-1 motion-reduce:transition-none"
-            />
-          </span>
-        </div>
-        <CoverFan filters={{ type: tile.type }} size="md" />
-      </Link>
+      <CoverTile to={tile.to} tint={TYPE_TINT[tile.type]} size="type" filters={{ type: tile.type }}>
+        <h2 className="text-2xl font-extrabold tracking-tight">{tile.label}</h2>
+        <p className="mt-1.5 max-w-[12rem] text-sm leading-snug text-muted-foreground">
+          {tile.text}
+        </p>
+        <span className="mt-auto inline-flex items-center gap-1.5 text-sm font-bold text-brand-ink">
+          Ver {total === undefined ? tile.label.toLowerCase() : titlesLabel(total)}
+          <ArrowRight
+            aria-hidden="true"
+            className="size-4 transition-[translate] duration-200 ease-out group-hover:translate-x-1 motion-reduce:transition-none"
+          />
+        </span>
+      </CoverTile>
     </li>
   )
 }

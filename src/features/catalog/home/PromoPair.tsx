@@ -4,13 +4,14 @@ import { Link } from 'react-router'
 import { useGetCollection } from '@/shared/api/generated/endpoints/collections/collections'
 import { ProductCover } from '@/shared/domain/product/ProductCover'
 import { cn } from '@/shared/lib/utils'
+import { Eyebrow } from '@/shared/components/Eyebrow'
 import { Button } from '@/shared/ui/button'
 
 import { COLLECTOR_SLUG } from './queries'
 
 const TILT = ['-rotate-[8deg] translate-y-6', '-translate-y-2', 'rotate-[8deg] translate-y-8']
 
-/** The dark promotion card: the collector collection's title, text and three covers. */
+/** The dark promotion card: fixed copy, with three covers of the collector collection. */
 function CollectorCard() {
   const collection = useGetCollection(COLLECTOR_SLUG)
   const covers = (collection.data?.products ?? []).slice(0, TILT.length)
@@ -21,15 +22,13 @@ function CollectorCard() {
       className="group relative flex min-h-72 overflow-hidden rounded-2xl bg-[oklch(0.2_0.01_170)] p-8 text-white shadow-border focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring md:p-10"
     >
       <div className="relative z-10 max-w-[15rem]">
-        <p className="text-xs font-bold tracking-widest text-primary uppercase">Coleccionismo</p>
+        <Eyebrow className="text-primary">Coleccionismo</Eyebrow>
         <h2 className="mt-3 text-3xl leading-tight font-extrabold tracking-tight text-balance">
-          {collection.data.title}
+          Ediciones de coleccionista
         </h2>
-        {collection.data.description && (
-          <p className="mt-3 text-sm leading-relaxed text-white/70">
-            {collection.data.description}
-          </p>
-        )}
+        <p className="mt-3 text-sm leading-relaxed text-white/70">
+          Absolute, deluxe, kanzenban e ilustradas, con tapa dura.
+        </p>
         <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-bold">
           Ver ediciones
           <ArrowRight

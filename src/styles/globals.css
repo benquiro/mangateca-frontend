@@ -64,6 +64,12 @@
   --input: oklch(0.88 0.006 170);
   --ring: oklch(0.45 0.08 170);
   --image-outline: oklch(0 0 0 / 0.1);
+  /* Washes behind the type and genre tiles of the home (the prototype's cover palette). */
+  --tint-teal: var(--primary);
+  --tint-red: #e85d5d;
+  --tint-indigo: #5a6fd6;
+  --tint-sand: #b8a587;
+  --tint-ink: #4a4945;
 }
 
 @layer base {

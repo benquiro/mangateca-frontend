@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 import { useGetCollection } from '@/shared/api/generated/endpoints/collections/collections'
 import { useListCollections } from '@/shared/api/generated/endpoints/collections/collections'
 import type { CollectionSummaryResponse } from '@/shared/api/generated/model'
+import { Eyebrow } from '@/shared/components/Eyebrow'
 import { ProductCover } from '@/shared/domain/product/ProductCover'
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
@@ -60,7 +61,7 @@ function Slide({
           leaving && 'translate-y-2 opacity-0',
         )}
       >
-        <p className="text-xs font-bold tracking-widest text-brand-ink uppercase">Colección</p>
+        <Eyebrow>Colección</Eyebrow>
         <h2 className="mt-4 text-3xl leading-[1.05] font-extrabold tracking-tight text-balance md:text-5xl">
           {collection.title}
         </h2>
@@ -70,10 +71,10 @@ function Slide({
           </p>
         )}
         <div className="mt-8 flex flex-wrap items-center gap-3">
-          <Button asChild size="lg">
+          <Button asChild size="lg" className="px-5">
             <Link to={`/collections/${collection.slug}`}>Ver la colección</Link>
           </Button>
-          <Button asChild size="lg" variant="ghost">
+          <Button asChild size="lg" variant="ghost" className="px-4">
             <Link to="/catalog">Explorar el catálogo</Link>
           </Button>
         </div>

@@ -18,7 +18,10 @@ interface ProductCoverProps {
   className?: string
 }
 
-/** Cover in 2:3 with a neutral outline. Decorative: the product name always sits next to it. */
+/**
+ * Cover in 2:3 with square corners and a 1px inner outline in black at 10% (guide, "Radios" and
+ * "Profundidad"). Decorative: the product name always sits next to it.
+ */
 export function ProductCover({
   coverUrl,
   size = 'sm',
@@ -29,7 +32,8 @@ export function ProductCover({
     <div
       aria-hidden="true"
       className={cn(
-        'relative aspect-[2/3] shrink-0 overflow-hidden rounded-sm bg-muted shadow-border',
+        'relative aspect-[2/3] shrink-0 overflow-hidden bg-muted',
+        "after:pointer-events-none after:absolute after:inset-0 after:outline-1 after:-outline-offset-1 after:outline-(--image-outline) after:content-['']",
         SIZES[size],
         dimmed && 'opacity-50',
         className,

@@ -101,8 +101,6 @@ beforeEach(() => {
   answerProducts({
     'createdAt,desc': [product('n-1', 'One Piece, Vol. 107')],
     bestSelling: [product('t-1', 'Frieren, Vol. 11'), product('t-2', 'Watchmen')],
-    onSale: [product('o-1', 'El nombre del viento', { offer: { previousPrice: 29990 } })],
-    rating: [product('r-1', 'Monster, Vol. 4')],
     upcoming: [product('u-1', 'Kaiju No. 8, Vol. 14')],
   })
 })
@@ -116,16 +114,12 @@ describe('home page', () => {
 
     expect(await section('Novedades de la semana')).toBeVisible()
     expect(await section('Los 10 más vendidos')).toBeVisible()
-    expect(await section('Ofertas')).toBeVisible()
-    expect(await section('Mejor valorados')).toBeVisible()
     expect(await section('Lanzamientos de las próximas semanas')).toBeVisible()
     expect(await section('Encuentra tu género')).toBeVisible()
 
     const sent = productRequests.map((query) => Object.fromEntries(query))
     expect(sent).toContainEqual(expect.objectContaining({ sort: 'createdAt,desc', size: '10' }))
     expect(sent).toContainEqual(expect.objectContaining({ sort: 'bestSelling', size: '10' }))
-    expect(sent).toContainEqual(expect.objectContaining({ onSale: 'true' }))
-    expect(sent).toContainEqual(expect.objectContaining({ sort: 'rating' }))
     expect(sent).toContainEqual(
       expect.objectContaining({
         publishedFrom: isoDay(new Date()),
@@ -320,15 +314,48 @@ describe('home page', () => {
     )
   })
 
-  it('shows the recently viewed row from this browser', async () => {
-    localStorage.setItem(
-      'mangateca.recently-viewed',
-      JSON.stringify([product('v-1', 'Berserk, Vol. 1')]),
-    )
+  it('shows only the sections of the design, in its order', async () => {
     open()
 
-    expect(await section('Vistos recientemente')).toBeVisible()
-    expect(screen.getByText('Berserk, Vol. 1')).toBeVisible()
+    await section('Los 10 más vendidos')
+    await section('Lanzamientos de las próximas semanas')
+    const titles = screen
+      .getAllByRole('heading', { level: 2 })
+      .map((heading) => heading.textContent)
+    expect(titles).toEqual([
+      'Primera',
+      'Manga',
+      'Cómics',
+      'Libros',
+      'Novedades de la semana',
+      'Los 10 más vendidos',
+      'Ediciones de coleccionista',
+      '¿Se agotó lo que buscabas? Te avisamos en cuanto vuelva',
+      'Encuentra tu género',
+      'Ediciones de coleccionista',
+      'Lanzamientos de las próximas semanas',
+      'Las novedades, cada viernes en tu correo',
+    ])
+    // Offers, top rated and recently viewed are not on the home (they live in their own pages).
+    expect(
+      productRequests.some((query) => query.get('onSale') || query.get('sort') === 'rating'),
+    ).toBe(false)
+  })
+
+  it('tints each type tile and gives the genres the prototype sequence', async () => {
+    open()
+
+    const types = within(await screen.findByRole('region', { name: 'Comprar por tipo' }))
+    const tint = (name: RegExp) => types.getByRole('link', { name }).getAttribute('style')
+    expect(tint(/^Manga/)).toContain('--tint-red')
+    expect(tint(/^Cómics/)).toContain('--tint-indigo')
+    expect(tint(/^Libros/)).toContain('--tint-sand')
+    expect((await screen.findByRole('link', { name: /Fantasía/ })).getAttribute('style')).toContain(
+      '--tint-teal',
+    )
+    expect(screen.getByRole('link', { name: /^Shōnen/ }).getAttribute('style')).toContain(
+      '--tint-indigo',
+    )
   })
 
   it('confirms the newsletter subscription', async () => {
@@ -358,15 +385,12 @@ describe('home page when a section fails or is empty', () => {
     answerProducts({
       'createdAt,desc': problem(500),
       bestSelling: [product('t-1', 'Frieren, Vol. 11')],
-      onSale: [],
     })
     open()
 
     expect(await section('Los 10 más vendidos')).toBeVisible()
-    await waitFor(() => expect(productRequests.length).toBeGreaterThanOrEqual(4))
+    await waitFor(() => expect(productRequests.length).toBeGreaterThanOrEqual(3))
     expect(screen.queryByRole('heading', { name: 'Novedades de la semana' })).toBeNull()
-    expect(screen.queryByRole('heading', { name: 'Ofertas' })).toBeNull()
-    expect(screen.queryByRole('heading', { name: 'Mejor valorados' })).toBeNull()
     expect(screen.queryByRole('alert')).toBeNull()
     expect(screen.getByRole('region', { name: 'Comprar por tipo' })).toBeVisible()
     expect(screen.getByRole('button', { name: 'Suscribirme' })).toBeVisible()

@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { toUserMessage } from '@/shared/api/errors'
 import { listProductReviews } from '@/shared/api/generated/endpoints/reviews/reviews'
 import type { ListProductReviewsSort, RatingSummaryResponse } from '@/shared/api/generated/model'
+import { Eyebrow } from '@/shared/components/Eyebrow'
 import { SortSelect } from '@/shared/components/SortSelect'
 import { Stars } from '@/shared/domain/product/Stars'
 import { RatingDistribution } from '@/shared/domain/review/RatingDistribution'
@@ -44,9 +45,7 @@ export function ReviewsSection({
 
   return (
     <section id="reviews" aria-labelledby="reviews-title" className="mt-20 scroll-mt-6">
-      <p className="text-xs font-bold tracking-widest text-brand-ink uppercase">
-        Opiniones de lectores
-      </p>
+      <Eyebrow>Opiniones de lectores</Eyebrow>
       <h2 id="reviews-title" className="mt-1.5 text-2xl font-bold tracking-tight">
         Valoraciones
       </h2>
