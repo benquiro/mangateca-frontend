@@ -12,16 +12,18 @@ export function SortSelect({
   value,
   options,
   onChange,
+  label = 'Ordenar por',
 }: {
   value: string
   options: readonly SortOption[]
   onChange: (value: string) => void
+  label?: string
 }) {
   const id = useId()
   return (
     <div className="flex items-center gap-2">
       <label htmlFor={id} className="text-sm text-muted-foreground">
-        Ordenar por
+        {label}
       </label>
       <Select id={id} value={value} onChange={(event) => onChange(event.target.value)}>
         {options.map((option) => (

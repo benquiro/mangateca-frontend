@@ -16,10 +16,12 @@ export function CatalogProductCard({
   product,
   saved,
   mode = 'buy',
+  hideAuthor = false,
 }: {
   product: ProductSummaryResponse
   saved: boolean
   mode?: 'buy' | 'notify'
+  hideAuthor?: boolean
 }) {
   const { toggle } = useToggleWishlist()
   const { pathname, search } = useLocation()
@@ -29,6 +31,7 @@ export function CatalogProductCard({
   return (
     <ProductCard
       product={product}
+      hideAuthor={hideAuthor}
       heart={<WishlistHeart name={name} saved={saved} onToggle={() => toggle(id, saved)} />}
       action={
         notify ? (
