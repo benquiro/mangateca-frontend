@@ -27,6 +27,8 @@
   --color-notice-warning: var(--notice-warning);
   --color-notice-warning-bg: var(--notice-warning-bg);
   --color-notice-info: var(--notice-info);
+  --color-status-shipped: var(--status-shipped);
+  --color-status-shipped-bg: var(--status-shipped-bg);
   --color-inline-warning: var(--inline-warning);
   --color-inline-error: var(--inline-error);
   --color-star: var(--star);
@@ -73,6 +75,9 @@
   --notice-warning: oklch(0.42 0.1 60);
   --notice-warning-bg: oklch(0.97 0.03 80);
   --notice-info: oklch(0.32 0.05 170);
+  /* Order status "Enviado" (guide, "Mi cuenta"): the soft blue of 10-mi-cuenta.html:594. */
+  --status-shipped: oklch(0.42 0.1 255);
+  --status-shipped-bg: oklch(0.94 0.03 250);
   /* Inline (`InlineNotice`), 06-carrito.html:526-529: amber can be fixed, red blocks the purchase. */
   --inline-warning: oklch(0.45 0.11 60);
   --inline-error: oklch(0.5 0.2 27);
