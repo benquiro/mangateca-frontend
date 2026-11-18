@@ -1,7 +1,9 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 
 import { useSession } from '@/app/session/useSession'
 import { CatalogProductCard, useWishlistedIds } from '@/features/catalog'
+import { usePendingOrder } from '@/features/checkout'
 import { isApiError } from '@/shared/api/api-error'
 import { toUserMessage } from '@/shared/api/errors'
 import type { CartItemResponse } from '@/shared/api/generated/model'
@@ -9,6 +11,7 @@ import { useToast } from '@/shared/hooks/useToast'
 import { isCartBlocked } from '@/shared/lib/cart'
 import { pluralize } from '@/shared/lib/format'
 import { Reveal } from '@/shared/components/Reveal'
+import { PendingOrderBanner } from '@/shared/domain/order/PendingOrderBanner'
 import {
   ProductCarouselSection,
   ProductSlide,
@@ -68,6 +71,7 @@ function RecommendedRow({ items }: { items: CartItemResponse[] }) {
 /** T18 · `/cart`: lines with their state, quantities, totals and the way to the checkout. */
 export function CartPage() {
   const cart = useCart()
+  const pending = usePendingOrder()
   const { status } = useSession()
   const toast = useToast()
   const setQuantity = useSetCartQuantity()
@@ -152,6 +156,20 @@ export function CartPage() {
           {units > 0 ? pluralize(units, 'unidad', 'unidades') : ''}
         </p>
       </div>
+
+      {pending.order && (
+        <div className="mt-6">
+          <PendingOrderBanner
+            orderId={pending.order.id ?? ''}
+            paymentDeadline={pending.order.paymentDeadline ?? ''}
+            action={
+              <Button asChild size="sm">
+                <Link to={`/checkout/${pending.order.id}/payment`}>Continuar al pago</Link>
+              </Button>
+            }
+          />
+        </div>
+      )}
 
       {cart.isPending && <CartSkeleton />}
 
