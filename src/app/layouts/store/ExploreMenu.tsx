@@ -92,44 +92,48 @@ export function ExploreMenu() {
         <ChevronDown aria-hidden="true" className="size-4 text-muted-foreground" />
       </Button>
 
-      {open && (
-        <div className="absolute end-0 top-full z-40 pt-2 motion-safe:animate-menu lg:-end-24">
-          <div
-            id="explore-menu"
-            className="grid w-[40rem] max-w-[calc(100vw-3rem)] gap-2 rounded-xl bg-card p-2 shadow-lift sm:grid-cols-[15rem_minmax(0,1fr)]"
-          >
-            <div className="rounded-lg bg-muted/60 p-2">
-              <p className="px-3 pt-2 pb-1 text-xs font-bold tracking-[0.08em] text-muted-foreground uppercase">
-                Descubrir
-              </p>
-              <ul>
-                {DISCOVER.map(({ label, to, icon: Icon }) => (
-                  <li key={to}>
-                    <Link to={to} className={itemClass} onClick={() => setOpen(false)}>
-                      <Icon aria-hidden="true" className="size-4 text-brand-ink" />
-                      {label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="p-2">
-              <p className="px-3 pt-2 pb-1 text-xs font-bold tracking-[0.08em] text-muted-foreground uppercase">
-                Géneros
-              </p>
-              <Genres query={genres} onNavigate={() => setOpen(false)} />
-              <Link
-                to="/catalog"
-                onClick={() => setOpen(false)}
-                className="mt-1 inline-flex items-center gap-1 px-3 py-2 text-[0.8125rem] font-semibold text-brand-ink underline-offset-4 hover:underline"
-              >
-                Ver todos los géneros
-                <ChevronRight aria-hidden="true" className="size-3.5" />
-              </Link>
-            </div>
+      {/* Stays mounted so it can fade out too; while closed it is inert and hidden from assistive tech. */}
+      <div
+        data-open={open || undefined}
+        inert={!open}
+        aria-hidden={!open || undefined}
+        className="invisible absolute end-0 top-full z-40 -translate-y-1.5 pt-2 opacity-0 transition-[opacity,translate,visibility] duration-150 ease-out data-open:visible data-open:translate-y-0 data-open:opacity-100 motion-reduce:transition-none lg:-end-24"
+      >
+        <div
+          id="explore-menu"
+          className="grid w-[40rem] max-w-[calc(100vw-3rem)] gap-2 rounded-xl bg-card p-2 shadow-lift sm:grid-cols-[15rem_minmax(0,1fr)]"
+        >
+          <div className="rounded-lg bg-muted/60 p-2">
+            <p className="px-3 pt-2 pb-1 text-xs font-bold tracking-[0.08em] text-muted-foreground uppercase">
+              Descubrir
+            </p>
+            <ul>
+              {DISCOVER.map(({ label, to, icon: Icon }) => (
+                <li key={to}>
+                  <Link to={to} className={itemClass} onClick={() => setOpen(false)}>
+                    <Icon aria-hidden="true" className="size-4 text-brand-ink" />
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="p-2">
+            <p className="px-3 pt-2 pb-1 text-xs font-bold tracking-[0.08em] text-muted-foreground uppercase">
+              Géneros
+            </p>
+            <Genres query={genres} onNavigate={() => setOpen(false)} />
+            <Link
+              to="/catalog"
+              onClick={() => setOpen(false)}
+              className="mt-1 inline-flex items-center gap-1 px-3 py-2 text-[0.8125rem] font-semibold text-brand-ink underline-offset-4 hover:underline"
+            >
+              Ver todos los géneros
+              <ChevronRight aria-hidden="true" className="size-3.5" />
+            </Link>
           </div>
         </div>
-      )}
+      </div>
     </div>
   )
 }

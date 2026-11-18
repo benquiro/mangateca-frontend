@@ -41,7 +41,7 @@ export function StoreFooter() {
     <footer className="border-t bg-card">
       <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
         <div>
-          <Link to="/" aria-label="Mangateca, ir al inicio" className="rounded-md">
+          <Link to="/" aria-label="Mangateca, ir al inicio" className="flex w-fit rounded-md">
             <Logo />
           </Link>
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
