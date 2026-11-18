@@ -72,3 +72,13 @@ const integer = new Intl.NumberFormat('es-CL', { useGrouping: 'always', maximumF
 export function formatNumber(value: number) {
   return integer.format(value)
 }
+
+const rating = new Intl.NumberFormat('es-CL', {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+})
+
+/** `4.8` → `4,8` (one decimal, comma). */
+export function formatRating(value: number) {
+  return rating.format(value)
+}

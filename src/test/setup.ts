@@ -20,3 +20,13 @@ globalThis.fetch = (input, init) =>
   typeof input === 'string' && input.startsWith('/')
     ? nativeFetch(new URL(input, window.location.origin), init)
     : nativeFetch(input, init)
+
+// jsdom has no modal `<dialog>`: this stand-in opens and closes it and fires `close`.
+HTMLDialogElement.prototype.showModal ??= function showModal(this: HTMLDialogElement) {
+  this.setAttribute('open', '')
+}
+HTMLDialogElement.prototype.close ??= function close(this: HTMLDialogElement) {
+  if (!this.hasAttribute('open')) return
+  this.removeAttribute('open')
+  this.dispatchEvent(new Event('close'))
+}

@@ -2,6 +2,8 @@ import type { CartItemResponse } from '@/shared/api/generated/model'
 
 /** Most units of one product in the cart (spec 006). */
 export const MAX_LINE_QUANTITY = 10
+/** Order total from which shipping is free. The API only gives what is missing; the product page needs the figure. */
+export const FREE_SHIPPING_FROM = 50000
 
 /** A line the customer cannot buy as it is: out of stock, withdrawn or asking for too many units. */
 export function isCartBlocked(items: readonly CartItemResponse[]) {

@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
@@ -181,6 +181,48 @@ describe('SessionProvider', () => {
 
     expect(await screen.findByText('status: anonymous')).toBeInTheDocument()
     expect(getAccessToken()).toBeNull()
+  })
+})
+
+describe('SessionProvider and queries in flight', () => {
+  it('lets a visitor land on a page whose requests started before the session was restored', async () => {
+    let release = () => {}
+    const gate = new Promise<void>((resolve) => (release = resolve))
+    server.use(
+      http.post('/api/v1/auth/refresh', () =>
+        HttpResponse.json(
+          {},
+          { status: 401, headers: { 'Content-Type': 'application/problem+json' } },
+        ),
+      ),
+      http.get('/api/v1/slow', async () => {
+        await gate
+        return HttpResponse.json({ ok: true })
+      }),
+    )
+    function Page() {
+      const slow = useQuery({
+        queryKey: ['slow'],
+        queryFn: ({ signal }) => httpClient<{ ok: boolean }>('/api/v1/slow', { signal }),
+      })
+      return <p>page: {slow.data ? 'loaded' : slow.status}</p>
+    }
+    render(
+      <QueryClientProvider
+        client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+      >
+        <SessionProvider navigate={vi.fn()}>
+          <Probe />
+          <Page />
+        </SessionProvider>
+      </QueryClientProvider>,
+    )
+
+    // The restore ends (anonymous) while the page's request is still running.
+    expect(await screen.findByText('status: anonymous')).toBeInTheDocument()
+    release()
+
+    expect(await screen.findByText('page: loaded')).toBeInTheDocument()
   })
 })
 
