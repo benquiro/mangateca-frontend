@@ -15,7 +15,7 @@ export function FreeShippingProgress({ productsSubtotal, missing }: FreeShipping
   const share = freeShippingProgress(productsSubtotal, missing)
 
   return (
-    <div className="surface mb-5 rounded-2xl bg-card px-6 py-5">
+    <div className="mb-5 rounded-2xl bg-card px-6 py-5 surface">
       {reached ? (
         <p className="flex items-center gap-2 text-sm font-semibold text-brand-ink">
           <Check aria-hidden="true" className="size-4" />
@@ -36,7 +36,7 @@ export function FreeShippingProgress({ productsSubtotal, missing }: FreeShipping
         className="mt-3 h-2 overflow-hidden rounded-full bg-muted"
       >
         <span
-          className="block h-full rounded-full bg-primary motion-safe:transition-[width] motion-safe:duration-500"
+          className="block h-full rounded-full bg-primary motion-safe:transition-[width] motion-safe:duration-600 motion-safe:ease-(--ease-out-soft)"
           style={{ width: `${share * 100}%` }}
         />
       </div>

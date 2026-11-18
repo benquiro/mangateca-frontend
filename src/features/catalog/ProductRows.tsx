@@ -1,11 +1,11 @@
 import { useMemo } from 'react'
 
-import { useListRelatedProducts } from '@/shared/api/generated/endpoints/products/products'
 import type { ProductSummaryResponse } from '@/shared/api/generated/model'
 import {
   ProductCarouselSection,
   ProductSlide,
 } from '@/shared/domain/product/ProductCarouselSection'
+import { useRecommendations } from '@/shared/domain/product/useRecommendations'
 
 import { CatalogProductCard } from './CatalogProductCard'
 import { readRecentlyViewed } from './recently-viewed'
@@ -53,7 +53,7 @@ export function VolumesRow({
 
 /** "También te puede gustar". Hidden if it fails or is empty: the page works without it. */
 export function RelatedRow({ productId }: { productId: string }) {
-  const products = useListRelatedProducts(productId).data ?? []
+  const products = useRecommendations(productId)
   if (products.length === 0) return null
   return (
     <ProductCarouselSection eyebrow="Para ti" title="También te puede gustar">
