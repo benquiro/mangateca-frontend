@@ -193,7 +193,7 @@ export function SearchBox() {
                             go(option.to)
                           }}
                           className={cn(
-                            'flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium',
+                            'flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-[background-color] duration-150',
                             options[active]?.id === option.id ? 'bg-accent' : 'hover:bg-accent',
                           )}
                         >

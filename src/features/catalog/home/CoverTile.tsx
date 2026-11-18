@@ -9,8 +9,8 @@ import type { Tint } from './tints'
 
 /** The two sizes of the prototype: the type tile and the smaller genre tile. */
 const SIZES = {
-  type: { box: 'h-52 p-7', wash: [16, 70], fan: 'md' },
-  genre: { box: 'h-44 p-6', wash: [14, 65], fan: 'sm' },
+  type: { box: 'p-6 sm:h-52 sm:p-7', wash: [16, 70], fan: 'md' },
+  genre: { box: 'p-5 sm:h-44 sm:p-6', wash: [14, 65], fan: 'sm' },
 } as const
 
 /**

@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Check, Unlink } from 'lucide-react'
+import { Check, Link2Off } from 'lucide-react'
 import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { Link, useSearchParams } from 'react-router'
@@ -25,16 +25,17 @@ function InvalidLink() {
     <>
       <title>{`Mangateca · ${INVALID_TITLE}`}</title>
       <ResultScreen
-        icon={<Unlink />}
+        icon={<Link2Off />}
+        stacked
         tone="muted"
         title={INVALID_TITLE}
         description={INVALID_REST.join('. ')}
         actions={
           <>
-            <Button asChild size="lg">
+            <Button asChild size="lg" fullWidth>
               <Link to="/forgot-password">Pedir un enlace nuevo</Link>
             </Button>
-            <Button asChild variant="ghost" size="lg">
+            <Button asChild variant="ghost" fullWidth>
               <Link to="/login">Volver a iniciar sesión</Link>
             </Button>
           </>
@@ -83,10 +84,11 @@ export function ResetPasswordPage() {
         <ResultScreen
           icon={<Check />}
           tone="success"
+          stacked
           title="Tu contraseña cambió"
           description="Ya puedes entrar con tu contraseña nueva. Por seguridad, cerramos la sesión en todos tus dispositivos."
           actions={
-            <Button asChild size="lg">
+            <Button asChild size="lg" fullWidth>
               <Link to="/login">Iniciar sesión</Link>
             </Button>
           }

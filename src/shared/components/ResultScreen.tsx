@@ -18,6 +18,8 @@ interface ResultScreenProps {
   description: ReactNode
   actions?: ReactNode
   footer?: ReactNode
+  /** Inside a box (auth pages): full-width actions stacked, tighter text. */
+  stacked?: boolean
   /** Moves the focus to the title when it appears, so keyboard and screen reader users land on it. */
   focusTitle?: boolean
 }
@@ -31,6 +33,7 @@ export function ResultScreen({
   description,
   actions,
   footer,
+  stacked = false,
   focusTitle = true,
 }: ResultScreenProps) {
   const titleRef = useRef<HTMLHeadingElement>(null)
@@ -63,10 +66,24 @@ export function ResultScreen({
       >
         {title}
       </h1>
-      <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-pretty text-muted-foreground">
+      <p
+        className={cn(
+          'mx-auto mt-2 text-sm text-pretty text-muted-foreground',
+          !stacked && 'max-w-sm leading-relaxed',
+        )}
+      >
         {description}
       </p>
-      {actions && <div className="mt-8 flex flex-wrap justify-center gap-3">{actions}</div>}
+      {actions && (
+        <div
+          className={cn(
+            'mt-8 gap-3',
+            stacked ? 'grid [&>*]:w-full' : 'flex flex-wrap justify-center',
+          )}
+        >
+          {actions}
+        </div>
+      )}
       {footer && <div className="mt-6 text-[0.8125rem] text-muted-foreground">{footer}</div>}
     </div>
   )

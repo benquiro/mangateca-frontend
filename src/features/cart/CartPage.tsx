@@ -1,12 +1,19 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 import { useSession } from '@/app/session/useSession'
+import { CatalogProductCard, useWishlistedIds } from '@/features/catalog'
 import { isApiError } from '@/shared/api/api-error'
 import { toUserMessage } from '@/shared/api/errors'
 import type { CartItemResponse } from '@/shared/api/generated/model'
 import { useToast } from '@/shared/hooks/useToast'
 import { isCartBlocked } from '@/shared/lib/cart'
 import { pluralize } from '@/shared/lib/format'
+import { Reveal } from '@/shared/components/Reveal'
+import {
+  ProductCarouselSection,
+  ProductSlide,
+} from '@/shared/domain/product/ProductCarouselSection'
+import { useRecommendations } from '@/shared/domain/product/useRecommendations'
 import { Alert } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { Skeleton } from '@/shared/ui/skeleton'
@@ -20,7 +27,6 @@ import { RemovedLineRow } from './RemovedLineRow'
 import { useCart } from './useCart'
 import { useAddToCart, useRemoveCartItem, useSetCartQuantity } from './useCartMutations'
 
-const UNDO_WINDOW_MS = 5000
 const CHECKOUT = '/checkout'
 
 interface RemovedLine {
@@ -40,6 +46,25 @@ function CartSkeleton() {
   )
 }
 
+/** "También te puede gustar": products related to the first line, without the ones in the cart. */
+function RecommendedRow({ items }: { items: CartItemResponse[] }) {
+  const inCart = items.flatMap((item) => (item.productId ? [item.productId] : []))
+  const products = useRecommendations(inCart[0], inCart)
+  const saved = useWishlistedIds(products.flatMap((product) => (product.id ? [product.id] : [])))
+  if (products.length === 0) return null
+  return (
+    <Reveal>
+      <ProductCarouselSection eyebrow="Recomendados" title="También te puede gustar">
+        {products.map((product) => (
+          <ProductSlide key={product.id}>
+            <CatalogProductCard product={product} saved={saved.has(product.id ?? '')} />
+          </ProductSlide>
+        ))}
+      </ProductCarouselSection>
+    </Reveal>
+  )
+}
+
 /** T18 · `/cart`: lines with their state, quantities, totals and the way to the checkout. */
 export function CartPage() {
   const cart = useCart()
@@ -52,13 +77,6 @@ export function CartPage() {
   const [removed, setRemoved] = useState<RemovedLine | null>(null)
   const [emptiedByUser, setEmptiedByUser] = useState(false)
   const busy = setQuantity.isPending || remove.isPending || add.isPending
-
-  // "Deshacer" only lasts a few seconds; after that the removal is final.
-  useEffect(() => {
-    if (!removed) return
-    const timer = setTimeout(() => setRemoved(null), UNDO_WINDOW_MS)
-    return () => clearTimeout(timer)
-  }, [removed])
 
   const items = cart.data?.items ?? []
   const units = cart.data?.totalQuantity ?? 0
@@ -162,7 +180,7 @@ export function CartPage() {
                 missing={cart.data.missingForFreeShipping ?? 0}
               />
             )}
-            <ul role="list" className="surface divide-y rounded-2xl bg-card px-6">
+            <ul role="list" className="divide-y rounded-2xl bg-card px-6 surface">
               {lines}
             </ul>
           </section>
@@ -179,6 +197,8 @@ export function CartPage() {
           />
         </div>
       )}
+
+      {cart.data && !empty && <RecommendedRow items={items} />}
     </>
   )
 }

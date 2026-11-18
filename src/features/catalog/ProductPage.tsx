@@ -86,22 +86,30 @@ export function ProductPage() {
       <div className="pt-6">
         <Breadcrumb items={breadcrumb} />
       </div>
-      <div className="mt-6 grid items-start gap-10 lg:grid-cols-[minmax(0,21rem)_minmax(0,1fr)_19rem]">
-        <ProductGallery title={title} coverUrl={product.coverUrl} images={product.images ?? []} />
-        <div className="min-w-0">
+      {/* Below `lg` the purchase box follows the title (guide, "Ficha y carrito en móvil"); from
+          `lg` it is the sticky third column spanning both rows. */}
+      <div className="mt-6 grid items-start gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,21rem)_minmax(0,1fr)_19rem] lg:grid-rows-[auto_1fr] lg:gap-y-0">
+        <div className="lg:row-span-2">
+          <ProductGallery title={title} coverUrl={product.coverUrl} images={product.images ?? []} />
+        </div>
+        <div className="min-w-0 lg:col-start-2 lg:row-start-1">
           <ProductHeader product={product} volumeCount={volumes.data?.page?.totalElements} />
+        </div>
+        <div className="lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:self-stretch">
+          <div className="lg:sticky lg:top-6">
+            <PurchaseBox product={product} />
+            <button
+              type="button"
+              onClick={() => setContactOpen(true)}
+              className="mt-4 block w-full rounded-sm text-center text-[0.8125rem] font-semibold text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+            >
+              ¿Tienes una pregunta sobre este producto?
+            </button>
+          </div>
+        </div>
+        <div className="min-w-0 lg:col-start-2 lg:row-start-2 [&>:first-child]:mt-0 lg:[&>:first-child]:mt-8">
           {product.synopsis && <Synopsis text={product.synopsis} />}
           <ProductDetails product={product} />
-        </div>
-        <div>
-          <PurchaseBox product={product} />
-          <button
-            type="button"
-            onClick={() => setContactOpen(true)}
-            className="mt-4 block w-full rounded-sm text-center text-[0.8125rem] font-semibold text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-          >
-            ¿Tienes una pregunta sobre este producto?
-          </button>
         </div>
       </div>
 

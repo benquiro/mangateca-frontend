@@ -266,6 +266,9 @@ describe('home page', () => {
     )
     expect(screen.getByRole('button', { name: 'Cómics' })).toHaveAttribute('aria-pressed', 'true')
     expect(productRequests.at(-1)?.get('sort')).toBe('createdAt,desc')
+    // The slides sit straight in the list: no wrapper between the `<ul>` and its `<li>`s.
+    const list = within(row).getByRole('list')
+    expect(Array.from(list.children).every((child) => child.tagName === 'LI')).toBe(true)
   })
 
   it('numbers the top ten and links each cover to its product', async () => {

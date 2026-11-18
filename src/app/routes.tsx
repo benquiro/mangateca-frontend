@@ -3,7 +3,7 @@ import type { RouteObject } from 'react-router'
 import { AuthLayout } from './layouts/AuthLayout'
 import { StoreLayout } from './layouts/StoreLayout'
 import { RootLayout } from './RootLayout'
-import { ErrorPage } from './routes/ErrorPage'
+import { AuthErrorPage, ErrorPage } from './routes/ErrorPage'
 import { NotFoundPage } from './routes/NotFoundPage'
 
 /**
@@ -19,7 +19,7 @@ export const routes: RouteObject[] = [
         Component: AuthLayout,
         children: [
           {
-            ErrorBoundary: ErrorPage,
+            ErrorBoundary: AuthErrorPage,
             children: [
               {
                 path: 'login',

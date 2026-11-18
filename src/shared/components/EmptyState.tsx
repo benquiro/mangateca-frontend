@@ -7,9 +7,12 @@ interface EmptyStateProps {
   /**
    * `card`: icon in a circle inside a card (lists). `page`: a larger icon, no card.
    * `inline`: only text (sub-lists). `no-results`: no icon, for filtered lists.
+   * `illustration`: a decorative `illustration` over a dotted card (the empty cart).
    */
-  variant?: 'card' | 'page' | 'inline' | 'no-results'
+  variant?: 'card' | 'page' | 'inline' | 'no-results' | 'illustration'
   icon?: LucideIcon
+  /** Decorative art for `illustration` (`aria-hidden`), about 176px high. */
+  illustration?: ReactNode
   title: string
   children?: ReactNode
   /** One action: a button or a link. */
@@ -21,6 +24,7 @@ interface EmptyStateProps {
 export function EmptyState({
   variant = 'card',
   icon: Icon,
+  illustration,
   title,
   children,
   action,
@@ -32,6 +36,29 @@ export function EmptyState({
         <span className="font-semibold text-foreground">{title}</span>
         {children && <> {children}</>}
       </p>
+    )
+  }
+  if (variant === 'illustration') {
+    return (
+      <div
+        className={cn(
+          'relative overflow-hidden rounded-2xl bg-card px-8 py-16 text-center surface',
+          className,
+        )}
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 [background-image:radial-gradient(var(--accent)_1.5px,transparent_2px)] [mask-image:radial-gradient(ellipse_at_center,black_0%,transparent_70%)] [background-size:14px_14px]"
+        />
+        <div className="relative">{illustration}</div>
+        <h2 className="relative mt-6 text-xl font-bold">{title}</h2>
+        {children && (
+          <p className="relative mx-auto mt-2 max-w-md text-[0.9375rem] text-pretty text-muted-foreground">
+            {children}
+          </p>
+        )}
+        {action && <div className="relative mt-7">{action}</div>}
+      </div>
     )
   }
   const circle = variant === 'page' ? 'size-14' : 'size-12'
@@ -50,7 +77,7 @@ export function EmptyState({
             circle,
           )}
         >
-          <Icon aria-hidden="true" className="size-5" />
+          <Icon aria-hidden="true" className="size-[1.125rem]" />
         </span>
       )}
       <h2 className={cn('text-lg font-bold', Icon && variant !== 'no-results' && 'mt-5')}>

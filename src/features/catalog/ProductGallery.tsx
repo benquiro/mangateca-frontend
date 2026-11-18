@@ -32,15 +32,14 @@ export function ProductGallery({
 
   return (
     <section aria-label="Imágenes del producto">
-      <div className="aspect-[2/3] overflow-hidden rounded-sm bg-muted shadow-lift">
-        <img
-          key={current.url}
-          src={current.url}
-          alt={current.altText ?? title}
-          onError={() => setBroken(new Set(broken).add(current.url ?? ''))}
-          className="size-full object-cover motion-safe:animate-fade"
-        />
-      </div>
+      <ProductCover
+        key={current.url}
+        coverUrl={current.url}
+        alt={current.altText ?? title}
+        onError={() => setBroken(new Set(broken).add(current.url ?? ''))}
+        className="w-full shadow-lift"
+        imageClassName="motion-safe:animate-fade"
+      />
       <p className="sr-only" aria-live="polite">
         {`${current.altText ?? 'Imagen'} · ${index + 1} de ${shots.length}`}
       </p>
@@ -54,13 +53,14 @@ export function ProductGallery({
                 aria-current={position === index}
                 onClick={() => setIndex(position)}
                 className={cn(
-                  'relative block aspect-[2/3] w-full overflow-hidden rounded-sm bg-muted shadow-border',
-                  'aria-current:outline-2 aria-current:-outline-offset-2 aria-current:outline-foreground',
+                  'block w-full opacity-60 outline-2 -outline-offset-2 outline-transparent transition-[opacity,outline-color] duration-150 ease-out hover:opacity-100',
+                  'aria-current:opacity-100 aria-current:outline-foreground',
                 )}
               >
-                {shot.url && !broken.has(shot.url) && (
-                  <img src={shot.url} alt="" className="size-full object-cover" />
-                )}
+                <ProductCover
+                  coverUrl={shot.url && !broken.has(shot.url) ? shot.url : null}
+                  className="w-full"
+                />
               </button>
             </li>
           ))}

@@ -26,7 +26,7 @@ export function PriceTag({
     <p className={cn('flex items-baseline gap-1.5 tabular-nums', className)}>
       <span
         className={cn(
-          'font-bold',
+          size === 'box' ? 'font-extrabold' : 'font-bold',
           SIZES[size],
           soldOut && 'text-muted-foreground line-through decoration-1',
           onSale && 'text-destructive',
@@ -35,7 +35,12 @@ export function PriceTag({
         {formatClp(price)}
       </span>
       {onSale && (
-        <span className="text-xs text-muted-foreground line-through">
+        <span
+          className={cn(
+            'text-muted-foreground line-through',
+            size === 'box' ? 'text-sm' : 'text-xs',
+          )}
+        >
           <span className="sr-only">Antes </span>
           {formatClp(previousPrice)}
         </span>

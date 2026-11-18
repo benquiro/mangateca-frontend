@@ -155,7 +155,8 @@ describe('Breadcrumb', () => {
     expect(screen.getByRole('link', { name: 'Catálogo' })).toHaveAttribute('href', '/catalog')
     expect(screen.getByText('Naruto')).toHaveAttribute('aria-current', 'page')
     expect(screen.queryByRole('link', { name: 'Naruto' })).not.toBeInTheDocument()
-    expect(nav.textContent).toContain('›')
+    // Two arrows between three items (lucide `ChevronRight`), hidden from screen readers.
+    expect(nav.querySelectorAll('li[aria-hidden="true"] svg')).toHaveLength(2)
   })
 })
 

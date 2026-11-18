@@ -1,15 +1,18 @@
-import { BookOpen } from 'lucide-react'
+import { BookText } from 'lucide-react'
+import { Fragment } from 'react'
 import { Link } from 'react-router'
 
 import { MessageLayout } from '@/app/layouts/MessageLayout'
 import { ResultScreen } from '@/shared/components/ResultScreen'
 import { Button } from '@/shared/ui/button'
 
-export function NotFoundPage() {
+export function NotFoundPage({ boxed = false }: { boxed?: boolean }) {
+  const Wrapper = boxed ? Fragment : MessageLayout
   return (
-    <MessageLayout>
+    <Wrapper>
       <ResultScreen
-        icon={<BookOpen />}
+        icon={<BookText />}
+        stacked={boxed}
         eyebrow="Error 404"
         title="No encontramos esta página"
         description="Puede que la dirección esté mal escrita o que la página ya no exista. Busca lo que querías arriba o sigue desde el inicio."
@@ -24,6 +27,6 @@ export function NotFoundPage() {
           </>
         }
       />
-    </MessageLayout>
+    </Wrapper>
   )
 }

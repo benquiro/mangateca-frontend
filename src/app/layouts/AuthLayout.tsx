@@ -17,7 +17,7 @@ export function AuthLayout() {
       </Button>
       <header className="border-b bg-card">
         <div className="mx-auto flex max-w-7xl items-center px-6 py-3.5">
-          <Link to="/" aria-label="Mangateca, ir al inicio" className="rounded-md">
+          <Link to="/" aria-label="Mangateca, ir al inicio" className="flex rounded-md">
             <Logo />
           </Link>
         </div>

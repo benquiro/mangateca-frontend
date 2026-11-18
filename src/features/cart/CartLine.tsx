@@ -51,50 +51,52 @@ export function CartLine({
   const total = item.subtotal ?? (item.unitPrice ?? 0) * quantity
 
   return (
-    <li className="grid grid-cols-[4rem_minmax(0,1fr)] items-start gap-x-4 gap-y-4 py-5 sm:grid-cols-[5rem_minmax(0,1fr)_auto_7rem] sm:gap-x-6 sm:py-6">
+    <li className="grid grid-cols-[4rem_minmax(0,1fr)] items-start gap-x-4 py-5 sm:grid-cols-[5rem_minmax(0,1fr)_auto_7rem] sm:gap-x-6 sm:py-6">
       <Link to={`/products/${productId}`} tabIndex={-1} aria-hidden="true" className="block">
         <ProductCover coverUrl={item.coverUrl} size="sm" dimmed={dead} className="w-full sm:w-20" />
       </Link>
-      <div className="min-w-0">
-        <h3 className="text-[0.9375rem] font-bold text-pretty">
-          <Link to={`/products/${productId}`} className="underline-offset-4 hover:underline">
-            {title}
-          </Link>
-        </h3>
-        {notice && (
-          <InlineNotice tone={notice.tone} className="mt-2.5">
-            {notice.text}
-          </InlineNotice>
-        )}
-        {!notice && stockRefused && (
-          <InlineNotice tone="warning" className="mt-2.5">
-            {STOCK_NOTICE}
-          </InlineNotice>
-        )}
-        {soldOut && <div className="mt-3 text-[0.8125rem]">{notify}</div>}
-      </div>
-      <div className="col-start-2 flex items-center justify-between gap-4 sm:contents">
-        <div aria-busy={busy || undefined}>
-          <QuantityStepper
-            mode="cart"
-            value={quantity}
-            name={title}
-            removeOnly={dead}
-            onChange={(next) => !busy && onQuantityChange(next)}
-            onRemove={() => !busy && onRemove()}
-          />
-        </div>
-        <div className="text-end tabular-nums sm:pt-2">
-          {!withdrawn && (
-            <p
-              className={cn(
-                'text-base font-bold',
-                soldOut && 'text-muted-foreground line-through decoration-1',
-              )}
-            >
-              {formatClp(total)}
-            </p>
+      <div data-line-body="" className="min-w-0 sm:contents">
+        <div className="min-w-0">
+          <h3 className="text-[0.9375rem] font-bold text-pretty">
+            <Link to={`/products/${productId}`} className="underline-offset-4 hover:underline">
+              {title}
+            </Link>
+          </h3>
+          {notice && (
+            <InlineNotice tone={notice.tone} className="mt-2.5">
+              {notice.text}
+            </InlineNotice>
           )}
+          {!notice && stockRefused && (
+            <InlineNotice tone="warning" className="mt-2.5">
+              {STOCK_NOTICE}
+            </InlineNotice>
+          )}
+          {soldOut && <div className="mt-3 text-[0.8125rem]">{notify}</div>}
+        </div>
+        <div className="mt-3 flex items-center justify-between gap-4 sm:contents">
+          <div aria-busy={busy || undefined}>
+            <QuantityStepper
+              mode="cart"
+              value={quantity}
+              name={title}
+              removeOnly={dead}
+              onChange={(next) => !busy && onQuantityChange(next)}
+              onRemove={() => !busy && onRemove()}
+            />
+          </div>
+          <div className="text-end tabular-nums sm:pt-2">
+            {!withdrawn && (
+              <p
+                className={cn(
+                  'text-base font-bold',
+                  soldOut && 'text-muted-foreground line-through decoration-1',
+                )}
+              >
+                {formatClp(total)}
+              </p>
+            )}
+          </div>
         </div>
       </div>
     </li>

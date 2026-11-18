@@ -49,9 +49,7 @@ describe('login (T14)', () => {
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/catalog'))
     // Signed in, the header account icon leads to the account instead of the sign-in page.
-    await waitFor(() =>
-      expect(screen.getByRole('link', { name: 'Mi cuenta' })).toHaveAttribute('href', '/account'),
-    )
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Mi cuenta' })).toBeEnabled())
   })
 
   it('goes to the home page when there is no `redirect`', async () => {
@@ -209,9 +207,7 @@ describe('register (T15)', () => {
     expect(calls).toEqual(['register', 'login'])
     expect(body).toEqual({ displayName: 'Camila', email: EMAIL, password: PASSWORD })
     // Signed in, the header account icon leads to the account instead of the sign-in page.
-    await waitFor(() =>
-      expect(screen.getByRole('link', { name: 'Mi cuenta' })).toHaveAttribute('href', '/account'),
-    )
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Mi cuenta' })).toBeEnabled())
   })
 
   it('shows the text under the email, with links, when the email already has an account', async () => {
@@ -443,6 +439,17 @@ describe('reset password (T17)', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Este enlace ya no sirve' }),
     ).toBeVisible()
+  })
+
+  it('stacks the result actions at full width inside the box', async () => {
+    renderRoutes(routes, '/reset-password')
+    await screen.findByRole('heading', { level: 1, name: 'Este enlace ya no sirve' })
+
+    for (const name of ['Pedir un enlace nuevo', 'Volver a iniciar sesión']) {
+      const link = screen.getByRole('link', { name })
+      expect(link).toHaveClass('w-full')
+      expect(link.parentElement).toHaveClass('grid')
+    }
   })
 
   it('validates the length of the new password', async () => {

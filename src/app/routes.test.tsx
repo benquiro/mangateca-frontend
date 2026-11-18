@@ -8,9 +8,10 @@ import { GENERIC_LOAD_MESSAGE } from '@/shared/api/errors'
 import { renderRoutes, visitor } from '@/test/render'
 import { server } from '@/test/server'
 
+import { AuthLayout } from './layouts/AuthLayout'
 import { StoreLayout } from './layouts/StoreLayout'
 import { RootLayout } from './RootLayout'
-import { ErrorPage } from './routes/ErrorPage'
+import { AuthErrorPage, ErrorPage } from './routes/ErrorPage'
 import { routes } from './routes'
 
 beforeEach(() => {
@@ -148,6 +149,31 @@ describe('error page', () => {
 
     expect(await screen.findByText('Código de referencia:')).toBeVisible()
     expect(screen.getByText('req-8f2a')).toBeVisible()
+  })
+
+  it('renders an auth page error inside the box, without the page padding of MessageLayout', async () => {
+    renderRoutes(
+      [
+        {
+          Component: RootLayout,
+          children: [
+            {
+              Component: AuthLayout,
+              children: [
+                {
+                  ErrorBoundary: AuthErrorPage,
+                  children: [{ path: 'roto', element: <Broken error={new Error('boom')} /> }],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+      '/roto',
+    )
+
+    const title = await screen.findByRole('heading', { level: 1, name: 'Algo salió mal' })
+    expect(title.closest('[data-slot="message-layout"]')).toBeNull()
   })
 
   it('logs the failure for support', async () => {

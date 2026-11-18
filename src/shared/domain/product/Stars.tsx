@@ -27,7 +27,7 @@ export function Stars({ value, size = 'md' }: { value: number; size?: keyof type
       aria-label={`${formatRating(value)} de 5 estrellas`}
       className="relative inline-flex"
     >
-      <StarRow size={size} className="text-border" />
+      <StarRow size={size} className="text-input" />
       <span className="absolute inset-y-0 start-0 overflow-hidden" style={{ width: `${filled}%` }}>
         <StarRow size={size} className="text-star" />
       </span>

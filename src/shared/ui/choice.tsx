@@ -8,7 +8,11 @@ interface ChoiceProps extends Omit<React.ComponentProps<'input'>, 'type' | 'chil
 }
 
 const BOX =
-  'peer size-4 shrink-0 cursor-pointer appearance-none bg-card shadow-[inset_0_0_0_1px_var(--input)] transition-colors duration-150 checked:bg-primary checked:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+  'peer size-4 shrink-0 cursor-pointer appearance-none bg-card shadow-[inset_0_0_0_1px_var(--input)] transition-colors duration-150 ease-out checked:bg-primary checked:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+
+// Prototype `.check`: the mark grows from nothing in 150ms.
+const MARK =
+  'pointer-events-none absolute size-3 scale-0 text-primary-foreground transition-[scale] duration-150 ease-(--ease-out-soft) peer-checked:scale-100'
 
 function Choice({
   type,
@@ -25,15 +29,11 @@ function Choice({
           {...props}
         />
         {type === 'checkbox' ? (
-          <Check
-            aria-hidden="true"
-            strokeWidth={3}
-            className="pointer-events-none absolute size-3 text-primary-foreground opacity-0 peer-checked:opacity-100"
-          />
+          <Check aria-hidden="true" strokeWidth={3} className={MARK} />
         ) : (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute size-1.5 rounded-full bg-primary-foreground opacity-0 peer-checked:opacity-100"
+            className={cn(MARK, 'size-1.5 rounded-full bg-primary-foreground')}
           />
         )}
       </span>

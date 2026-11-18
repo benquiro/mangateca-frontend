@@ -45,7 +45,7 @@ export function CoverFan({
           key={product.id}
           coverUrl={product.coverUrl}
           className={cn(
-            'absolute bottom-0 shadow-lift transition-[translate,rotate] duration-[400ms] ease-out-soft',
+            'absolute bottom-0 shadow-lg transition-[translate,rotate] duration-[400ms] ease-out-soft',
             cover,
             pose[index],
             STACK[index],

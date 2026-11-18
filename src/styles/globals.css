@@ -22,6 +22,13 @@
   --color-accent-foreground: var(--foreground);
   --color-destructive: var(--destructive);
   --color-warning: var(--warning);
+  --color-notice-error: var(--notice-error);
+  --color-notice-error-bg: var(--notice-error-bg);
+  --color-notice-warning: var(--notice-warning);
+  --color-notice-warning-bg: var(--notice-warning-bg);
+  --color-notice-info: var(--notice-info);
+  --color-inline-warning: var(--inline-warning);
+  --color-inline-error: var(--inline-error);
   --color-star: var(--star);
   --color-border: var(--border);
   --color-input: var(--input);
@@ -59,6 +66,16 @@
   --accent: oklch(0.95 0.02 170);
   --destructive: oklch(0.55 0.2 27);
   --warning: oklch(0.5 0.13 60);
+  /* Notices (guide, "Componentes"; user decision D1): the prototype tones, darker than the base ones.
+     Block (`Alert`): text on its wash, 09-acceso.html:374-376 and 06-carrito.html:313. */
+  --notice-error: oklch(0.45 0.17 27);
+  --notice-error-bg: oklch(0.97 0.02 27);
+  --notice-warning: oklch(0.42 0.1 60);
+  --notice-warning-bg: oklch(0.97 0.03 80);
+  --notice-info: oklch(0.32 0.05 170);
+  /* Inline (`InlineNotice`), 06-carrito.html:526-529: amber can be fixed, red blocks the purchase. */
+  --inline-warning: oklch(0.45 0.11 60);
+  --inline-error: oklch(0.5 0.2 27);
   --star: oklch(0.76 0.15 75);
   --border: oklch(0.91 0.006 170);
   --input: oklch(0.88 0.006 170);
@@ -91,6 +108,20 @@
   --animate-menu: menu-in 150ms ease-out both;
   --animate-fade: fade-in 250ms ease-out both;
   --animate-dialog: dialog-in 200ms var(--ease-out-soft) both;
+  /* Prototype `.bump`: the cart count grows and settles each time it changes. Not `pop`. */
+  --animate-bump: bump 400ms var(--ease-out-soft);
+
+  @keyframes bump {
+    0% {
+      scale: 1;
+    }
+    40% {
+      scale: 1.35;
+    }
+    100% {
+      scale: 1;
+    }
+  }
 
   @keyframes enter {
     from {
@@ -142,8 +173,35 @@
   }
 }
 
-/* Product card (guide, "Movimiento"): the cover lifts 6px and the heart appears on hover or focus. */
+/* Prototype `.surface` · `.surface-hover`: the card outline shadow, darker on hover. */
+@utility surface {
+  box-shadow: var(--shadow-border);
+  transition: box-shadow 200ms ease-out;
+}
+@utility surface-hover {
+  &:hover {
+    box-shadow: var(--shadow-border-hover);
+  }
+}
+
+/* Toasts (prototype `#toast`): opacity, 12px and scale 0.98 in 250ms instead of Sonner's slide.
+   Sonner's own `prefers-reduced-motion` rule removes the transition. */
+.toaster [data-sonner-toast] {
+  transition:
+    transform 250ms var(--ease-out-soft),
+    opacity 250ms var(--ease-out-soft),
+    height 250ms var(--ease-out-soft),
+    box-shadow 200ms ease-out;
+}
+.toaster [data-sonner-toast][data-mounted='false'],
+.toaster [data-sonner-toast][data-removed='true'][data-front='true'][data-swipe-out='false'] {
+  --y: translateY(12px) scale(0.98);
+}
+
+/* Product card (guide, "Movimiento"): the cover rests on a faint shadow, lifts 6px and the heart
+   appears on hover or focus. */
 .product-card-cover {
+  box-shadow: 0 1px 2px oklch(0 0 0 / 0.08);
   transition:
     translate 300ms var(--ease-out-soft),
     box-shadow 300ms var(--ease-out-soft);

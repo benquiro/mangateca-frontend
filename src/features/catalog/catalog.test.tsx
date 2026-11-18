@@ -239,9 +239,11 @@ describe('listing template', () => {
     )
 
     await userEvent.click(screen.getByRole('switch', { name: 'Solo disponibles' }))
+    // The whole results block fades, not only the list (prototype `.results.loading`).
     const grid = screen.getByRole('heading', { name: 'Frieren, Vol. 11' }).closest('ul')!
-    await waitFor(() => expect(grid).toHaveClass('opacity-40'))
-    expect(grid).toHaveAttribute('aria-busy', 'true')
+    const block = grid.parentElement!
+    await waitFor(() => expect(block).toHaveClass('opacity-40'))
+    expect(block).toHaveAttribute('aria-busy', 'true')
 
     release()
     expect(await screen.findByRole('heading', { name: 'Otro' })).toBeVisible()
@@ -448,7 +450,10 @@ describe('product card', () => {
     open('/catalog')
     await userEvent.click(await screen.findByRole('button', { name: /^Avisarme/ }))
 
-    expect(await screen.findByRole('button', { name: 'Te avisaremos' })).toBeDisabled()
+    expect(await screen.findByRole('button', { name: 'Te avisaremos' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
     expect(saved).toBe('p-1')
     expect(
       screen.getByRole('button', { name: 'Guardar Frieren, Vol. 11 en la lista de deseos' }),
@@ -582,6 +587,15 @@ describe('collection (T8)', () => {
     position: 1,
     products: [product(), product({ id: 'p-2', title: 'Dandadan, Vol. 9' })],
   }
+
+  it('shows a loading grid with the same spacing as the products grid', async () => {
+    server.use(http.get('/api/v1/collections/coleccionismo', () => new Promise<never>(() => {})))
+    open('/collections/coleccionismo')
+
+    const grid = await screen.findByRole('list', { name: 'Cargando resultados' })
+    expect(grid).toHaveAttribute('aria-busy', 'true')
+    expect(grid.children).toHaveLength(8)
+  })
 
   it('shows the text and its products in the collection order', async () => {
     wishlisted(['p-2'])

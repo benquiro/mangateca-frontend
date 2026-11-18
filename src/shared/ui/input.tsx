@@ -37,7 +37,7 @@ export function Input({ icon, prefix, className, type = 'text', ...props }: Inpu
           'placeholder:text-muted-foreground focus-visible:ring-4 focus-visible:ring-foreground/10 focus-visible:outline-none',
           'disabled:opacity-40 aria-invalid:border-destructive',
           icon && 'ps-10',
-          prefix && 'ps-7',
+          prefix && 'ps-6',
           className,
         )}
         {...props}

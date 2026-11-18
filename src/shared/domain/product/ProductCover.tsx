@@ -16,6 +16,10 @@ interface ProductCoverProps {
   /** Sold out or withdrawn products fade. */
   dimmed?: boolean
   className?: string
+  /** A content image (product gallery): it is announced with this text instead of hidden. */
+  alt?: string
+  onError?: () => void
+  imageClassName?: string
 }
 
 /**
@@ -27,10 +31,13 @@ export function ProductCover({
   size = 'sm',
   dimmed = false,
   className,
+  alt,
+  onError,
+  imageClassName,
 }: ProductCoverProps) {
   return (
     <div
-      aria-hidden="true"
+      aria-hidden={alt === undefined || undefined}
       className={cn(
         'relative aspect-[2/3] shrink-0 overflow-hidden bg-muted',
         "after:pointer-events-none after:absolute after:inset-0 after:outline-1 after:-outline-offset-1 after:outline-(--image-outline) after:content-['']",
@@ -40,7 +47,13 @@ export function ProductCover({
       )}
     >
       {coverUrl ? (
-        <img src={coverUrl} alt="" loading="lazy" className="size-full object-cover" />
+        <img
+          src={coverUrl}
+          alt={alt ?? ''}
+          loading="lazy"
+          onError={onError}
+          className={cn('size-full object-cover', imageClassName)}
+        />
       ) : (
         <span className="grid size-full place-items-center text-muted-foreground">
           <BookOpen className="size-1/3" />

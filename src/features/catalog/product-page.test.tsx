@@ -181,7 +181,7 @@ describe('product page', () => {
     const box = await screen.findByRole('complementary', { name: 'Comprar' })
     expect(within(box).getByText('$6.990')).toBeVisible()
     expect(within(box).getByText('$9.990')).toBeVisible()
-    expect(within(box).getByText('−30 %')).toBeVisible()
+    expect(within(box).getByText('−30%')).toBeVisible()
   })
 
   it('sold out: "Avisarme" replaces the cart and puts the product on the wishlist', async () => {
@@ -267,7 +267,7 @@ describe('ratings and reviews', () => {
     const distribution = within(section).getByRole('list', { name: 'Distribución de valoraciones' })
     expect(within(distribution).getAllByRole('listitem')).toHaveLength(5)
     expect(within(distribution).getByText('5 estrellas')).toBeVisible()
-    expect(within(distribution).getByText('76 %')).toBeVisible()
+    expect(within(distribution).getByText('76%')).toBeVisible()
   })
 
   it('lists the reviews with their title, author and verified purchase', async () => {

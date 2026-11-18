@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { formatNumber } from '@/shared/lib/format'
 import { Input } from '@/shared/ui/input'
 import { cn } from '@/shared/lib/utils'
+import { buttonVariants } from '@/shared/ui/button'
 
 import { PRICE_PRESETS } from './listing'
 
@@ -97,7 +98,8 @@ export function PriceFilter({ min, max, onChange }: PriceFilterProps) {
                 )
               }
               className={cn(
-                'h-7 rounded-full px-2.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                buttonVariants({ variant: null, size: 'sm' }),
+                'h-7 rounded-full px-2.5 text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
                 pressed
                   ? 'bg-foreground text-background'
                   : 'bg-card text-muted-foreground shadow-border hover:text-foreground',

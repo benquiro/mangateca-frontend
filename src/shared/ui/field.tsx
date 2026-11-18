@@ -48,7 +48,7 @@ export function Field({ label, optional, hint, error, aside, className, children
         </p>
       )}
       {error && (
-        <p id={errorId} className="text-xs text-destructive">
+        <p id={errorId} className="text-xs font-semibold text-destructive">
           {error}
         </p>
       )}

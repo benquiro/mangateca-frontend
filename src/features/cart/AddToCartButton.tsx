@@ -1,7 +1,8 @@
 import { Check, Plus } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 
 import { Button, type ButtonProps } from '@/shared/ui/button'
+import { IconSwap } from '@/shared/ui/icon-swap'
 
 import { useAddToCart } from './useCartMutations'
 
@@ -17,11 +18,13 @@ interface AddToCartButtonProps extends Pick<
   /** Only the icon, as on a product card; `name` then gives the accessible name. */
   iconOnly?: boolean
   name?: string
+  /** Icon before the check: "+" on cards, the cart on the product page. */
+  icon?: ReactNode
 }
 
 /**
  * Adds a product for the account or the visitor. It shows the "Añadido al carrito" card and turns
- * into a check for a moment. Used by every product card and by the product page.
+ * icon into a check for a moment (`IconSwap`); the label stays. Used by every product card and by the product page.
  */
 export function AddToCartButton({
   productId,
@@ -29,6 +32,7 @@ export function AddToCartButton({
   label = 'Añadir al carrito',
   iconOnly = false,
   name,
+  icon = <Plus aria-hidden="true" />,
   ...style
 }: AddToCartButtonProps) {
   const add = useAddToCart()
@@ -48,8 +52,8 @@ export function AddToCartButton({
       aria-label={iconOnly ? `${label} ${name ?? ''}`.trim() : undefined}
       onClick={() => add.mutate({ productId, quantity }, { onSuccess: () => setAdded(true) })}
     >
-      {added ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}
-      {!iconOnly && (added ? 'Añadido' : label)}
+      <IconSwap active={added} off={icon} on={<Check aria-hidden="true" />} />
+      {!iconOnly && label}
     </Button>
   )
 }

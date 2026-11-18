@@ -30,7 +30,7 @@ describe('ExploreMenu', () => {
     expect(screen.queryByRole('link', { name: 'Novedades' })).not.toBeInTheDocument()
   })
 
-  it('points aria-controls at the panel only while it exists', async () => {
+  it('points aria-controls at the panel only while it is open', async () => {
     renderWithApp(<ExploreMenu />)
     expect(trigger()).not.toHaveAttribute('aria-controls')
 
@@ -38,6 +38,25 @@ describe('ExploreMenu', () => {
 
     expect(trigger()).toHaveAttribute('aria-controls', 'explore-menu')
     expect(document.getElementById('explore-menu')).toBeInTheDocument()
+  })
+
+  it('keeps the closed panel mounted for its exit animation, but inert and hidden from assistive tech', async () => {
+    renderWithApp(<ExploreMenu />)
+    const layer = () => document.getElementById('explore-menu')?.parentElement as HTMLElement
+
+    expect(layer()).toHaveAttribute('inert')
+    expect(layer()).toHaveAttribute('aria-hidden', 'true')
+    expect(layer()).not.toHaveAttribute('data-open')
+
+    await userEvent.hover(trigger())
+    expect(layer()).not.toHaveAttribute('inert')
+    expect(layer()).not.toHaveAttribute('aria-hidden')
+    expect(layer()).toHaveAttribute('data-open', 'true')
+
+    await userEvent.unhover(trigger())
+    expect(layer()).toBeInTheDocument()
+    expect(layer()).toHaveAttribute('inert')
+    expect(screen.queryByRole('link', { name: 'Novedades' })).not.toBeInTheDocument()
   })
 
   it('opens with the mouse and closes when the pointer leaves', async () => {
@@ -87,16 +106,18 @@ describe('ExploreMenu', () => {
   it('opens again on keyboard focus after Escape was pressed with the focus already on the button', async () => {
     renderWithApp(
       <>
-        <ExploreMenu />
         <button>Otro</button>
+        <ExploreMenu />
       </>,
     )
+    // jsdom ignores `inert`, so the way back to the button must not cross the closed panel.
+    await userEvent.tab()
     await userEvent.tab()
     await userEvent.keyboard('{Escape}')
     expect(trigger()).toHaveAttribute('aria-expanded', 'false')
 
     await userEvent.click(screen.getByRole('button', { name: 'Otro' }))
-    await userEvent.tab({ shift: true })
+    await userEvent.tab()
 
     expect(trigger()).toHaveFocus()
     expect(trigger()).toHaveAttribute('aria-expanded', 'true')
