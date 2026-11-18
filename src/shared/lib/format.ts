@@ -82,3 +82,14 @@ const rating = new Intl.NumberFormat('es-CL', {
 export function formatRating(value: number) {
   return rating.format(value)
 }
+
+/** Seconds as the countdown shows them: `1781` → `29:41`. */
+export function formatCountdown(totalSeconds: number) {
+  const seconds = Math.max(0, Math.floor(totalSeconds))
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+}
+
+/** The short reference customers see for an order: `#` and the first 8 characters of its id, `#3B74B152`. */
+export function formatOrderRef(id: string) {
+  return `#${id.replace(/-/g, '').slice(0, 8).toUpperCase()}`
+}
