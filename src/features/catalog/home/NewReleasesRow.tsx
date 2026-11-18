@@ -5,7 +5,7 @@ import { SectionHeader } from '@/shared/components/SectionHeader'
 import { ToggleGroup } from '@/shared/ui/toggle-group'
 
 import { Slides } from '../ProductRows'
-import { TYPES, type ProductType } from '../listing'
+import { isoDay, TYPES, type ProductType } from '../listing'
 import { HOME_ROW_SIZE, useHomeProducts } from './queries'
 import { RowSkeleton } from './RowSkeleton'
 
@@ -26,6 +26,8 @@ export function NewReleasesRow() {
   const { products, pending, refreshing } = useHomeProducts({
     sort: 'createdAt,desc',
     size: HOME_ROW_SIZE,
+    // Upcoming titles have their own section; here only what is already out.
+    publishedTo: isoDay(new Date()),
     type,
   })
   if (pending) return <RowSkeleton />

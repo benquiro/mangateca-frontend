@@ -118,7 +118,14 @@ describe('home page', () => {
     expect(await section('Encuentra tu género')).toBeVisible()
 
     const sent = productRequests.map((query) => Object.fromEntries(query))
-    expect(sent).toContainEqual(expect.objectContaining({ sort: 'createdAt,desc', size: '10' }))
+    // Only titles already out: an upcoming release belongs in its own section, not in "Novedades".
+    expect(sent).toContainEqual(
+      expect.objectContaining({
+        sort: 'createdAt,desc',
+        size: '10',
+        publishedTo: isoDay(new Date()),
+      }),
+    )
     expect(sent).toContainEqual(expect.objectContaining({ sort: 'bestSelling', size: '10' }))
     expect(sent).toContainEqual(
       expect.objectContaining({
