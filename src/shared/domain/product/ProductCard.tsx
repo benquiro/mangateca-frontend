@@ -27,7 +27,7 @@ export function ProductCard({ product, heart, action }: ProductCardProps) {
         to={`/products/${product.id}`}
         className="block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
       >
-        <div className="product-card-cover relative rounded-sm">
+        <div className="product-card-cover relative">
           <ProductCover coverUrl={product.coverUrl} className="w-full" />
           {(soldOut || product.offer) && (
             <span className="absolute start-2.5 bottom-2.5">

@@ -23,7 +23,7 @@ export function NewsletterForm() {
 
   if (subscribe.isSuccess) {
     return (
-      <p className="w-full max-w-[28rem] text-sm leading-relaxed text-white/80" role="status">
+      <p className="w-full text-sm leading-relaxed text-white/80 md:w-[28rem]" role="status">
         <strong className="text-white">Revisa tu correo.</strong> Te enviamos un enlace para
         confirmar la suscripción; vence en 7 días.
       </p>
@@ -41,7 +41,7 @@ export function NewsletterForm() {
     subscribe.isError && !emailError ? toUserMessage(subscribe.error, { intent: 'save' }) : null
 
   return (
-    <form onSubmit={onSubmit} noValidate className="w-full max-w-[28rem]">
+    <form onSubmit={onSubmit} noValidate className="w-full md:w-[28rem]">
       <div className="flex gap-2">
         <label htmlFor="newsletter-email" className="sr-only">
           Correo electrónico

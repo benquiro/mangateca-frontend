@@ -62,8 +62,8 @@ export function RelatedRow({ productId }: { productId: string }) {
   )
 }
 
-/** "Vistos recientemente", read from this browser; the product being read (if any) is left out. */
-export function RecentRow({ productId }: { productId?: string }) {
+/** "Vistos recientemente", read from this browser; the product being read is left out. */
+export function RecentRow({ productId }: { productId: string }) {
   const products = useMemo(
     () => readRecentlyViewed().filter((product) => product.id !== productId),
     [productId],
