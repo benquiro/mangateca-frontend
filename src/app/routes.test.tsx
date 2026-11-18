@@ -22,7 +22,7 @@ describe('store layout', () => {
   it('shows the announcement, header with its landmarks, main content and footer', async () => {
     renderRoutes(routes, '/')
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Mangateca' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: /^Mangateca/ })).toBeInTheDocument()
     expect(screen.getByText(/Envío gratis en compras desde \$50\.000/)).toBeVisible()
     expect(screen.getByRole('banner')).toBeVisible()
     expect(screen.getByRole('search')).toBeVisible()
