@@ -1,0 +1,29 @@
+# Design fidelity fixes (E2–E7)
+
+Objective: apply the corrections of `docs/plan-correccion-diseno.md` so the implemented store screens match their prototypes. Branch `fix/design-fidelity`; delivery: one commit per unit, local merge to main, no push. Test runner: Vitest (`npx vitest run`), plus `npm run lint` and `npm run build`.
+
+## Specs
+
+- S1 — Apply every finding of `docs/plan-correccion-diseno.md` ("Hallazgos") assigned to a unit; IDs are the acceptance list. H1 (stale dev server) is environmental; H13 resolves to "no texture" by D3; P12 and C11 are optional.
+- S2 — D1 (user): "d1: igual al prototip" → `Alert` and `InlineNotice` use the prototype tones and the alert triangle, as tokens.
+- S3 — D2 (user): "d2: definelo tu, la pagina es first-web" → product page below `lg`: purchase box right after title/author/rating, before synopsis, not sticky; cart line below `sm`: quantity selector and line total under the title in the same column. Written in the guide ("Ficha y carrito en móvil").
+- S4 — D3 (user): "d3: no, solo es una forma de visualizar, debe ser la portada del libro solamente." → covers show only the book image; no halftone or spine highlight.
+- S5 — Every effect follows `docs/fidelidad-al-diseno.md` ("Mapa de clases del prototipo"); existing tests stay green; behavioral changes get tests.
+
+## Tasks
+
+| ID | Specs | Findings | Route | Status | Commit |
+|---|---|---|---|---|---|
+| T1 Base | S1, S2, S5 | K1, C7, H9, C2 (PriceFilter, AppliedFilterTag), C3, C4, C5, K5, P13, L10, L6, L12, P14, L2, L11, K8, K9, K10, C8, C6, C10, C11, L8, L15, L13, L14, P17, L9 | delegated (parallel, disjoint surface) | pending | |
+| T2 Header | S1, S5 | L1, L3, L4, P4, K6, L5, L7 | delegated (parallel) | pending | |
+| T3 Product | S1, S3, S5 | P1, P2, P3, C1, P5, P6, P7, P8, P9, P10, P11, P15, P16, C2 (WishlistHeart) | delegated (parallel) | pending | |
+| T4 Home | S1, S4, S5 | H2, H3, H4, H5, H6, H7, H8, H10, H11, H12, H13 | delegated (parallel) | pending | |
+| T5 Cart | S1, S3, S5 | K2, K3, C9, K4, K7, K11 | delegated (parallel) | pending | |
+| T6 Verify | S1–S5 | Visual side-by-side at 1280/375, full suite, lint, build | parent + verifier | pending | |
+
+Route evidence: five independent units with disjoint edit surfaces, each several files; launched together (Writer trigger a). Parent context already holds the full review (context backstop, trigger b).
+
+## Log
+
+- L1 (2026-11-18, user): "d1: igual al prototip / d2: definelo tu, la pagina es first-web / d3: no, solo es una forma de visualizar, debe ser la portada del libro solamente. / Aplica las correciones pertinentes"
+- L2: baseline on main ed3b6a5: 29 files, 482 tests passing; lint clean. Separate dev server on :5174 for visual checks (the user's :5173 serves stale CSS).
