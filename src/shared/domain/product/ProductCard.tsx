@@ -13,12 +13,14 @@ interface ProductCardProps {
   heart?: ReactNode
   /** The one action: "Añadir al carrito" or, when sold out, "Avisarme". */
   action?: ReactNode
+  /** Hides the author line where the page already names it (series, author pages). */
+  hideAuthor?: boolean
 }
 
 /** Cover, title, author, price and one action. Nothing else: no stars, no stock, no publisher. */
-export function ProductCard({ product, heart, action }: ProductCardProps) {
+export function ProductCard({ product, heart, action, hideAuthor = false }: ProductCardProps) {
   const title = product.title ?? ''
-  const authors = product.authors?.map((author) => author.name).join(', ')
+  const authors = hideAuthor ? undefined : product.authors?.map((author) => author.name).join(', ')
   const soldOut = product.available === false
   const previousPrice = product.offer?.previousPrice
   return (

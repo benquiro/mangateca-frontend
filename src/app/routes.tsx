@@ -128,6 +128,31 @@ export const routes: RouteObject[] = [
                   Component: (await import('@/features/catalog/CollectionPage')).CollectionPage,
                 }),
               },
+              {
+                path: 'series',
+                lazy: async () => ({
+                  Component: (await import('@/features/catalog/series/SeriesIndexPage'))
+                    .SeriesIndexPage,
+                }),
+              },
+              {
+                path: 'series/:id',
+                lazy: async () => ({
+                  Component: (await import('@/features/catalog/series/SeriesPage')).SeriesPage,
+                }),
+              },
+              {
+                path: 'authors/:id',
+                lazy: async () => ({
+                  Component: (await import('@/features/catalog/series/EntityPage')).AuthorPage,
+                }),
+              },
+              {
+                path: 'publishers/:id',
+                lazy: async () => ({
+                  Component: (await import('@/features/catalog/series/EntityPage')).PublisherPage,
+                }),
+              },
               { path: '*', Component: NotFoundPage },
             ],
           },
