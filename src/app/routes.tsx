@@ -4,7 +4,6 @@ import { AuthLayout } from './layouts/AuthLayout'
 import { StoreLayout } from './layouts/StoreLayout'
 import { RootLayout } from './RootLayout'
 import { ErrorPage } from './routes/ErrorPage'
-import { HomePlaceholder } from './routes/HomePlaceholder'
 import { NotFoundPage } from './routes/NotFoundPage'
 
 /**
@@ -57,7 +56,12 @@ export const routes: RouteObject[] = [
           {
             ErrorBoundary: ErrorPage,
             children: [
-              { index: true, Component: HomePlaceholder },
+              {
+                index: true,
+                lazy: async () => ({
+                  Component: (await import('@/features/catalog/home/HomePage')).HomePage,
+                }),
+              },
               {
                 path: 'cart',
                 lazy: async () => ({
