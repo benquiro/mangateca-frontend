@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Check, MessageCircle } from 'lucide-react'
+import { Check, MessageCircle, Package } from 'lucide-react'
 import { useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
 
@@ -39,13 +39,20 @@ const accountSchema = z.object({
 type Values = z.infer<typeof visitorSchema>
 
 /** What the message is about. It fixes the subject and the id the API receives. */
-export interface ContactContext {
-  kind: 'product'
-  productId: string
-  /** `Frieren, Vol. 11` → "Sobre Frieren, Vol. 11". */
-  title: string
-  coverUrl?: string
-}
+export type ContactContext =
+  | {
+      kind: 'product'
+      productId: string
+      /** `Frieren, Vol. 11` → "Sobre Frieren, Vol. 11". */
+      title: string
+      coverUrl?: string
+    }
+  | {
+      kind: 'order'
+      orderId: string
+      /** `#6F1276B7` → "Sobre el pedido #6F1276B7". */
+      label: string
+    }
 
 /**
  * The contact form in a modal, for places where the subject is already known. Signed in, only the
@@ -102,8 +109,9 @@ export function ContactDialog({
           data: {
             name: account ? user.displayName : values.name,
             email: account ? user.email : values.email,
-            subject: 'PRODUCT',
-            productId: context.productId,
+            ...(context.kind === 'order'
+              ? { subject: 'ORDER' as const, orderId: context.orderId }
+              : { subject: 'PRODUCT' as const, productId: context.productId }),
             message: values.message,
             website: values.website,
           },
@@ -123,12 +131,19 @@ export function ContactDialog({
       title="Escríbenos"
       description={
         <span className="flex items-center gap-2.5">
-          {context.coverUrl ? (
+          {context.kind === 'order' ? (
+            <span
+              aria-hidden="true"
+              className="grid size-7 place-items-center rounded-md bg-accent text-brand-ink"
+            >
+              <Package className="size-4" />
+            </span>
+          ) : context.coverUrl ? (
             <ProductCover coverUrl={context.coverUrl} size="thumb" className="w-7" />
           ) : (
             <MessageCircle aria-hidden="true" className="size-5" />
           )}
-          Sobre {context.title}
+          {context.kind === 'order' ? `Sobre el pedido ${context.label}` : `Sobre ${context.title}`}
         </span>
       }
       dirty={text.trim() !== ''}
@@ -153,7 +168,11 @@ export function ContactDialog({
       <Field
         label="Mensaje"
         error={errors.message?.message}
-        hint="¿Qué quieres saber de este producto?"
+        hint={
+          context.kind === 'order'
+            ? 'Cuéntanos qué pasó con tu pedido.'
+            : '¿Qué quieres saber de este producto?'
+        }
         aside={<CharacterCounter length={text.length} max={MESSAGE_MAX_LENGTH} />}
       >
         {(field) => (

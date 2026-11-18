@@ -60,7 +60,10 @@ export function signedIn(user: TestUser) {
     http.get('/api/v1/carts/me', () => HttpResponse.json(EMPTY_CART)),
     // The cart and the checkout look for an order waiting for payment; none by default.
     http.get('/api/v1/orders', () =>
-      HttpResponse.json({ content: [], page: 0, size: 1, totalElements: 0, totalPages: 0 }),
+      HttpResponse.json({
+        content: [],
+        page: { number: 0, size: 1, totalElements: 0, totalPages: 0 },
+      }),
     ),
   )
 }

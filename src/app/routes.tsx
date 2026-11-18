@@ -80,6 +80,48 @@ export const routes: RouteObject[] = [
         ],
       },
       {
+        Component: RequireAuth,
+        children: [
+          {
+            Component: StoreLayout,
+            children: [
+              {
+                lazy: async () => ({
+                  Component: (await import('@/features/account/AccountLayout')).AccountLayout,
+                }),
+                children: [
+                  {
+                    ErrorBoundary: ErrorPage,
+                    children: [
+                      {
+                        path: 'account',
+                        lazy: async () => ({
+                          Component: (await import('@/features/account/AccountOverviewPage'))
+                            .AccountOverviewPage,
+                        }),
+                      },
+                      {
+                        path: 'account/orders',
+                        lazy: async () => ({
+                          Component: (await import('@/features/account/OrdersPage')).OrdersPage,
+                        }),
+                      },
+                      {
+                        path: 'account/orders/:orderId',
+                        lazy: async () => ({
+                          Component: (await import('@/features/account/OrderDetailPage'))
+                            .OrderDetailPage,
+                        }),
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      {
         Component: StoreLayout,
         children: [
           {

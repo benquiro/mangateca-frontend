@@ -12,6 +12,8 @@ interface FormDialogProps {
   /** Something was written: closing asks "¿Descartar…?" first. */
   dirty: boolean
   submitLabel: string
+  /** What is lost when closing: "¿Descartar tu {discardSubject}?". */
+  discardSubject?: string
   busy?: boolean
   /** Failure of the whole form (not of one field), shown under the title. */
   error?: ReactNode
@@ -22,7 +24,7 @@ interface FormDialogProps {
 
 /**
  * Dialog around a form: "Cancelar" and the submit button, right-aligned. With text written,
- * "Cancelar" and `Esc` turn the row into "¿Descartar tu mensaje?" ("Seguir escribiendo" has the
+ * "Cancelar" and `Esc` turn the row into "¿Descartar tu mensaje?" (or the `discardSubject`; "Seguir escribiendo" has the
  * focus, "Descartar" is red).
  */
 export function FormDialog({
@@ -31,6 +33,7 @@ export function FormDialog({
   size,
   dirty,
   submitLabel,
+  discardSubject = 'mensaje',
   busy = false,
   error,
   onSubmit,
@@ -60,7 +63,7 @@ export function FormDialog({
         <div className="mt-6 flex items-center justify-end gap-2">
           {confirming ? (
             <>
-              <p className="me-auto text-sm font-semibold">¿Descartar tu mensaje?</p>
+              <p className="me-auto text-sm font-semibold">¿Descartar tu {discardSubject}?</p>
               <Button
                 ref={keepEditingButton}
                 type="button"
