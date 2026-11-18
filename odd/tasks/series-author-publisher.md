@@ -27,3 +27,4 @@ Route evidence: units depend on the shared card (T1), so no parallel writer reas
 - L1 (2026-11-18, user): "sigamos con la siguiente entrega"
 - L2: next delivery is E8 (plan-de-entregas). Volumes endpoint lists published products only; the upcoming volume card needs a product id that `nextVolume` lacks, so the "Próximo" fact is shown in the header only.
 - L3: 14 new tests (helpers, index, series page, author/publisher); full suite 527/527, eslint and tsc clean. Screenshots at 1280 against the seed backend match the prototypes.
+- L4: 375px check via CDP emulation: no horizontal scroll on the 3 pages; the A–Z bar now scrolls sideways in one row on mobile (guide updated). Prototypes are desktop-only (scrollWidth 870), so mobile is checked against the guide.

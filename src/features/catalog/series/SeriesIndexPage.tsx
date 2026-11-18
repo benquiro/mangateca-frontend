@@ -73,7 +73,7 @@ export function SeriesIndexPage() {
         aria-label="Índice alfabético"
         className="sticky top-0 z-20 -mx-4 mt-4 border-b bg-background px-4 py-2 sm:-mx-6 sm:px-6"
       >
-        <ul role="list" className="flex flex-wrap gap-0.5">
+        <ul role="list" className="flex gap-0.5 overflow-x-auto sm:flex-wrap sm:overflow-visible">
           {LETTERS.map((letter) => {
             const empty = !groups.has(letter)
             return (
