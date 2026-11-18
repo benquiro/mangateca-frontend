@@ -14,6 +14,31 @@ const BOX =
 const MARK =
   'pointer-events-none absolute size-3 scale-0 text-primary-foreground transition-[scale] duration-150 ease-(--ease-out-soft) peer-checked:scale-100'
 
+/** The box with its mark, without a label: for cards that are the label themselves. */
+export function ChoiceControl({
+  type,
+  className,
+  ...props
+}: Omit<React.ComponentProps<'input'>, 'type' | 'children'> & { type: 'checkbox' | 'radio' }) {
+  return (
+    <span className="relative grid size-4 shrink-0 place-items-center">
+      <input
+        type={type}
+        className={cn(BOX, type === 'radio' ? 'rounded-full' : 'rounded-sm', className)}
+        {...props}
+      />
+      {type === 'checkbox' ? (
+        <Check aria-hidden="true" strokeWidth={3} className={MARK} />
+      ) : (
+        <span
+          aria-hidden="true"
+          className={cn(MARK, 'size-1.5 rounded-full bg-primary-foreground')}
+        />
+      )}
+    </span>
+  )
+}
+
 function Choice({
   type,
   label,
@@ -22,21 +47,7 @@ function Choice({
 }: ChoiceProps & { type: 'checkbox' | 'radio' }) {
   return (
     <label className={cn('group flex cursor-pointer items-center gap-2.5 text-sm', className)}>
-      <span className="relative grid size-4 shrink-0 place-items-center">
-        <input
-          type={type}
-          className={cn(BOX, type === 'radio' ? 'rounded-full' : 'rounded-sm')}
-          {...props}
-        />
-        {type === 'checkbox' ? (
-          <Check aria-hidden="true" strokeWidth={3} className={MARK} />
-        ) : (
-          <span
-            aria-hidden="true"
-            className={cn(MARK, 'size-1.5 rounded-full bg-primary-foreground')}
-          />
-        )}
-      </span>
+      <ChoiceControl type={type} {...props} />
       <span className="flex-1 truncate text-foreground/85 group-hover:text-foreground">
         {label}
       </span>

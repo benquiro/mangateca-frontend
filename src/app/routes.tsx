@@ -1,10 +1,12 @@
 import type { RouteObject } from 'react-router'
 
 import { AuthLayout } from './layouts/AuthLayout'
+import { CheckoutLayout } from './layouts/CheckoutLayout'
 import { StoreLayout } from './layouts/StoreLayout'
 import { RootLayout } from './RootLayout'
 import { AuthErrorPage, ErrorPage } from './routes/ErrorPage'
 import { NotFoundPage } from './routes/NotFoundPage'
+import { RequireAuth } from './session/RequireAuth'
 
 /**
  * Route table. Each delivery adds its routes under the right layout, loading them with `lazy`.
@@ -45,6 +47,33 @@ export const routes: RouteObject[] = [
                 lazy: async () => ({
                   Component: (await import('@/features/auth/ResetPasswordPage')).ResetPasswordPage,
                 }),
+              },
+            ],
+          },
+        ],
+      },
+      {
+        Component: RequireAuth,
+        children: [
+          {
+            Component: CheckoutLayout,
+            children: [
+              {
+                ErrorBoundary: ErrorPage,
+                children: [
+                  {
+                    path: 'checkout',
+                    lazy: async () => ({
+                      Component: (await import('@/features/checkout/CheckoutPage')).CheckoutPage,
+                    }),
+                  },
+                  {
+                    path: 'checkout/:orderId/payment',
+                    lazy: async () => ({
+                      Component: (await import('@/features/checkout/PaymentPage')).PaymentPage,
+                    }),
+                  },
+                ],
               },
             ],
           },
