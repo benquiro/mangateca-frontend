@@ -43,7 +43,7 @@ function CollectorCard() {
             key={product.id}
             coverUrl={product.coverUrl}
             className={cn(
-              'w-28 shadow-lift transition-[translate,rotate] duration-500 ease-out-soft motion-safe:group-hover:-translate-y-4',
+              'w-28 shadow-2xl transition-[translate,rotate] duration-500 ease-out-soft motion-safe:group-hover:-translate-y-4',
               TILT[index],
             )}
           />

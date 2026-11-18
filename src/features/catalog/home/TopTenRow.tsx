@@ -17,10 +17,11 @@ export function TopTenRow() {
       <Carousel
         label="Los 10 más vendidos"
         listClassName="gap-2"
+        headerClassName="mb-6"
         header={<SectionHeader eyebrow="Últimos 30 días" title="Los 10 más vendidos" />}
       >
         {products.map((product, index) => (
-          <li key={product.id} className="flex shrink-0 snap-start items-end pt-2">
+          <li key={product.id} className="product-card flex shrink-0 snap-start items-end pt-2">
             <span
               aria-hidden="true"
               className="-me-4 text-[8.5rem] leading-[0.78] font-extrabold tracking-tighter text-transparent select-none [-webkit-text-stroke:2px_var(--input)]"
@@ -34,7 +35,10 @@ export function TopTenRow() {
               <span className="sr-only">
                 Número {index + 1}: {product.title}
               </span>
-              <ProductCover coverUrl={product.coverUrl} className="w-full" />
+              <ProductCover
+                coverUrl={product.coverUrl}
+                className="product-card-cover w-full shadow-[0_1px_2px_oklch(0_0_0/0.08)]"
+              />
             </Link>
           </li>
         ))}

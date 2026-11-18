@@ -37,7 +37,7 @@ function SlideArt({ slug, leaving }: { slug: string; leaving: boolean }) {
           key={product.id}
           coverUrl={product.coverUrl}
           className={cn(
-            'absolute shadow-lift transition-[rotate,translate] duration-500 ease-out-soft',
+            'absolute shadow-2xl transition-[rotate,translate] duration-500 ease-out-soft',
             FAN[index],
           )}
         />
@@ -141,7 +141,7 @@ export function HeroSection() {
                 aria-current={position === current ? 'true' : undefined}
                 onClick={() => go(position)}
                 className={cn(
-                  'relative h-2 rounded-full transition-[width,background-color] duration-200 before:absolute before:-inset-2 before:content-[""] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring',
+                  'relative h-2 rounded-full [transition:width_300ms_var(--ease-out-soft),background-color_200ms_ease-out] before:absolute before:-inset-2 before:content-[""] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring',
                   position === current
                     ? 'w-8 bg-primary'
                     : 'w-2 bg-foreground/20 hover:bg-foreground/40',

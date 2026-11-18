@@ -44,7 +44,7 @@ export function GenreTiles() {
               filters={{ genreId: genre.id }}
             >
               <h3 className="text-lg font-bold">{genre.name}</h3>
-              <p className="mt-4 text-xs font-bold text-brand-ink tabular-nums">
+              <p className="mt-1 text-xs font-bold text-brand-ink tabular-nums">
                 {titlesLabel(genre.count ?? 0)}
               </p>
             </CoverTile>
