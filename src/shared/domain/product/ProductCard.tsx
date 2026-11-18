@@ -22,12 +22,12 @@ export function ProductCard({ product, heart, action }: ProductCardProps) {
   const soldOut = product.available === false
   const previousPrice = product.offer?.previousPrice
   return (
-    <article className="relative flex h-full flex-col">
+    <article className="product-card relative flex h-full flex-col">
       <Link
         to={`/products/${product.id}`}
         className="block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
       >
-        <div className="relative">
+        <div className="product-card-cover relative rounded-sm">
           <ProductCover coverUrl={product.coverUrl} className="w-full" />
           {(soldOut || product.offer) && (
             <span className="absolute start-2.5 bottom-2.5">
@@ -39,7 +39,7 @@ export function ProductCard({ product, heart, action }: ProductCardProps) {
           {title}
         </h3>
       </Link>
-      {heart && <div className="absolute end-2 top-2">{heart}</div>}
+      {heart && <div className="product-card-heart absolute end-2 top-2">{heart}</div>}
       {authors && (
         <p className="mt-0.5 truncate text-[0.8125rem] text-muted-foreground">{authors}</p>
       )}

@@ -4,6 +4,12 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { cn } from '@/shared/lib/utils'
 import { IconButton } from '@/shared/ui/icon-button'
 
+const FADES = {
+  start: 'linear-gradient(to right, transparent, black 72px)',
+  end: 'linear-gradient(to right, black calc(100% - 72px), transparent)',
+  both: 'linear-gradient(to right, transparent, black 72px, black calc(100% - 72px), transparent)',
+}
+
 /**
  * Row that scrolls sideways with native snap. The arrows sit at the end of `header` and turn
  * off at the ends; the row itself takes the focus so the keyboard can scroll it. Children are
@@ -43,6 +49,10 @@ export function Carousel({
     return () => window.removeEventListener('resize', measure)
   }, [measure])
 
+  // Both ends fade out while there is more to scroll that way (guide: 72px).
+  const fade =
+    !edges.start && !edges.end ? 'both' : !edges.start ? 'start' : !edges.end ? 'end' : null
+
   const step = (direction: 1 | -1) => {
     const element = scroller.current
     element?.scrollBy({ left: direction * element.clientWidth * 0.9, behavior: 'smooth' })
@@ -78,7 +88,8 @@ export function Carousel({
         aria-label={label}
         tabIndex={0}
         onScroll={measure}
-        className="snap-x snap-mandatory [scrollbar-width:thin] overflow-x-auto pb-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+        style={fade ? { maskImage: FADES[fade] } : undefined}
+        className="snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto pb-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring motion-safe:scroll-smooth [&::-webkit-scrollbar]:hidden"
       >
         <ul className="flex gap-6">{children}</ul>
       </div>

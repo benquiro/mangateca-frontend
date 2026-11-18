@@ -43,7 +43,10 @@ function CollectorCard() {
           <ProductCover
             key={product.id}
             coverUrl={product.coverUrl}
-            className={cn('w-28 drop-shadow-2xl', TILT[index])}
+            className={cn(
+              'w-28 shadow-lift transition-[translate,rotate] duration-500 ease-out-soft motion-safe:group-hover:-translate-y-4',
+              TILT[index],
+            )}
           />
         ))}
       </div>
@@ -60,7 +63,11 @@ export function PromoPair() {
     >
       <CollectorCard />
       <div className="relative flex flex-col justify-between overflow-hidden rounded-2xl bg-card p-8 shadow-border md:p-10">
-        <div>
+        <div
+          aria-hidden="true"
+          className="absolute -end-10 -top-10 size-48 rounded-full bg-primary/15 blur-2xl"
+        />
+        <div className="relative">
           <span className="grid size-11 place-items-center rounded-lg bg-accent text-brand-ink">
             <Bell aria-hidden="true" className="size-5" />
           </span>
@@ -71,7 +78,7 @@ export function PromoPair() {
             Activa un aviso desde la ficha de cualquier título agotado y te llega un correo.
           </p>
         </div>
-        <Button asChild variant="secondary" className="mt-6 self-start">
+        <Button asChild variant="secondary" className="relative mt-6 self-start">
           <Link to="/account/profile">Elegir mis correos</Link>
         </Button>
       </div>

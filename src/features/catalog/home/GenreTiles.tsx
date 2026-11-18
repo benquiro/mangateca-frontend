@@ -3,7 +3,8 @@ import { Link } from 'react-router'
 import { useGetProductFacets } from '@/shared/api/generated/endpoints/products/products'
 import { Skeleton } from '@/shared/ui/skeleton'
 
-import { titlesLabel } from './queries'
+import { CoverFan } from './CoverFan'
+import { TILE_TINT, titlesLabel } from './queries'
 
 const GENRE_TILES = 6
 
@@ -17,7 +18,7 @@ export function GenreTiles() {
         <Skeleton className="mt-3 h-7 w-56" />
         <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: GENRE_TILES }, (_, index) => (
-            <Skeleton key={index} className="h-28" />
+            <Skeleton key={index} className="h-44" />
           ))}
         </div>
       </div>
@@ -41,12 +42,16 @@ export function GenreTiles() {
             <li key={genre.id}>
               <Link
                 to={`/catalog?genreId=${genre.id}`}
-                className="flex h-28 flex-col justify-between rounded-xl bg-card p-6 shadow-border transition-shadow duration-150 hover:shadow-border-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                style={TILE_TINT}
+                className="group relative flex h-44 overflow-hidden rounded-xl bg-card p-6 shadow-border transition-shadow duration-150 hover:shadow-border-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
               >
-                <h3 className="text-lg font-bold">{genre.name}</h3>
-                <p className="text-xs font-bold text-brand-ink tabular-nums">
-                  {titlesLabel(count)}
-                </p>
+                <div className="relative z-10">
+                  <h3 className="text-lg font-bold">{genre.name}</h3>
+                  <p className="mt-4 text-xs font-bold text-brand-ink tabular-nums">
+                    {titlesLabel(count)}
+                  </p>
+                </div>
+                <CoverFan filters={{ genreId: genre.id }} size="sm" />
               </Link>
             </li>
           )
