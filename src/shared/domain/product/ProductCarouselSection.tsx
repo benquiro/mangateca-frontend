@@ -31,17 +31,20 @@ export function ProductCarouselSection({
   eyebrow,
   title,
   link,
+  toolbar,
   children,
 }: {
   eyebrow: string
   title: string
   link?: { label: string; to: string }
+  toolbar?: ReactNode
   children: ReactNode
 }) {
   return (
     <section className="mt-20 scroll-mt-6">
       <Carousel
         label={title}
+        toolbar={toolbar}
         header={<SectionHeader eyebrow={eyebrow} title={title} action={link} />}
       >
         {children}

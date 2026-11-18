@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 
+import { cn } from '@/shared/lib/utils'
 import { IconButton } from '@/shared/ui/icon-button'
 
 /**
@@ -11,11 +12,14 @@ import { IconButton } from '@/shared/ui/icon-button'
 export function Carousel({
   label,
   header,
+  toolbar,
   children,
 }: {
   /** Accessible name of the row ("Volúmenes de Frieren"). */
   label: string
   header: ReactNode
+  /** Controls between the header and the row (the type chips of the home's new releases). */
+  toolbar?: ReactNode
   children: ReactNode
 }) {
   const scroller = useRef<HTMLDivElement>(null)
@@ -46,7 +50,7 @@ export function Carousel({
 
   return (
     <>
-      <div className="mb-6 flex items-end justify-between gap-4">
+      <div className={cn('flex items-end justify-between gap-4', toolbar ? 'mb-4' : 'mb-6')}>
         {header}
         <div className="flex gap-2">
           <IconButton
@@ -67,6 +71,7 @@ export function Carousel({
           </IconButton>
         </div>
       </div>
+      {toolbar && <div className="mb-4">{toolbar}</div>}
       <div
         ref={scroller}
         role="region"
