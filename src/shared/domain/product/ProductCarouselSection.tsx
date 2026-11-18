@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react'
 
 import { Carousel } from '@/shared/components/Carousel'
+import { Reveal } from '@/shared/components/Reveal'
 import { SectionHeader } from '@/shared/components/SectionHeader'
 import { cn } from '@/shared/lib/utils'
 
-/** One slide of a product row: a card 11.5rem wide. `current` marks the title being read. */
+/** One slide of a product row: a card 11.5rem wide. `current` outlines the cover of the title being read. */
 export function ProductSlide({
   current = false,
   children,
@@ -16,8 +17,9 @@ export function ProductSlide({
     <li
       data-current={current ? '' : undefined}
       className={cn(
-        'w-[11.5rem] shrink-0 snap-start rounded-sm pt-2',
-        current && 'outline-2 outline-offset-4 outline-foreground',
+        'w-[11.5rem] shrink-0 snap-start pt-2',
+        current &&
+          '[&_.product-card-cover]:outline-2 [&_.product-card-cover]:outline-offset-[3px] [&_.product-card-cover]:outline-foreground',
       )}
     >
       {children}
@@ -42,13 +44,15 @@ export function ProductCarouselSection({
 }) {
   return (
     <section className="mt-20 scroll-mt-6">
-      <Carousel
-        label={title}
-        toolbar={toolbar}
-        header={<SectionHeader eyebrow={eyebrow} title={title} action={link} />}
-      >
-        {children}
-      </Carousel>
+      <Reveal>
+        <Carousel
+          label={title}
+          toolbar={toolbar}
+          header={<SectionHeader eyebrow={eyebrow} title={title} action={link} />}
+        >
+          {children}
+        </Carousel>
+      </Reveal>
     </section>
   )
 }

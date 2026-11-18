@@ -1,12 +1,14 @@
-import { Bell } from 'lucide-react'
+import { Bell, Check } from 'lucide-react'
 
+import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
+import { IconSwap } from '@/shared/ui/icon-swap'
 
 import { useNotifyMe } from './useNotifyMe'
 
 /**
  * "Avisarme" of a sold-out product: it becomes "Te avisaremos" once the product is on the
- * wishlist. `link` is the text link of a cart line; `button` is the small button of a card.
+ * wishlist and stays at full opacity (`aria-disabled`, not `disabled`). `link` is the text link of a cart line; `button` is the small button of a card.
  */
 export function NotifyButton({
   productId,
@@ -27,19 +29,26 @@ export function NotifyButton({
 }) {
   const { notified: justNotified, pending, notify } = useNotifyMe(returnTo)
   const notified = justNotified || alreadyNotified
+  const onClick = () => {
+    if (!pending && !notified) notify(productId)
+  }
   if (appearance === 'button') {
     return (
       <Button
         variant="secondary"
         size="sm"
-        disabled={notified}
-        aria-disabled={pending || undefined}
+        aria-disabled={notified || pending || undefined}
         aria-label={notified ? undefined : `Avisarme cuando ${name} vuelva a estar disponible`}
-        onClick={() => {
-          if (!pending) notify(productId)
-        }}
+        className={cn(notified && 'aria-disabled:opacity-100')}
+        onClick={onClick}
       >
-        {icon && <Bell aria-hidden="true" className="size-4" />}
+        {icon && (
+          <IconSwap
+            active={notified}
+            off={<Bell aria-hidden="true" className="size-4" />}
+            on={<Check aria-hidden="true" className="size-4" />}
+          />
+        )}
         {notified ? 'Te avisaremos' : 'Avisarme'}
       </Button>
     )
@@ -47,13 +56,13 @@ export function NotifyButton({
   return (
     <button
       type="button"
-      disabled={notified}
-      aria-disabled={pending || undefined}
+      aria-disabled={notified || pending || undefined}
       aria-label={notified ? undefined : `Avisarme cuando ${name} vuelva a estar disponible`}
-      onClick={() => {
-        if (!pending) notify(productId)
-      }}
-      className="rounded-sm font-semibold text-brand-ink underline-offset-4 hover:underline disabled:text-muted-foreground disabled:no-underline"
+      onClick={onClick}
+      className={cn(
+        'rounded-sm font-semibold text-brand-ink underline-offset-4 hover:underline',
+        notified && 'cursor-default text-muted-foreground hover:no-underline',
+      )}
     >
       {notified ? 'Te avisaremos' : 'Avisarme'}
     </button>

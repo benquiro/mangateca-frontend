@@ -1,5 +1,5 @@
 import { ChevronDown } from 'lucide-react'
-import { useId, useState } from 'react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 
 import type { ProductDetailResponse } from '@/shared/api/generated/model'
@@ -74,15 +74,34 @@ export function ProductHeader({
   )
 }
 
-/** Synopsis cut to 4 lines with "Leer más". */
+/** Synopsis cut to 4 lines; "Leer más" only appears when the text is actually cut. */
 export function Synopsis({ text }: { text: string }) {
   const [open, setOpen] = useState(false)
   const id = useId()
+  const ref = useRef<HTMLParagraphElement>(null)
+  const [clamped, setClamped] = useState(false)
+
+  useLayoutEffect(() => {
+    const element = ref.current
+    if (!element || open) return
+    const measure = () => setClamped(element.scrollHeight > element.clientHeight)
+    measure()
+    const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(measure)
+    observer?.observe(element)
+    window.addEventListener('resize', measure)
+    void document.fonts?.ready.then(measure)
+    return () => {
+      observer?.disconnect()
+      window.removeEventListener('resize', measure)
+    }
+  }, [text, open])
+
   return (
     <div className="mt-8">
       <h2 className="text-base font-bold">Sinopsis</h2>
       <p
         id={id}
+        ref={ref}
         className={cn(
           'mt-2 text-[0.9375rem] leading-relaxed text-pretty whitespace-pre-line text-foreground/85',
           !open && 'line-clamp-4',
@@ -90,19 +109,27 @@ export function Synopsis({ text }: { text: string }) {
       >
         {text}
       </p>
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={id}
-        onClick={() => setOpen(!open)}
-        className={cn(
-          'mt-2 inline-flex items-center gap-1 text-sm font-semibold text-brand-ink',
-          link,
-        )}
-      >
-        {open ? 'Leer menos' : 'Leer más'}
-        <ChevronDown aria-hidden="true" className={cn('size-4', open && 'rotate-180')} />
-      </button>
+      {(clamped || open) && (
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => setOpen(!open)}
+          className={cn(
+            'mt-2 inline-flex items-center gap-1 text-sm font-semibold text-brand-ink',
+            link,
+          )}
+        >
+          {open ? 'Leer menos' : 'Leer más'}
+          <ChevronDown
+            aria-hidden="true"
+            className={cn(
+              'size-4 transition-[rotate] duration-200 ease-(--ease-out-soft)',
+              open && 'rotate-180',
+            )}
+          />
+        </button>
+      )}
     </div>
   )
 }

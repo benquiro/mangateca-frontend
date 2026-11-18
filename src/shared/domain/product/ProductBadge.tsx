@@ -16,13 +16,14 @@ export function ProductBadge({
   discountPercent,
 }: {
   kind: ProductBadgeKind
-  /** With a sale, shows "−N %" instead of "Oferta" (product page). */
+  /** With a sale, shows "−N%" instead of "Oferta" (product page, without shadow: it is not over a cover). */
   discountPercent?: number
 }) {
   const { tone, text } = KINDS[kind]
+  const percent = kind === 'sale' && discountPercent
   return (
-    <Badge tone={tone} className="shadow-sm">
-      {kind === 'sale' && discountPercent ? `−${discountPercent} %` : text}
+    <Badge tone={tone} className={percent ? undefined : 'shadow-sm'}>
+      {percent ? `−${discountPercent}%` : text}
     </Badge>
   )
 }

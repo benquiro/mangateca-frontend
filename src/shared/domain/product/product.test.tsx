@@ -39,7 +39,7 @@ describe('ProductBadge', () => {
 
   it('a sale can show the percentage', () => {
     render(<ProductBadge kind="sale" discountPercent={20} />)
-    expect(screen.getByText('−20 %')).toBeVisible()
+    expect(screen.getByText('−20%')).toBeVisible()
   })
 })
 

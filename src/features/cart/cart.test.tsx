@@ -216,7 +216,10 @@ describe('cart page (T18)', () => {
       await screen.findByRole('heading', { name: 'Frieren, Vol. 11' })
 
       await userEvent.click(screen.getByRole('button', { name: /Avisarme/ }))
-      expect(await screen.findByRole('button', { name: 'Te avisaremos' })).toBeDisabled()
+      expect(await screen.findByRole('button', { name: 'Te avisaremos' })).toHaveAttribute(
+        'aria-disabled',
+        'true',
+      )
       expect(saved).toBe('p-3')
     })
   })
@@ -414,7 +417,7 @@ describe('add to cart', () => {
     expect(await screen.findByRole('link', { name: 'Carrito, 1 unidad' })).toBeVisible()
     expect(body).toEqual({ productId: 'p-1', quantity: 1 })
     expect(getGuestCartToken()).toBe(TOKEN)
-    expect(await screen.findByRole('button', { name: 'Añadido' })).toBeVisible()
+    expect(await screen.findByRole('button', { name: 'Añadir al carrito' })).toBeVisible()
   })
 
   it('adds to the existing visitor cart with its credential', async () => {

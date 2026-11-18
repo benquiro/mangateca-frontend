@@ -1,4 +1,4 @@
-import { Bell, Check, Heart, Truck } from 'lucide-react'
+import { Bell, Check, Heart, ShoppingCart, Truck } from 'lucide-react'
 import { useState } from 'react'
 import { useLocation } from 'react-router'
 
@@ -12,6 +12,7 @@ import { FREE_SHIPPING_FROM, MAX_LINE_QUANTITY } from '@/shared/lib/cart'
 import { formatClp, formatDate } from '@/shared/lib/format'
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
+import { IconSwap } from '@/shared/ui/icon-swap'
 import { Skeleton } from '@/shared/ui/skeleton'
 
 import { isUpcoming } from './product-status'
@@ -26,7 +27,7 @@ const STATUS_STYLES = {
 } as const
 
 /**
- * Sticky purchase box: price, availability, delivery, quantity and the two actions. The price
+ * Purchase box (the page makes it sticky from `lg`): price, availability, delivery, quantity and the two actions. The price
  * only appears here. The API gives no stock count, so the quantity stops at 10 and there is no
  * "Quedan N unidades".
  */
@@ -60,7 +61,7 @@ export function PurchaseBox({ product }: { product: ProductDetailResponse }) {
   const notified = notify.notified || saved
 
   return (
-    <aside aria-label="Comprar" className="sticky top-6">
+    <aside aria-label="Comprar">
       <div className="rounded-2xl bg-card p-6 shadow-border">
         <div className="flex items-baseline justify-between gap-2">
           <PriceTag
@@ -122,6 +123,7 @@ export function PurchaseBox({ product }: { product: ProductDetailResponse }) {
               productId={id}
               quantity={quantity}
               name={title}
+              icon={<ShoppingCart aria-hidden="true" />}
               size="lg"
               fullWidth
               className="mt-4"
@@ -137,15 +139,18 @@ export function PurchaseBox({ product }: { product: ProductDetailResponse }) {
             <Button
               size="lg"
               fullWidth
-              className="mt-6"
-              disabled={notified}
-              aria-disabled={notify.pending || undefined}
+              aria-disabled={notified || notify.pending || undefined}
               aria-label={notified ? undefined : `Avisarme cuando ${title} esté disponible`}
+              className={cn('mt-6', notified && 'aria-disabled:opacity-100')}
               onClick={() => {
-                if (!notify.pending) notify.notify(id)
+                if (!notify.pending && !notified) notify.notify(id)
               }}
             >
-              {notified ? <Check aria-hidden="true" /> : <Bell aria-hidden="true" />}
+              <IconSwap
+                active={notified}
+                off={<Bell aria-hidden="true" />}
+                on={<Check aria-hidden="true" />}
+              />
               {notified ? 'Te avisaremos' : 'Avisarme'}
             </Button>
           </>
@@ -158,7 +163,11 @@ export function PurchaseBox({ product }: { product: ProductDetailResponse }) {
           aria-pressed={saved}
           onClick={() => toggle(id, saved)}
         >
-          <Heart aria-hidden="true" className={cn(saved && 'fill-current text-destructive')} />
+          <IconSwap
+            active={saved}
+            off={<Heart aria-hidden="true" />}
+            on={<Heart aria-hidden="true" className="fill-current text-destructive" />}
+          />
           {saved ? 'En tu lista de deseos' : 'Guardar en lista de deseos'}
         </Button>
 
