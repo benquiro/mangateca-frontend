@@ -50,10 +50,14 @@ export function CollectionPage() {
         <Skeleton className="h-4 w-40" />
         <Skeleton className="mt-4 h-9 w-72" />
         <Skeleton className="mt-3 h-4 w-96 max-w-full" />
-        <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
-          {Array.from({ length: 8 }, (_, index) => (
-            <Skeleton key={index} className="aspect-[2/3] w-full" />
-          ))}
+        <div className="mt-8">
+          <ProductGrid label="Cargando resultados" loading>
+            {Array.from({ length: 8 }, (_, index) => (
+              <li key={index}>
+                <Skeleton className="aspect-[2/3] w-full" />
+              </li>
+            ))}
+          </ProductGrid>
         </div>
       </div>
     )

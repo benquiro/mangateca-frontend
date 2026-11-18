@@ -27,7 +27,7 @@ export function ProductGrid({
       aria-label={label}
       aria-busy={loading || undefined}
       className={cn(
-        'grid grid-cols-2 gap-x-4 gap-y-8 transition-opacity duration-150 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-10',
+        'grid grid-cols-2 gap-x-4 gap-y-8 transition-opacity duration-200 ease-out sm:grid-cols-3 sm:gap-x-6 sm:gap-y-10',
         COLS[cols],
         loading && 'opacity-40',
       )}

@@ -1,5 +1,5 @@
 import { TriangleAlert } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { isRouteErrorResponse, Link, useRouteError } from 'react-router'
 
 import { MessageLayout } from '@/app/layouts/MessageLayout'
@@ -11,7 +11,7 @@ import { Button } from '@/shared/ui/button'
 import { NotFoundPage } from './NotFoundPage'
 
 /** Shown in place of the page that failed, without changing the address. */
-export function ErrorPage() {
+export function ErrorPage({ boxed = false }: { boxed?: boolean }) {
   const error = useRouteError()
   const [retrying, setRetrying] = useState(false)
   const notFound = isRouteErrorResponse(error) && error.status === 404
@@ -20,13 +20,15 @@ export function ErrorPage() {
     if (!notFound) console.error('[app] page failed to load', error)
   }, [error, notFound])
 
-  if (notFound) return <NotFoundPage />
+  if (notFound) return <NotFoundPage boxed={boxed} />
 
   const requestId = isApiError(error) ? error.requestId : null
 
+  const Wrapper = boxed ? Fragment : MessageLayout
   return (
-    <MessageLayout>
+    <Wrapper>
       <ResultScreen
+        stacked={boxed}
         icon={<TriangleAlert />}
         tone="warning"
         title="Algo salió mal"
@@ -65,6 +67,11 @@ export function ErrorPage() {
           </>
         }
       />
-    </MessageLayout>
+    </Wrapper>
   )
+}
+
+/** The same error inside the auth box: no page padding, stacked actions. */
+export function AuthErrorPage() {
+  return <ErrorPage boxed />
 }

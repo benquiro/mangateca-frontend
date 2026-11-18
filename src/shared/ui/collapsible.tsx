@@ -21,7 +21,7 @@ export function Collapsible({
         {title}
         <ChevronDown
           aria-hidden="true"
-          className="size-4 text-muted-foreground transition-[rotate] duration-200 group-open:rotate-180"
+          className="size-4 text-muted-foreground transition-[rotate] duration-200 ease-(--ease-out-soft) group-open:rotate-180"
         />
       </summary>
       {children}

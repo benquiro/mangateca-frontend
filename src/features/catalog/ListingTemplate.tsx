@@ -1,5 +1,5 @@
 import { keepPreviousData } from '@tanstack/react-query'
-import { SearchX, SlidersHorizontal } from 'lucide-react'
+import { Search, SlidersHorizontal } from 'lucide-react'
 import { useId, useState } from 'react'
 
 import { toUserMessage } from '@/shared/api/errors'
@@ -10,6 +10,7 @@ import { PageHeader } from '@/shared/components/PageHeader'
 import { Pagination } from '@/shared/components/Pagination'
 import { ResultCount } from '@/shared/components/ResultCount'
 import { SortSelect } from '@/shared/components/SortSelect'
+import { cn } from '@/shared/lib/utils'
 import { ProductGrid } from '@/shared/domain/product/ProductGrid'
 import { Alert } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
@@ -170,7 +171,14 @@ export function ListingTemplate({
             </ul>
           )}
 
-          <div className="mt-6">
+          {/* Prototype `.results.loading`: the whole block (empty state included) fades in 200ms. */}
+          <div
+            aria-busy={products.isPlaceholderData || undefined}
+            className={cn(
+              'mt-6 transition-opacity duration-200 ease-out',
+              products.isPlaceholderData && 'opacity-40',
+            )}
+          >
             {products.isPending ? (
               <ProductGrid label="Cargando resultados" loading>
                 {Array.from({ length: PAGE_SIZE }, (_, index) => (
@@ -194,7 +202,7 @@ export function ListingTemplate({
               </Alert>
             ) : items.length === 0 ? (
               <EmptyState
-                icon={SearchX}
+                icon={Search}
                 title={
                   filters.page > 1
                     ? 'No hay títulos en esta página'
@@ -225,7 +233,7 @@ export function ListingTemplate({
                       : 'Vuelve pronto: estamos sumando títulos.'}
               </EmptyState>
             ) : (
-              <ProductGrid loading={products.isPlaceholderData}>
+              <ProductGrid>
                 {items.map((product) => (
                   <li key={product.id}>
                     <CatalogProductCard

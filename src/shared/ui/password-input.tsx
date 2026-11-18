@@ -23,7 +23,7 @@ export function PasswordInput({ className, id, ...props }: Omit<ComponentProps<'
         aria-pressed={visible}
         aria-label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
         onClick={() => setVisible((value) => !value)}
-        className="absolute inset-y-0 end-1 my-auto grid h-8 w-9 place-items-center rounded-sm text-muted-foreground hover:text-foreground"
+        className="absolute inset-y-0 end-1 my-auto grid h-8 w-9 place-items-center rounded-sm text-muted-foreground transition-colors duration-150 hover:text-foreground"
       >
         {visible ? (
           <EyeOff aria-hidden="true" className="size-4" />

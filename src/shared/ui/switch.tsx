@@ -20,8 +20,8 @@ export function Switch({ label, className, checked, ...props }: SwitchProps) {
         checked={checked}
         aria-checked={checked}
         className={cn(
-          'relative h-5 w-9 shrink-0 cursor-pointer appearance-none rounded-full bg-input transition-colors duration-150',
-          "before:absolute before:start-0.5 before:top-0.5 before:size-4 before:rounded-full before:bg-white before:shadow-sm before:transition-[translate] before:duration-150 before:content-['']",
+          'relative h-5 w-9 shrink-0 cursor-pointer appearance-none rounded-full bg-input transition-colors duration-200 ease-out',
+          "before:absolute before:start-0.5 before:top-0.5 before:size-4 before:rounded-full before:bg-white before:shadow-[0_1px_2px_oklch(0_0_0/0.2)] before:transition-[translate] before:duration-200 before:ease-(--ease-out-soft) before:content-['']",
           'checked:bg-primary checked:before:translate-x-4',
           'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
         )}

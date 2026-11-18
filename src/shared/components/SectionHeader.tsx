@@ -29,7 +29,7 @@ export function SectionHeader({
         {action && (
           <Link
             to={action.to}
-            className="text-sm font-semibold text-brand-ink underline-offset-4 hover:underline"
+            className="shrink-0 text-sm font-semibold whitespace-nowrap text-brand-ink underline-offset-4 hover:underline"
           >
             {action.label}
           </Link>

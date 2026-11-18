@@ -52,6 +52,7 @@ export function ForgotPasswordPage() {
         <title>Mangateca · Revisa tu correo</title>
         <ResultScreen
           icon={<Mail />}
+          stacked
           title="Revisa tu correo"
           description={
             <>
@@ -61,7 +62,7 @@ export function ForgotPasswordPage() {
             </>
           }
           actions={
-            <Button asChild size="lg">
+            <Button asChild size="lg" fullWidth>
               <Link to="/login">Volver a iniciar sesión</Link>
             </Button>
           }
