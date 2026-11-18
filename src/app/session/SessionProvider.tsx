@@ -25,12 +25,18 @@ export function SessionProvider({ children, navigate = reloadTo }: SessionProvid
   // Bumped by sign-in and sign-out so a slower restore on load never overrides them.
   const epoch = useRef(0)
 
-  const anonymous = useCallback(() => {
-    setAccessToken(null)
-    setUser(null)
-    setStatus('anonymous')
-    queryClient.clear()
-  }, [queryClient])
+  const anonymous = useCallback(
+    // `clear` drops the cached data of the account that just left. The restore on load passes
+    // `false`: nobody was signed in, and clearing would abort the requests the page already
+    // started (a product page opened by its link would stay empty).
+    ({ clear = true } = {}) => {
+      setAccessToken(null)
+      setUser(null)
+      setStatus('anonymous')
+      if (clear) queryClient.clear()
+    },
+    [queryClient],
+  )
 
   // Recover the session on load. A visitor without a refresh cookie is simply anonymous.
   useEffect(() => {
@@ -42,13 +48,13 @@ export function SessionProvider({ children, navigate = reloadTo }: SessionProvid
         const result = await refreshAccessToken()
         if (stale()) return
         // A visitor, an expired cookie or a server that is down all start anonymous and silent.
-        if (result.kind !== 'renewed') return anonymous()
+        if (result.kind !== 'renewed') return anonymous({ clear: false })
         const account = await me()
         if (stale()) return
         setUser(account)
         setStatus('authenticated')
       } catch {
-        if (!stale()) anonymous()
+        if (!stale()) anonymous({ clear: false })
       }
     }
     void restore()
