@@ -25,6 +25,7 @@ Screen rules: the verbatim source is the guide row named in each spec (`docs/des
 - S15 Review dialog: row "Escribir o editar reseña" (407). Errors are `review-*` from `errores-frontend.md` (98–108).
 - S16 Hidden review: row 408. Only "Borrar" is offered.
 - S17 Delete review: row 409. Focus goes to "Volver". Toast "Borramos tu reseña." The product goes back to pending.
+- S19 Overview and order links: guide row "Resumen" (385) and "Productos" (392). Deferred from E10 to E11 (`plan-de-entregas.md:280`).
 - S18 Definition of done (plan, points 1–10): lint, build and tests; one test per criterion and per error code; loading, empty and error states; fidelity at 1280px and 375px; interface review; end to end against the local backend.
 
 ## Tasks
@@ -33,8 +34,9 @@ Screen rules: the verbatim source is the guide row named in each spec (`docs/des
 |---|---|---|---|---|
 | T1 `/account/profile`: `ProfileForm`, password card with the login notice, restock email switch | S1, S2, S6–S8 | inline | done | `7b95d11` |
 | T2 `/account/addresses`: `AddressCard` variant `manage`, `AddressForm` `lockDefault`, add/edit/delete dialogs, limit and empty state | S3, S9–S11 | inline | done | `b741646` |
-| T3 `/account/wishlist`: grid with offer price, sold out and withdrawn, add to cart, remove with undo | S4, S12–S13 | inline | done | T3 commit |
-| T4 `/account/reviews`: pending and mine, `StarRatingInput`, `ReviewDialog`, hidden review, delete dialog | S5, S14–S17 | inline | pending | |
+| T3 `/account/wishlist`: grid with offer price, sold out and withdrawn, add to cart, remove with undo | S4, S12–S13 | inline | done | `848a0f3` |
+| T4 `/account/reviews`: pending and mine, `StarRatingInput`, `ReviewDialog`, hidden review, delete dialog | S5, S14–S17 | inline | done | T4 commit |
+| T6 Overview block "¿Qué te parecieron?" and "Escribir reseña" on delivered order lines, both to `/account/reviews?write={productId}` | S19 | inline | pending | |
 | T5 Docs, interface review, end to end against the local backend | S18 | inline | pending | |
 
 Route evidence: one read-only explorer mapped the guide, the prototype and the code. The four pages share account layout, toasts and dialogs, and each unit is about 100–300 lines written in sequence, so there is no reason for parallel writers and the parent works inline.
@@ -65,3 +67,13 @@ Route evidence: one read-only explorer mapped the guide, the prototype and the c
   - Test setup: a pointer-capture polyfill, because sonner calls `setPointerCapture` when a toast button is pressed.
 
   Lint, tsc and 697/697 pass, exit 0.
+- L9 (T3 assess): `medium`, `under_budget`.
+- L10 (T4): RED 12/12, then GREEN 12/12.
+  - New in `shared/domain/review`: `RATING_LABELS`, `StarRatingInput` and `ReviewDialog`.
+  - `Dialog` and `FormDialog` gain a `media` slot (the cover beside the title), and `FormDialog` gains `busyLabel` (default "Enviando…").
+  - An empty title or comment is left out of the request. On `PUT` the contract says that clears it, so clearing a field on an edit removes it.
+  - `MyReviewResponse` has no `coverUrl`, so the row shows the frame without a cover. This is a backend gap to add to `backend-pendiente.md` (T5).
+  - The "Tus reseñas" row is a feature component, not a `ReviewItem` slot, because its layout differs (cover, product link, no author).
+  - `?write=` is derived at render time, not set in an effect (lint `set-state-in-effect`).
+
+  Lint, tsc and 709/709 pass.
