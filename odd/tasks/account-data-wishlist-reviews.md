@@ -37,7 +37,7 @@ Screen rules: the verbatim source is the guide row named in each spec (`docs/des
 | T3 `/account/wishlist`: grid with offer price, sold out and withdrawn, add to cart, remove with undo | S4, S12–S13 | inline | done | `848a0f3` |
 | T4 `/account/reviews`: pending and mine, `StarRatingInput`, `ReviewDialog`, hidden review, delete dialog | S5, S14–S17 | inline | done | `38e5bb7` |
 | T6 Overview block "¿Qué te parecieron?" and "Escribir reseña" on delivered order lines, both to `/account/reviews?write={productId}` | S19 | inline | done | `7dec401` |
-| T5 Docs, interface review, end to end against the local backend | S18 | inline | pending | |
+| T5 Docs, interface review, end to end against the local backend | S18 | inline | done | `59766f5` |
 
 Route evidence: one read-only explorer mapped the guide, the prototype and the code. The four pages share account layout, toasts and dialogs, and each unit is about 100–300 lines written in sequence, so there is no reason for parallel writers and the parent works inline.
 
