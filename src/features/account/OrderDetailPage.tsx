@@ -189,6 +189,15 @@ export function OrderDetailPage() {
                     <p className="text-[0.8125rem] text-muted-foreground tabular-nums">
                       {line.quantity} × {formatClp(line.unitPrice ?? 0)}
                     </p>
+                    {order.status === 'DELIVERED' && (
+                      <Link
+                        to={`/account/reviews?write=${line.productId}`}
+                        aria-label={`Escribir reseña de ${line.title}`}
+                        className="rounded-sm text-[0.8125rem] font-semibold text-brand-ink underline-offset-4 hover:underline"
+                      >
+                        Escribir reseña
+                      </Link>
+                    )}
                   </div>
                   <p className="text-sm font-bold tabular-nums">{formatClp(line.subtotal ?? 0)}</p>
                 </li>

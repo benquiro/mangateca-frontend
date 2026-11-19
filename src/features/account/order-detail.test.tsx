@@ -29,6 +29,24 @@ const open = async (route = `/account/orders/${ORDER_ID}`) => {
 }
 
 describe('order detail', () => {
+  it('offers "Escribir reseña" on each product of a delivered order only', async () => {
+    mockOrder(detail('DELIVERED'))
+    await open()
+
+    const lines = screen.getByRole('region', { name: 'Productos' })
+    const write = within(lines).getAllByRole('link', { name: /Escribir reseña/ })
+    expect(write[0]).toHaveAttribute('href', '/account/reviews?write=p-1')
+    expect(write).toHaveLength(within(lines).getAllByRole('listitem').length)
+  })
+
+  it('does not offer "Escribir reseña" before the delivery', async () => {
+    mockOrder(detail('SHIPPED'))
+    await open()
+
+    const lines = screen.getByRole('region', { name: 'Productos' })
+    expect(within(lines).queryByRole('link', { name: /Escribir reseña/ })).toBeNull()
+  })
+
   it('shows the number as # and 8 capitals, the state, the date, products and totals', async () => {
     mockOrder(detail('PAID'))
     const title = await open()

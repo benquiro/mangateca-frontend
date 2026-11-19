@@ -115,6 +115,42 @@ describe('account overview', () => {
     expect(screen.getByText('Enviado')).toBeVisible()
   })
 
+  it('offers the products to review in "¿Qué te parecieron?"', async () => {
+    mockOrders(() => ordersPage([summary({ status: 'DELIVERED' })]))
+    server.use(
+      http.get('/api/v1/users/me/reviewable-products', () =>
+        HttpResponse.json({
+          content: [
+            { productId: 'p-3', title: 'Berserk, Vol. 1' },
+            { productId: 'p-4', title: 'Saga, Vol. 11' },
+          ],
+          page: { number: 0, size: 5, totalElements: 2, totalPages: 1 },
+        }),
+      ),
+    )
+    renderRoutes(routes, '/account')
+
+    const block = await screen.findByRole('region', { name: '¿Qué te parecieron?' })
+    expect(block).toHaveTextContent('Productos de pedidos entregados que aún no reseñaste.')
+    expect(within(block).getByRole('link', { name: 'Mis reseñas' })).toHaveAttribute(
+      'href',
+      '/account/reviews',
+    )
+    const write = within(block).getAllByRole('link', { name: /Escribir reseña/ })
+    expect(write.map((link) => link.getAttribute('href'))).toEqual([
+      '/account/reviews?write=p-3',
+      '/account/reviews?write=p-4',
+    ])
+  })
+
+  it('hides "¿Qué te parecieron?" when nothing is left to review', async () => {
+    mockOrders(() => ordersPage([summary({ status: 'DELIVERED' })]))
+    renderRoutes(routes, '/account')
+
+    await screen.findByRole('link', { name: 'Ver detalle' })
+    expect(screen.queryByRole('region', { name: '¿Qué te parecieron?' })).toBeNull()
+  })
+
   it('says there is no order yet', async () => {
     mockOrders(() => ordersPage([]))
     renderRoutes(routes, '/account')
