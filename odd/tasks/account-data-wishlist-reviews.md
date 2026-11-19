@@ -31,8 +31,8 @@ Screen rules: the verbatim source is the guide row named in each spec (`docs/des
 
 | ID | Specs | Route | Status | Commit |
 |---|---|---|---|---|
-| T1 `/account/profile`: `ProfileForm`, password card with the login notice, restock email switch | S1, S2, S6–S8 | inline | done | T1 commit (feat(account): add personal data) |
-| T2 `/account/addresses`: `AddressCard` variant `manage`, `AddressForm` `lockDefault`, add/edit/delete dialogs, limit and empty state | S3, S9–S11 | inline | pending | |
+| T1 `/account/profile`: `ProfileForm`, password card with the login notice, restock email switch | S1, S2, S6–S8 | inline | done | `7b95d11` |
+| T2 `/account/addresses`: `AddressCard` variant `manage`, `AddressForm` `lockDefault`, add/edit/delete dialogs, limit and empty state | S3, S9–S11 | inline | done | T2 commit |
 | T3 `/account/wishlist`: grid with offer price, sold out and withdrawn, add to cart, remove with undo | S4, S12–S13 | inline | pending | |
 | T4 `/account/reviews`: pending and mine, `StarRatingInput`, `ReviewDialog`, hidden review, delete dialog | S5, S14–S17 | inline | pending | |
 | T5 Docs, interface review, end to end against the local backend | S18 | inline | pending | |
@@ -49,3 +49,11 @@ Route evidence: one read-only explorer mapped the guide, the prototype and the c
   - `LoginNotice` only handles `reason=expired` and checkout.
   - The session `user` comes from `/auth/me` and is not refreshed after `PATCH /users/me`.
 - L4 (T1): RED 8/8 (no route), then GREEN 8/8. Shared changes: `SessionValue.updateUser` (the side menu shows the new name), `Switch.description`, `isPhone` exported from `schemas.ts`, `LoginNotice` `reason=password-changed`. The password change navigates to `/login?reason=password-changed` first and then calls `signOut()` (otherwise `RequireAuth` would redirect with `?redirect=`). The `TokenResponse` returned by `PUT /users/me/password` is ignored, because the guide sends the customer to sign in. The previous behavior is covered by existing tests (expired notice in `auth.test.tsx`, `Switch` in `controls.test.tsx`, checkout phone error). Lint, tsc and 683/683 pass. Pending for T5: fidelity at 1280 and 375 and the end to end run.
+- L5 (T1 review): native review assessed `high_risk` (auth hot path `LoginPage.tsx`). The user granted it, with the risk and reliability lenses. Approved and acknowledged (lineage `review-b67f4cdb3975182b`, authority burned). The reviewed boundary is now `7b95d11`.
+- L6 (T2): RED 9/9, then GREEN 9/9. Shared changes:
+  - `toAddressRequest` and `toAddressFormValues` move to `shared/domain/address` (the checkout now imports them).
+  - New `ConfirmDialog` in `shared/components`; `CancelOrderDialog` uses it.
+  - `AddressForm` gains `bare`, `showDefaultOption` and `lockDefault`.
+  - `AddressCard` gains the `manage` variant.
+
+  The list uses the same request as the checkout (`size: 20`), and every change invalidates the list prefix. Toasts: "Dirección predeterminada actualizada." and "Dirección eliminada." (from the prototype; the guide gives no text for these). Required-field messages are the shared checkout ones ("Ingresa…"), because the guide asks for "los mismos campos que en la compra". Existing tests still pin the previous behavior (checkout payload and save options, cancel dialog focus). Lint, tsc and 692/692 pass.

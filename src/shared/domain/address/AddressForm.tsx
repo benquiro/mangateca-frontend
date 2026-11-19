@@ -6,6 +6,7 @@ import { Checkbox } from '@/shared/ui/choice'
 import { Field } from '@/shared/ui/field'
 import { Input } from '@/shared/ui/input'
 import { Select } from '@/shared/ui/select'
+import { cn } from '@/shared/lib/utils'
 
 interface AddressFormProps {
   form: UseFormReturn<AddressFormValues>
@@ -13,10 +14,23 @@ interface AddressFormProps {
   showSaveOption?: boolean
   /** Visually hidden title when the form is the only thing to show. */
   hideTitle?: boolean
+  /** Only the fields, without the card and its title: for a dialog that has its own. */
+  bare?: boolean
+  /** "Mis direcciones": only "Usar como dirección predeterminada". */
+  showDefaultOption?: boolean
+  /** The first address and the default one: the option stays checked and cannot change. */
+  lockDefault?: boolean
 }
 
 /** Every field of an address, with region → commune. The parent owns the form and its submit. */
-export function AddressForm({ form, showSaveOption = false, hideTitle = false }: AddressFormProps) {
+export function AddressForm({
+  form,
+  showSaveOption = false,
+  hideTitle = false,
+  bare = false,
+  showDefaultOption = false,
+  lockDefault = false,
+}: AddressFormProps) {
   const {
     register,
     setValue,
@@ -27,10 +41,9 @@ export function AddressForm({ form, showSaveOption = false, hideTitle = false }:
   const save = useWatch({ control, name: 'save' })
   const communes = region ? (COMMUNES[region] ?? []) : []
 
-  return (
-    <div className="rounded-2xl bg-card p-6 surface">
-      <h3 className={hideTitle ? 'sr-only' : 'text-base font-bold'}>Nueva dirección</h3>
-      <div className="mt-5 grid gap-x-5 gap-y-4 sm:grid-cols-2">
+  const fields = (
+    <>
+      <div className={cn('grid gap-x-5 gap-y-4 sm:grid-cols-2', !bare && 'mt-5')}>
         <Field label="Destinatario" error={errors.recipient?.message}>
           {(c) => <Input {...c} autoComplete="name" maxLength={100} {...register('recipient')} />}
         </Field>
@@ -118,6 +131,15 @@ export function AddressForm({ form, showSaveOption = false, hideTitle = false }:
           )}
         </Field>
       </div>
+      {showDefaultOption && (
+        <div className="mt-5 border-t pt-5">
+          <Checkbox
+            label="Usar como dirección predeterminada"
+            disabled={lockDefault}
+            {...register('makeDefault')}
+          />
+        </div>
+      )}
       {showSaveOption && (
         <div className="mt-5 space-y-3 border-t pt-5">
           <Checkbox label="Guardar en mis direcciones" {...register('save')} />
@@ -128,6 +150,14 @@ export function AddressForm({ form, showSaveOption = false, hideTitle = false }:
           />
         </div>
       )}
+    </>
+  )
+
+  if (bare) return fields
+  return (
+    <div className="rounded-2xl bg-card p-6 surface">
+      <h3 className={hideTitle ? 'sr-only' : 'text-base font-bold'}>Nueva dirección</h3>
+      {fields}
     </div>
   )
 }

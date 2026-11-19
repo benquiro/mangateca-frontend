@@ -59,11 +59,64 @@ interface InlineProps {
   address: AddressView
 }
 
+interface ManageProps {
+  variant: 'manage'
+  address: AddressView
+  onEdit: () => void
+  onDelete: () => void
+  /** Only offered on the addresses that are not the default. */
+  onMakeDefault: () => void
+}
+
 const tag = 'rounded-sm bg-accent px-1.5 py-0.5 text-[0.6875rem] font-bold text-brand-ink'
 
-/** An address as a choice card, a four-line block or one line with `·`. */
-export function AddressCard(props: ChoiceProps | ReadonlyProps | InlineProps) {
+const action = 'rounded-sm text-[0.8125rem] font-semibold underline-offset-4 hover:underline'
+
+/** An address as a choice card, a managed card, a four-line block or one line with `·`. */
+export function AddressCard(props: ChoiceProps | ManageProps | ReadonlyProps | InlineProps) {
   const { address } = props
+
+  if (props.variant === 'manage') {
+    return (
+      <div className="flex h-full flex-col rounded-2xl bg-card p-6 text-sm leading-relaxed surface">
+        <p className="flex flex-wrap items-center gap-2">
+          <span className="font-bold">{address.recipient}</span>
+          {address.isDefault && <span className={tag}>Predeterminada</span>}
+        </p>
+        <p className="mt-1">
+          <Lines address={address} />
+        </p>
+        <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-5">
+          <button
+            type="button"
+            className={cn(action, 'text-brand-ink')}
+            aria-label={`Editar ${address.street}`}
+            onClick={props.onEdit}
+          >
+            Editar
+          </button>
+          <button
+            type="button"
+            className={cn(action, 'text-muted-foreground hover:text-foreground')}
+            aria-label={`Eliminar ${address.street}`}
+            onClick={props.onDelete}
+          >
+            Eliminar
+          </button>
+          {!address.isDefault && (
+            <button
+              type="button"
+              className={cn(action, 'ms-auto text-muted-foreground hover:text-foreground')}
+              aria-label={`Usar como predeterminada ${address.street}`}
+              onClick={props.onMakeDefault}
+            >
+              Usar como predeterminada
+            </button>
+          )}
+        </div>
+      </div>
+    )
+  }
 
   if (props.variant === 'inline') {
     const street = [address.street, address.complement ?? address.additionalInfo]

@@ -13,13 +13,13 @@ import {
   getListMyOrdersQueryKey,
   usePlaceOrder,
 } from '@/shared/api/generated/endpoints/orders/orders'
-import type {
-  AddressRequest,
-  AddressResponse,
-  CartResponse,
-  ShippingAddress,
-} from '@/shared/api/generated/model'
-import { AddressCard, AddressForm, NewAddressChoice } from '@/shared/domain/address'
+import type { AddressResponse, CartResponse, ShippingAddress } from '@/shared/api/generated/model'
+import {
+  AddressCard,
+  AddressForm,
+  NewAddressChoice,
+  toAddressRequest,
+} from '@/shared/domain/address'
 import { OrderSummary } from '@/shared/domain/order/OrderSummary'
 import { regionName } from '@/shared/lib/chile'
 import { addressFormSchema, type AddressFormValues } from '@/shared/lib/schemas'
@@ -30,19 +30,6 @@ import { ReviewSection } from './ReviewSection'
 
 const PRICE_CHANGED =
   'Algunos precios cambiaron desde que abriste el carrito. Revisa el nuevo total antes de continuar.'
-
-function toAddressRequest(values: AddressFormValues): AddressRequest {
-  return {
-    recipient: values.recipient,
-    phone: values.phone,
-    region: values.region,
-    commune: values.commune,
-    street: values.street,
-    complement: values.complement || null,
-    postalCode: values.postalCode || null,
-    makeDefault: values.makeDefault,
-  }
-}
 
 function toShipping(values: AddressFormValues): ShippingAddress {
   return {
