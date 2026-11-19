@@ -32,8 +32,8 @@ Screen rules: the verbatim source is the guide row named in each spec (`docs/des
 | ID | Specs | Route | Status | Commit |
 |---|---|---|---|---|
 | T1 `/account/profile`: `ProfileForm`, password card with the login notice, restock email switch | S1, S2, S6–S8 | inline | done | `7b95d11` |
-| T2 `/account/addresses`: `AddressCard` variant `manage`, `AddressForm` `lockDefault`, add/edit/delete dialogs, limit and empty state | S3, S9–S11 | inline | done | T2 commit |
-| T3 `/account/wishlist`: grid with offer price, sold out and withdrawn, add to cart, remove with undo | S4, S12–S13 | inline | pending | |
+| T2 `/account/addresses`: `AddressCard` variant `manage`, `AddressForm` `lockDefault`, add/edit/delete dialogs, limit and empty state | S3, S9–S11 | inline | done | `b741646` |
+| T3 `/account/wishlist`: grid with offer price, sold out and withdrawn, add to cart, remove with undo | S4, S12–S13 | inline | done | T3 commit |
 | T4 `/account/reviews`: pending and mine, `StarRatingInput`, `ReviewDialog`, hidden review, delete dialog | S5, S14–S17 | inline | pending | |
 | T5 Docs, interface review, end to end against the local backend | S18 | inline | pending | |
 
@@ -57,3 +57,11 @@ Route evidence: one read-only explorer mapped the guide, the prototype and the c
   - `AddressCard` gains the `manage` variant.
 
   The list uses the same request as the checkout (`size: 20`), and every change invalidates the list prefix. Toasts: "Dirección predeterminada actualizada." and "Dirección eliminada." (from the prototype; the guide gives no text for these). Required-field messages are the shared checkout ones ("Ingresa…"), because the guide asks for "los mismos campos que en la compra". Existing tests still pin the previous behavior (checkout payload and save options, cancel dialog focus). Lint, tsc and 692/692 pass.
+- L7 (T2 assess): `medium`, `under_budget`; stays pending in the slice.
+- L8 (T3): RED 5/5, then GREEN 5/5.
+  - Price: `price` is already the sale price (contract), so `PriceTag` gets `price` and `offer.previousPrice` exactly as the catalog card does.
+  - Withdrawn is `price` absent ("Ya no está a la venta", no price). Sold out is `available: false` with a price, and keeps the catalog's grey struck-through `PriceTag`. The prototype greys the price without striking it through; the shared component wins (`componentes.md`).
+  - Removing updates the cache at once and calls DELETE. On success it shows the toast "Quitaste X." with "Deshacer" (PUT, then reload); on failure it reloads and shows the error.
+  - Test setup: a pointer-capture polyfill, because sonner calls `setPointerCapture` when a toast button is pressed.
+
+  Lint, tsc and 697/697 pass, exit 0.
