@@ -114,9 +114,11 @@ export function WishlistPage() {
     removeWishlistItem(productId)
       .then(() => {
         markWishlisted(queryClient, productId, false)
-        toast.message(`Quitaste ${item.title}.`, {
-          action: { label: 'Deshacer', onClick: () => undo(item) },
-        })
+        // A withdrawn product cannot be added again (the API answers 404), so it gets no "Deshacer".
+        toast.message(
+          `Quitaste ${item.title}.`,
+          item.price == null ? {} : { action: { label: 'Deshacer', onClick: () => undo(item) } },
+        )
       })
       .catch((error: unknown) => {
         toast.message(toUserMessage(error))

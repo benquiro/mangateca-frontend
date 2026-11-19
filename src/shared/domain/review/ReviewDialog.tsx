@@ -75,7 +75,7 @@ export function ReviewDialog({ product, review, onSave, onClose }: ReviewDialogP
     <FormDialog
       title={review ? 'Editar tu reseña' : 'Escribe tu reseña'}
       description={product.title}
-      media={<ProductCover coverUrl={product.coverUrl} className="w-10 shrink-0" />}
+      media={<ProductCover coverUrl={product.coverUrl} size="thumb" className="shrink-0" />}
       dirty={isDirty}
       discardSubject="reseña"
       submitLabel={review ? 'Guardar cambios' : 'Publicar reseña'}

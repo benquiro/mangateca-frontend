@@ -42,7 +42,7 @@ function PendingRow({
   return (
     <li className="flex items-center gap-4 px-6 py-4">
       <Link to={to} tabIndex={-1} aria-hidden="true" className="w-10 shrink-0">
-        <ProductCover coverUrl={product.coverUrl} />
+        <ProductCover coverUrl={product.coverUrl} size="thumb" />
       </Link>
       <div className="min-w-0 flex-1">
         <Link
@@ -84,7 +84,7 @@ function ReviewRow({
     <li className="flex gap-5 px-6 py-6">
       {/* `MyReviewResponse` has no cover yet: the frame without a cover stands in (backend-pendiente.md). */}
       <Link to={to} tabIndex={-1} aria-hidden="true" className="w-14 shrink-0">
-        <ProductCover dimmed={hidden} />
+        <ProductCover dimmed={hidden} size="thumb" className="w-14" />
       </Link>
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-3">

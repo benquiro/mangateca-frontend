@@ -36,7 +36,7 @@ Screen rules: the verbatim source is the guide row named in each spec (`docs/des
 | T2 `/account/addresses`: `AddressCard` variant `manage`, `AddressForm` `lockDefault`, add/edit/delete dialogs, limit and empty state | S3, S9–S11 | inline | done | `b741646` |
 | T3 `/account/wishlist`: grid with offer price, sold out and withdrawn, add to cart, remove with undo | S4, S12–S13 | inline | done | `848a0f3` |
 | T4 `/account/reviews`: pending and mine, `StarRatingInput`, `ReviewDialog`, hidden review, delete dialog | S5, S14–S17 | inline | done | `38e5bb7` |
-| T6 Overview block "¿Qué te parecieron?" and "Escribir reseña" on delivered order lines, both to `/account/reviews?write={productId}` | S19 | inline | done | T6 commit |
+| T6 Overview block "¿Qué te parecieron?" and "Escribir reseña" on delivered order lines, both to `/account/reviews?write={productId}` | S19 | inline | done | `7dec401` |
 | T5 Docs, interface review, end to end against the local backend | S18 | inline | pending | |
 
 Route evidence: one read-only explorer mapped the guide, the prototype and the code. The four pages share account layout, toasts and dialogs, and each unit is about 100–300 lines written in sequence, so there is no reason for parallel writers and the parent works inline.
@@ -84,3 +84,19 @@ Route evidence: one read-only explorer mapped the guide, the prototype and the c
   - "Escribir reseña" links carry `aria-label="Escribir reseña de {title}"`.
 
   Lint, tsc and 713/713 pass.
+- L13 (T5, end to end): local API (`./mvnw spring-boot:run` over the running containers) plus Vite, driven by a DevTools-protocol script in the session scratchpad.
+  - Passed:
+    - profile save, with the side menu showing the new name;
+    - restock switch with its toast;
+    - addresses: default first, change of default, required-field errors;
+    - hidden review reason, writing a review, then deleting it (focus on "Volver") so it goes back to pending;
+    - the overview block;
+    - wishlist: sold out, withdrawn, removal and undo;
+    - password: `invalid-current-password`, the notice on login, sign in with the new password, and the change back.
+  - Every account was left in its seed state (name, preference, default, review, otaku@ password, lectora@ list order).
+  - Found and fixed:
+    - "Deshacer" on a withdrawn product: the API answers 404, so the product was lost. Now no "Deshacer" is offered for it (new test). The lost seed row was restored by SQL in the local DB.
+    - Review covers overflowed their column (`ProductCover` defaults to `w-20`). They now use `size="thumb"`.
+  - Offer on cliente03@: the seed product is sold out today, so `PriceTag` (as in the catalog) hides the offer; the unit test covers the offer.
+  - Headless Chrome stalls after several viewport changes in one tab (tool issue; nothing thrown by the page). The run was split in two browsers.
+  - Not verified: keyboard focus ring and screen reader in a real browser. The `interface-review` skill is not installed in this session, so the review was done by hand against the guide's "Accesibilidad mínima" list (native radios, checkboxes and dialogs, labels, focus on "Volver").

@@ -110,6 +110,19 @@ describe('wishlist (T26)', () => {
     await waitFor(() => expect(products()).toHaveLength(2))
   })
 
+  it('does not offer "Deshacer" for a withdrawn product, which the API would refuse to add again', async () => {
+    const calls = mockWishlist([MONSTER])
+    const user = userEvent.setup()
+    await openWishlist()
+    await waitFor(() => expect(products()).toHaveLength(1))
+
+    await user.click(screen.getByRole('button', { name: 'Quitar Monster 1 de la lista de deseos' }))
+
+    expect(await screen.findByText('Quitaste Monster 1.')).toBeInTheDocument()
+    expect(calls.removed).toEqual(['p-4'])
+    expect(screen.queryByRole('button', { name: 'Deshacer' })).not.toBeInTheDocument()
+  })
+
   it('puts the product back when the removal fails', async () => {
     mockWishlist([DANDADAN])
     server.use(http.delete('/api/v1/users/me/wishlist-items/:id', () => problem(500)))
