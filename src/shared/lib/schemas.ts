@@ -24,10 +24,9 @@ export const passwordSchema = z
 const PHONE_INVALID = 'Ingresa un teléfono, por ejemplo +56 9 1234 5678.'
 
 /** International format as the API asks: `+` and 8 to 15 digits; spaces, dashes, dots and brackets are ignored. */
-export const phoneSchema = z
-  .string()
-  .trim()
-  .refine((value) => /^\+\d{8,15}$/.test(value.replace(/[\s\-.()]/g, '')), PHONE_INVALID)
+export const isPhone = (value: string) => /^\+\d{8,15}$/.test(value.replace(/[\s\-.()]/g, ''))
+
+export const phoneSchema = z.string().trim().refine(isPhone, PHONE_INVALID)
 
 /** One address, for the checkout and for "Mis direcciones". Region is the code the API takes. */
 export const addressSchema = z.object({

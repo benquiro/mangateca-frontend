@@ -1,0 +1,51 @@
+Objective: E11 · Datos, direcciones, deseos y reseñas (T24–T28), matching `10-mi-cuenta.html` (profile, addresses, wishlist, reviews and their dialogs).
+Branch: `feat/account-data-wishlist-reviews` · Delivery: local merge to main (no push) · Runner: `npx vitest run`.
+
+## Specs
+
+Plan criteria (`docs/plan-de-entregas.md` E11), verbatim:
+
+- S1 (criterion 1): "`PATCH /users/me` nunca envía `email`, y \"Guardar cambios\" se activa solo si algo cambió."
+- S2 (criterion 2): "Cambiar la contraseña cierra la sesión con el aviso de la guía."
+- S3 (criterion 3): "Las direcciones respetan el máximo de 10 (`address-limit-reached`) y los campos obligatorios de la guía."
+- S4 (criterion 4): "La lista de deseos muestra la oferta igual que el catálogo."
+- S5 (criterion 5): "La reseña acepta de 1 a 5 estrellas, título opcional de hasta 100 caracteres y comentario de hasta 2.000; una reseña oculta muestra su motivo y no se puede editar."
+
+Screen rules: the verbatim source is the guide row named in each spec (`docs/design/guia-de-diseno.md`). Implement every string in that row exactly as written.
+
+- S6 `/account/profile` (T24): row "Datos personales" (line 397). It has three cards: Tus datos, Contraseña and Correos. After a password change, go to login with "Cambiaste tu contraseña. Inicia sesión de nuevo con la contraseña nueva."
+- S7 Profile errors: row "Errores en datos personales" (398), plus `invalid-current-password` and `same-password` from `docs/errores-frontend.md` "Acceso y cuenta" (58–71).
+- S8 Restock email switch: "Avisarme cuando vuelva un producto de mi lista de deseos" (`/users/me/restock-email-preference`).
+- S9 `/account/addresses` (T25): row "Direcciones" (399). Cards are in two columns, default first. Actions are "Editar", "Eliminar" and "Usar como predeterminada"; the last one appears only on non-default cards.
+- S10 Address dialog: row "Agregar o editar dirección" (400). The first address is forced to be the default; on the default address the checkbox is checked and locked. Toasts: "Dirección guardada." and "Dirección actualizada."
+- S11 Delete address: row "Eliminar dirección" (401). Limit: row 402 ("Puedes guardar hasta 10 direcciones. Elimina una para agregar otra."). Empty state: row 403. `address-not-found` shows a toast and reloads the list.
+- S12 `/account/wishlist` (T26): row "Lista de deseos" (404) and empty state (411). Sold out is `available: false` with a price. Withdrawn is no `price` ("Ya no está a la venta"). Stock is never shown.
+- S13 Remove from the list: row 405. The item disappears at once. Toast "Quitaste X." with "Deshacer" for 5 seconds.
+- S14 `/account/reviews` (T28): row "Mis reseñas" (406). Empty states: row 410.
+- S15 Review dialog: row "Escribir o editar reseña" (407). Errors are `review-*` from `errores-frontend.md` (98–108).
+- S16 Hidden review: row 408. Only "Borrar" is offered.
+- S17 Delete review: row 409. Focus goes to "Volver". Toast "Borramos tu reseña." The product goes back to pending.
+- S18 Definition of done (plan, points 1–10): lint, build and tests; one test per criterion and per error code; loading, empty and error states; fidelity at 1280px and 375px; interface review; end to end against the local backend.
+
+## Tasks
+
+| ID | Specs | Route | Status | Commit |
+|---|---|---|---|---|
+| T1 `/account/profile`: `ProfileForm`, password card with the login notice, restock email switch | S1, S2, S6–S8 | inline | done | T1 commit (feat(account): add personal data) |
+| T2 `/account/addresses`: `AddressCard` variant `manage`, `AddressForm` `lockDefault`, add/edit/delete dialogs, limit and empty state | S3, S9–S11 | inline | pending | |
+| T3 `/account/wishlist`: grid with offer price, sold out and withdrawn, add to cart, remove with undo | S4, S12–S13 | inline | pending | |
+| T4 `/account/reviews`: pending and mine, `StarRatingInput`, `ReviewDialog`, hidden review, delete dialog | S5, S14–S17 | inline | pending | |
+| T5 Docs, interface review, end to end against the local backend | S18 | inline | pending | |
+
+Route evidence: one read-only explorer mapped the guide, the prototype and the code. The four pages share account layout, toasts and dialogs, and each unit is about 100–300 lines written in sequence, so there is no reason for parallel writers and the parent works inline.
+
+## Log
+
+- L1 (2026-11-19, user): "puedes proseguir con la siguiente entrega (funcionalidad), antes de empezar lee la documentación @mangateca-backend/docs/"
+- L2: E10 is merged (`0335265`, 0 open tasks in `my-orders.md`), so the next delivery is E11. Backend docs read: seed accounts, reviews (R, S, hidden review of `cliente@`), wishlist (D, U, X, E, Q, offer of `cliente03@`), contract 1.3.2. `seed-data.md:344` cites `GET /api/v1/wishlist`; the contract path is `/api/v1/users/me/wishlist-items` (stale backend doc, not blocking).
+- L3: Map (explorer). T27 `/account/restock-alerts` is struck out in `paginas-frontend.md`; its preference lives in Datos personales. Gaps:
+  - `MyReviewResponse` has no `coverUrl`, but the guide wants a cover per row.
+  - There is no `ConfirmDialog`, `useConfirm` or `useUndoableRemove`; the confirm pattern to reuse is `CancelOrderDialog`.
+  - `LoginNotice` only handles `reason=expired` and checkout.
+  - The session `user` comes from `/auth/me` and is not refreshed after `PATCH /users/me`.
+- L4 (T1): RED 8/8 (no route), then GREEN 8/8. Shared changes: `SessionValue.updateUser` (the side menu shows the new name), `Switch.description`, `isPhone` exported from `schemas.ts`, `LoginNotice` `reason=password-changed`. The password change navigates to `/login?reason=password-changed` first and then calls `signOut()` (otherwise `RequireAuth` would redirect with `?redirect=`). The `TokenResponse` returned by `PUT /users/me/password` is ignored, because the guide sends the customer to sign in. The previous behavior is covered by existing tests (expired notice in `auth.test.tsx`, `Switch` in `controls.test.tsx`, checkout phone error). Lint, tsc and 683/683 pass. Pending for T5: fidelity at 1280 and 375 and the end to end run.

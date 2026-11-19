@@ -104,9 +104,14 @@ export function SessionProvider({ children, navigate = reloadTo }: SessionProvid
     anonymous()
   }, [anonymous])
 
+  const updateUser = useCallback(
+    (changes: Partial<UserResponse>) => setUser((current) => current && { ...current, ...changes }),
+    [],
+  )
+
   const value = useMemo<SessionValue>(
-    () => ({ status, user, signIn, signOut }),
-    [status, user, signIn, signOut],
+    () => ({ status, user, signIn, signOut, updateUser }),
+    [status, user, signIn, signOut, updateUser],
   )
 
   return <SessionContext value={value}>{children}</SessionContext>

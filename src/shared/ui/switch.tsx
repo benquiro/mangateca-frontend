@@ -5,15 +5,24 @@ import { cn } from '@/shared/lib/utils'
 interface SwitchProps extends Omit<React.ComponentProps<'input'>, 'type' | 'role' | 'children'> {
   /** Visible text; the whole row toggles the switch. */
   label: string
+  /** Optional second line under the label, in grey. */
+  description?: string
 }
 
 /** Yes/no filter: a native checkbox exposed as `role="switch"` (36×20px, `--primary` when on). */
-export function Switch({ label, className, checked, ...props }: SwitchProps) {
+export function Switch({ label, description, className, checked, ...props }: SwitchProps) {
   return (
     <label
       className={cn('flex cursor-pointer items-center justify-between gap-3 text-sm', className)}
     >
-      <span className="font-medium">{label}</span>
+      {description ? (
+        <span>
+          <span className="block font-semibold">{label}</span>
+          <span className="mt-0.5 block text-[0.8125rem] text-muted-foreground">{description}</span>
+        </span>
+      ) : (
+        <span className="font-medium">{label}</span>
+      )}
       <input
         type="checkbox"
         role="switch"

@@ -36,8 +36,15 @@ function LoginFailure({ error }: { error: unknown }) {
   return <Alert tone="error">{toUserMessage(error)}</Alert>
 }
 
-function LoginNotice({ expired, checkout }: { expired: boolean; checkout: boolean }) {
-  if (expired) {
+function LoginNotice({ reason, checkout }: { reason: string | null; checkout: boolean }) {
+  if (reason === 'password-changed') {
+    return (
+      <Alert tone="info">
+        <strong>Cambiaste tu contraseña.</strong> Inicia sesión de nuevo con la contraseña nueva.
+      </Alert>
+    )
+  }
+  if (reason === 'expired') {
     return (
       <Alert tone="info">
         <strong>Tu sesión terminó.</strong> Por seguridad, la cerramos tras un tiempo sin actividad.
@@ -88,10 +95,7 @@ export function LoginPage() {
   return (
     <AuthForm title="Iniciar sesión">
       <div className="mb-6 space-y-3 empty:hidden">
-        <LoginNotice
-          expired={params.get('reason') === 'expired'}
-          checkout={redirect === '/checkout'}
-        />
+        <LoginNotice reason={params.get('reason')} checkout={redirect === '/checkout'} />
         {failure !== null && <LoginFailure error={failure} />}
       </div>
       <form onSubmit={onSubmit} noValidate className="space-y-4">
