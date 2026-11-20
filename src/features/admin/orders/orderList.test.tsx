@@ -229,9 +229,10 @@ describe('A5 · Pedidos', () => {
     const rows = within(await screen.findByRole('table'))
       .getAllByRole('row')
       .slice(1)
-    expect(within(rows[0]).getByText('Hace 2 días')).toBeInTheDocument()
-    expect(within(rows[1]).queryByText(/^Hace/)).not.toBeInTheDocument()
-    expect(within(rows[2]).queryByText(/^Hace/)).not.toBeInTheDocument()
+    const status = (row: HTMLElement) => within(row).getAllByRole('cell')[5]
+    expect(within(status(rows[0])).getByText('Hace 2 días')).toBeInTheDocument()
+    expect(within(status(rows[1])).queryByText(/^Hace/)).not.toBeInTheDocument()
+    expect(within(status(rows[2])).queryByText(/^Hace/)).not.toBeInTheDocument()
   })
 
   it('says under a cancelled order who or what cancelled it', async () => {
@@ -241,9 +242,21 @@ describe('A5 · Pedidos', () => {
     const rows = within(await screen.findByRole('table'))
       .getAllByRole('row')
       .slice(1)
-    expect(rows[0]).toHaveTextContent('Cancelado por el cliente')
-    expect(rows[1]).toHaveTextContent('Venció el plazo de pago')
-    expect(rows[2]).toHaveTextContent('Cancelado por la administración')
+    const status = (row: HTMLElement) => within(row).getAllByRole('cell')[5]
+    expect(status(rows[0])).toHaveTextContent('Cancelado por el cliente')
+    expect(status(rows[1])).toHaveTextContent('Venció el plazo de pago')
+    expect(status(rows[2])).toHaveTextContent('Cancelado por la administración')
+  })
+
+  it('repeats the status under the order number, where narrow screens read it', async () => {
+    ordersApi(() => pageOf([late]))
+    await renderOrders()
+
+    const first = within(
+      await screen.findByRole('link', { name: '#A1000000' }).then((l) => l.closest('td')!),
+    )
+    expect(first.getByText('Pagado')).toBeInTheDocument()
+    expect(first.getByText('Hace 2 días')).toBeInTheDocument()
   })
 
   it('shows the empty state when there are no orders at all', async () => {

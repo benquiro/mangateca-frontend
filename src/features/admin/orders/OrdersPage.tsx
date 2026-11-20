@@ -39,43 +39,61 @@ const PERIOD_ERROR = 'Revisa las fechas: "Desde" no puede ser posterior a "Hasta
 const asDay = (value: string | null) =>
   value && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) ? value : ''
 
+/** The status of an order with what goes under it: how long a paid one has waited, or who cancelled. */
+function OrderStatus({ order, now }: { order: AdminOrderSummaryResponse; now: number }) {
+  return (
+    <>
+      <OrderStatusBadge status={order.status} />
+      {order.status === 'PAID' && (
+        // shortcut: the list has no payment date, so the wait counts from creation (payment is due within 30 minutes); upgrade if the summary gains `paidAt`.
+        <WaitingFlag
+          since={order.createdAt ?? ''}
+          lateOnly
+          now={now}
+          className="mt-1 flex w-fit text-xs"
+        />
+      )}
+      {order.status === 'CANCELLED' && order.cancellationReason && (
+        <span className="mt-1 block text-xs text-muted-foreground">
+          {CANCELLATION_REASON[order.cancellationReason]}
+        </span>
+      )}
+    </>
+  )
+}
+
 function OrderRow({ order, now }: { order: AdminOrderSummaryResponse; now: number }) {
   const createdAt = order.createdAt ?? ''
   return (
     <tr className="group relative transition-colors duration-150 hover:bg-muted">
-      <td className="py-2.5 ps-5">
+      <td className="py-2.5 ps-4 pe-2 sm:ps-5">
         <RowLink to={`/admin/orders/${order.id}`} className="block font-semibold tabular-nums">
           {formatOrderRef(order.id ?? '')}
         </RowLink>
+        {/* Narrow screens drop the Fecha and Estado columns and read both here. */}
         <span className="block text-xs text-muted-foreground sm:hidden">
           {formatDate(createdAt)}
         </span>
+        <div className="mt-1.5 sm:hidden">
+          <OrderStatus order={order} now={now} />
+        </div>
       </td>
       <td className="py-2.5 whitespace-nowrap max-sm:hidden">
         <time dateTime={createdAt}>{formatDate(createdAt)}</time>
         <span className="block text-xs text-muted-foreground">{formatTime(createdAt)}</span>
       </td>
-      <td className="max-w-56 py-2.5">
+      <td className="max-w-24 py-2.5 sm:max-w-56">
         <span className="block truncate">{order.customerName}</span>
         <span className="block truncate text-xs text-muted-foreground">{order.customerEmail}</span>
       </td>
       <td className="py-2.5 text-end tabular-nums max-sm:hidden">{order.totalQuantity}</td>
-      <td className="py-2.5 text-end whitespace-nowrap tabular-nums">
+      <td className="py-2.5 ps-2 text-end whitespace-nowrap tabular-nums sm:ps-0">
         {formatClp(order.total ?? 0)}
       </td>
-      <td className="py-2.5 ps-8">
-        <OrderStatusBadge status={order.status} />
-        {order.status === 'PAID' && (
-          // shortcut: the list has no payment date, so the wait counts from creation (payment is due within 30 minutes); upgrade if the summary gains `paidAt`.
-          <WaitingFlag since={createdAt} lateOnly now={now} className="mt-1 flex w-fit text-xs" />
-        )}
-        {order.status === 'CANCELLED' && order.cancellationReason && (
-          <span className="mt-1 block text-xs text-muted-foreground">
-            {CANCELLATION_REASON[order.cancellationReason]}
-          </span>
-        )}
+      <td className="py-2.5 ps-8 max-sm:hidden">
+        <OrderStatus order={order} now={now} />
       </td>
-      <RowArrow />
+      <RowArrow className="max-sm:hidden" />
     </tr>
   )
 }
@@ -213,7 +231,8 @@ export function OrdersPage() {
         </div>
       ) : (
         <>
-          <div className="mt-6">
+          {/* Six segments do not fit a phone: the control scrolls sideways inside its row. */}
+          <div className="-m-1 mt-5 overflow-x-auto p-1">
             <ToggleGroup
               variant="segmented"
               aria-label="Estado"
@@ -271,7 +290,7 @@ export function OrdersPage() {
               <table className="w-full text-[0.8125rem]">
                 <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
                   <tr>
-                    <th scope="col" className="py-2.5 ps-5 text-start font-semibold">
+                    <th scope="col" className="py-2.5 ps-4 text-start font-semibold sm:ps-5">
                       Pedido
                     </th>
                     <th scope="col" className="py-2.5 text-start font-semibold max-sm:hidden">
@@ -286,10 +305,10 @@ export function OrdersPage() {
                     <th scope="col" className="py-2.5 text-end font-semibold">
                       Total
                     </th>
-                    <th scope="col" className="py-2.5 ps-8 text-start font-semibold">
+                    <th scope="col" className="py-2.5 ps-8 text-start font-semibold max-sm:hidden">
                       Estado
                     </th>
-                    <th scope="col" className="w-12">
+                    <th scope="col" className="w-12 max-sm:hidden">
                       <span className="sr-only">Abrir</span>
                     </th>
                   </tr>

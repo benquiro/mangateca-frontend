@@ -96,9 +96,9 @@ export function RowLink({
 }
 
 /** The last cell of a clickable row: the arrow that appears on hover. */
-export function RowArrow() {
+export function RowArrow({ className }: { className?: string }) {
   return (
-    <td className="py-2.5 pe-4 text-end text-muted-foreground">
+    <td className={cn('py-2.5 pe-4 text-end text-muted-foreground', className)}>
       <ChevronRight
         aria-hidden="true"
         className="ms-auto size-4 opacity-0 transition-opacity duration-150 group-hover:opacity-100"
