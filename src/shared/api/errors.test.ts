@@ -80,6 +80,20 @@ describe('problem catalog', () => {
     )
   })
 
+  it('gives the administration its own text for the order conflicts, and the store keeps its own', () => {
+    const conflict = problem('order-status-conflict')
+    const gateway = problem('payment-gateway-unavailable')
+
+    expect(toUserMessage(conflict)).toBe('Este pedido ya no se puede cancelar.')
+    expect(toUserMessage(conflict, { audience: 'admin' })).toBe(
+      'Este cambio de estado ya no es posible. Actualizamos los datos.',
+    )
+    expect(toUserMessage(gateway)).toBe(PROBLEM_MESSAGES['payment-gateway-unavailable'])
+    expect(toUserMessage(gateway, { audience: 'admin' })).toBe(
+      'No pudimos conectar con el medio de pago y no se hizo el reembolso. El pedido sigue pagado: inténtalo otra vez en unos minutos.',
+    )
+  })
+
   it('recognizes only catalog codes', () => {
     expect(isProblemType('wishlist-full')).toBe(true)
     expect(isProblemType('toString')).toBe(false)

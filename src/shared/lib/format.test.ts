@@ -5,6 +5,7 @@ import {
   formatDateTime,
   formatDayMonth,
   formatRecentDay,
+  formatTime,
 } from './format'
 
 describe('formatClp', () => {
@@ -38,6 +39,8 @@ describe('dates in Chilean Spanish', () => {
   it('formats an instant with the time in 24 hours', () => {
     expect(formatDateTime(new Date(2026, 10, 16, 14, 30))).toBe('16 nov. 2026, 14:30')
     expect(formatDateTime(new Date(2026, 10, 16, 0, 5))).toBe('16 nov. 2026, 00:05')
+    expect(formatTime(new Date(2026, 10, 16, 14, 30))).toBe('14:30')
+    expect(formatTime(new Date(2026, 10, 16, 0, 5))).toBe('00:05')
   })
 
   it('accepts a Date', () => {

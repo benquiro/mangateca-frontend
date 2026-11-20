@@ -1,16 +1,17 @@
 import { keepPreviousData } from '@tanstack/react-query'
-import { BookOpen, ChevronRight, Plus } from 'lucide-react'
+import { BookOpen, Plus } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 
-import { toUserMessage } from '@/shared/api/errors'
 import { useAdminListPublishers } from '@/shared/api/generated/endpoints/admin-classifications/admin-classifications'
 import { useAdminListProducts } from '@/shared/api/generated/endpoints/admin-products/admin-products'
 import type {
   AdminListProductsParams,
   AdminProductSummaryResponse,
 } from '@/shared/api/generated/model'
+import { DataTable, RowArrow, RowLink } from '@/shared/components/DataTable'
 import { EmptyState } from '@/shared/components/EmptyState'
+import { FilterBar } from '@/shared/components/FilterBar'
 import { SortableHeader } from '@/shared/components/SortableHeader'
 import { TablePagination } from '@/shared/components/TablePagination'
 import { PriceTag } from '@/shared/domain/product/PriceTag'
@@ -19,12 +20,10 @@ import { DEBOUNCE_MS } from '@/shared/hooks/useDebouncedValue'
 import { formatNumber } from '@/shared/lib/format'
 import { nextSort, sortDirection } from '@/shared/lib/sort'
 import { cn } from '@/shared/lib/utils'
-import { Alert } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { Checkbox } from '@/shared/ui/choice'
 import { SearchInput } from '@/shared/components/SearchInput'
 import { Select } from '@/shared/ui/select'
-import { Skeleton } from '@/shared/ui/skeleton'
 import { ToggleGroup } from '@/shared/ui/toggle-group'
 
 import { StatusPill } from './StatusPill'
@@ -70,12 +69,9 @@ function ProductRow({ product }: { product: AdminProductSummaryResponse }) {
         <span className="flex items-center gap-3">
           <ProductCover coverUrl={product.coverUrl} size="thumb" className="w-8 shrink-0" />
           <span className="min-w-0">
-            <Link
-              to={`/admin/products/${product.id}`}
-              className="block truncate font-semibold after:absolute after:inset-0 after:content-['']"
-            >
+            <RowLink to={`/admin/products/${product.id}`} className="block truncate font-semibold">
               {productName(product)}
-            </Link>
+            </RowLink>
             <span className="block truncate text-xs text-muted-foreground">
               {(product.authors ?? []).map((author) => author.name).join(', ')}
             </span>
@@ -98,12 +94,7 @@ function ProductRow({ product }: { product: AdminProductSummaryResponse }) {
       <td className="py-2.5 ps-8">
         <StatusPill status={product.status} />
       </td>
-      <td className="py-2.5 pe-4 text-end text-muted-foreground">
-        <ChevronRight
-          aria-hidden="true"
-          className="ms-auto size-4 opacity-0 transition-opacity duration-150 group-hover:opacity-100"
-        />
-      </td>
+      <RowArrow />
     </tr>
   )
 }
@@ -220,7 +211,7 @@ export function ProductsPage() {
               onValueChange={(value) => change({ status: value || undefined })}
             />
           </div>
-          <div className="mt-4 flex flex-wrap items-center gap-2">
+          <FilterBar filtered={filtered} onClear={clearFilters}>
             <div className="w-80 max-w-full">
               <SearchInput
                 key={searchKey}
@@ -268,90 +259,51 @@ export function ProductsPage() {
               checked={onSale}
               onChange={(event) => change({ onSale: event.target.checked ? 'true' : undefined })}
             />
-            {filtered && (
-              <button
-                type="button"
-                onClick={clearFilters}
-                className="ms-1 rounded-sm text-[0.8125rem] font-semibold text-brand-ink underline-offset-4 hover:underline"
-              >
-                Limpiar filtros
-              </button>
-            )}
-          </div>
+          </FilterBar>
 
-          <section
-            aria-label="Productos"
-            aria-busy={products.isFetching || undefined}
-            className="mt-4 overflow-hidden rounded-2xl bg-card surface"
+          <DataTable
+            label="Productos"
+            query={products}
+            isEmpty={rows.length === 0}
+            noResults={{
+              title: 'Ningún producto coincide',
+              hint: 'Prueba con otras palabras o quita algún filtro.',
+              onClear: clearFilters,
+            }}
+            footer={
+              <TablePagination
+                page={page}
+                pageSize={PAGE_SIZE}
+                total={total ?? 0}
+                onChange={(next) => change({ page: next > 1 ? String(next) : undefined })}
+              />
+            }
           >
-            {products.isPending && <Skeleton className="h-96 rounded-none" />}
-            {products.isError && (
-              <Alert
-                tone="error"
-                className="m-4"
-                action={
-                  <Button variant="ghost" size="sm" onClick={() => void products.refetch()}>
-                    Reintentar
-                  </Button>
-                }
-              >
-                {toUserMessage(products.error, { intent: 'load' })}
-              </Alert>
-            )}
-            {products.isSuccess &&
-              (rows.length === 0 ? (
-                <div className="px-6 py-20 text-center">
-                  <h2 className="text-base font-bold">Ningún producto coincide</h2>
-                  <p className="mt-1.5 text-sm text-muted-foreground">
-                    Prueba con otras palabras o quita algún filtro.
-                  </p>
-                  <Button variant="secondary" className="mt-5" onClick={clearFilters}>
-                    Limpiar filtros
-                  </Button>
-                </div>
-              ) : (
-                <>
-                  {/* Narrow screens scroll the table inside its card. `relative` keeps the rows' full-row links (absolute) inside it: otherwise they widen the page. */}
-                  <div className="relative overflow-x-auto">
-                    <table className="w-full text-[0.8125rem]">
-                      <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
-                        <tr>
-                          <SortHeader column="title" sort={sort} onSort={change} className="ps-5" />
-                          <th scope="col" className="py-2.5 text-start font-semibold">
-                            Tipo
-                          </th>
-                          <th scope="col" className="py-2.5 text-start font-semibold">
-                            Editorial
-                          </th>
-                          <SortHeader column="price" sort={sort} onSort={change} align="end" />
-                          <SortHeader column="stock" sort={sort} onSort={change} align="end" />
-                          <SortHeader
-                            column="status"
-                            sort={sort}
-                            onSort={change}
-                            className="ps-8"
-                          />
-                          <th scope="col" className="w-12">
-                            <span className="sr-only">Abrir</span>
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y">
-                        {rows.map((product) => (
-                          <ProductRow key={product.id} product={product} />
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                  <TablePagination
-                    page={page}
-                    pageSize={PAGE_SIZE}
-                    total={total ?? 0}
-                    onChange={(next) => change({ page: next > 1 ? String(next) : undefined })}
-                  />
-                </>
-              ))}
-          </section>
+            <table className="w-full text-[0.8125rem]">
+              <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
+                <tr>
+                  <SortHeader column="title" sort={sort} onSort={change} className="ps-5" />
+                  <th scope="col" className="py-2.5 text-start font-semibold">
+                    Tipo
+                  </th>
+                  <th scope="col" className="py-2.5 text-start font-semibold">
+                    Editorial
+                  </th>
+                  <SortHeader column="price" sort={sort} onSort={change} align="end" />
+                  <SortHeader column="stock" sort={sort} onSort={change} align="end" />
+                  <SortHeader column="status" sort={sort} onSort={change} className="ps-8" />
+                  <th scope="col" className="w-12">
+                    <span className="sr-only">Abrir</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {rows.map((product) => (
+                  <ProductRow key={product.id} product={product} />
+                ))}
+              </tbody>
+            </table>
+          </DataTable>
         </>
       )}
     </>

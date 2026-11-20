@@ -70,8 +70,13 @@ export function formatDayMonth(value: string | Date) {
 
 /** `2026-11-16T17:30:00Z` → `16 nov. 2026, 14:30` (visitor's time zone, 24 hours) */
 export function formatDateTime(value: string | Date) {
+  return `${formatDate(value)}, ${formatTime(value)}`
+}
+
+/** `2026-11-16T14:30:00` → `14:30` */
+export function formatTime(value: string | Date) {
   const { hour, minute } = parts(value)
-  return `${formatDate(value)}, ${hour}:${minute}`
+  return `${hour}:${minute}`
 }
 
 /** `pluralize(2, 'unidad', 'unidades')` → `2 unidades`; one takes the singular. */
