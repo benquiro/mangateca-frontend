@@ -249,6 +249,20 @@ export const routes: RouteObject[] = [
                   Component: (await import('@/features/catalog/series/EntityPage')).PublisherPage,
                 }),
               },
+              {
+                path: 'newsletter/unsubscribe',
+                lazy: async () => ({
+                  Component: (await import('@/features/support/NewsletterUnsubscribePage'))
+                    .NewsletterUnsubscribePage,
+                }),
+              },
+              {
+                path: 'newsletter/confirm',
+                lazy: async () => ({
+                  Component: (await import('@/features/support/NewsletterConfirmPage'))
+                    .NewsletterConfirmPage,
+                }),
+              },
               { path: '*', Component: NotFoundPage },
             ],
           },
