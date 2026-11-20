@@ -27,7 +27,7 @@ Screen rules: the verbatim source is the guide (`docs/design/guia-de-diseno.md`)
 | T2 `/contact` page: subject, order field, `?order=`, sent state, errors | S1–S3, S6, S7 | inline | done | `6961f0a` |
 | T3 `/help/:topic`: five static topics, side nav, FAQ accordion, `#cookies`, closing link | S5, S8 | inline | done | `e1131e4` |
 | T4 Newsletter: unsubscribe and confirm screens | S4, S9 | inline | done | `3d5da4d` |
-| T5 Docs, links, fidelity, interface review, end to end against the local backend | S10 | inline | done | `PENDING` |
+| T5 Docs, links, fidelity, interface review, end to end against the local backend | S10 | inline | done | `abd9a8e` |
 
 ## Log
 
