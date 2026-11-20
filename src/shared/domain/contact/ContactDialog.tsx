@@ -8,6 +8,8 @@ import { applyApiErrors } from '@/shared/api/apply-api-errors'
 import { toUserMessage } from '@/shared/api/errors'
 import { useSendContactMessage } from '@/shared/api/generated/endpoints/contact/contact'
 import { FormDialog } from '@/shared/components/FormDialog'
+import { HoneypotInput } from './HoneypotInput'
+import { MESSAGE_MAX_LENGTH, messageSchema } from './message-schema'
 import { ProductCover } from '@/shared/domain/product/ProductCover'
 import { emailSchema } from '@/shared/lib/schemas'
 import { Button } from '@/shared/ui/button'
@@ -17,13 +19,7 @@ import { Field } from '@/shared/ui/field'
 import { Input } from '@/shared/ui/input'
 import { Textarea } from '@/shared/ui/textarea'
 
-export const MESSAGE_MAX_LENGTH = 2000
-
-const message = z
-  .string()
-  .trim()
-  .min(1, 'Escribe tu mensaje.')
-  .max(MESSAGE_MAX_LENGTH, 'Usa como máximo 2.000 caracteres.')
+const message = messageSchema
 const visitorSchema = z.object({
   name: z.string().trim().min(1, 'Escribe tu nombre.'),
   email: emailSchema,
@@ -180,15 +176,7 @@ export function ContactDialog({
         )}
       </Field>
       {account && <p className="text-xs text-muted-foreground">Te responderemos a {user.email}.</p>}
-      {/* Trap for bots: a person neither sees it nor reaches it with the keyboard. */}
-      <input
-        type="text"
-        tabIndex={-1}
-        autoComplete="off"
-        aria-hidden="true"
-        className="absolute -start-[9999px] size-0 opacity-0"
-        {...register('website')}
-      />
+      <HoneypotInput {...register('website')} />
     </FormDialog>
   )
 }

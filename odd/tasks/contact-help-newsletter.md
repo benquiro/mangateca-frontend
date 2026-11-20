@@ -23,7 +23,7 @@ Screen rules: the verbatim source is the guide (`docs/design/guia-de-diseno.md`)
 
 | ID | Specs | Route | Status | Commit |
 |---|---|---|---|---|
-| T1 Share the contact form pieces (schemas, trap field, send error) between the dialog and the page | S2, S3 | inline | pending | |
+| T1 Share the contact form pieces (schemas, trap field, send error) between the dialog and the page | S2, S3 | inline | done | `PENDING` |
 | T2 `/contact` page: subject, order field, `?order=`, sent state, errors | S1–S3, S6, S7 | inline | pending | |
 | T3 `/help/:topic`: five static topics, side nav, FAQ accordion, `#cookies`, closing link | S5, S8 | inline | pending | |
 | T4 Newsletter: unsubscribe and confirm screens | S4, S9 | inline | pending | |

@@ -250,6 +250,12 @@ export const routes: RouteObject[] = [
                 }),
               },
               {
+                path: 'contact',
+                lazy: async () => ({
+                  Component: (await import('@/features/support/ContactPage')).ContactPage,
+                }),
+              },
+              {
                 path: 'newsletter/unsubscribe',
                 lazy: async () => ({
                   Component: (await import('@/features/support/NewsletterUnsubscribePage'))
