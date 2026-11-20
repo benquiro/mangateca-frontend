@@ -1,4 +1,15 @@
-import type { AdminOrderSummaryResponse } from '@/shared/api/generated/model'
+import type {
+  AdminOrderStatusRequestCarrier,
+  AdminOrderSummaryResponse,
+} from '@/shared/api/generated/model'
+
+/** The carriers the backend accepts (`Carrier.java`), in the order the dialog lists them. */
+export const CARRIERS: Record<AdminOrderStatusRequestCarrier, string> = {
+  CHILEXPRESS: 'Chilexpress',
+  STARKEN: 'Starken',
+  CORREOS_CHILE: 'Correos de Chile',
+  BLUE_EXPRESS: 'Blue Express',
+}
 
 type CancellationReason = NonNullable<AdminOrderSummaryResponse['cancellationReason']>
 
