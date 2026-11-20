@@ -1,11 +1,11 @@
 import {
   ArrowUpRight,
   BookOpen,
-  Boxes,
   CircleUserRound,
   History,
   Home,
-  LayoutGrid,
+  Library,
+  LayoutDashboard,
   LogOut,
   type LucideIcon,
   Mail,
@@ -34,13 +34,13 @@ interface NavItem {
 }
 
 const NAV: readonly { group: string | null; items: readonly NavItem[] }[] = [
-  { group: null, items: [{ label: 'Panel', to: '/admin', icon: LayoutGrid }] },
+  { group: null, items: [{ label: 'Panel', to: '/admin', icon: LayoutDashboard }] },
   {
     group: 'Catálogo',
     items: [
       { label: 'Productos', to: '/admin/products', icon: BookOpen },
-      { label: 'Inventario', to: '/admin/inventory', icon: Boxes },
-      { label: 'Series', to: '/admin/series', icon: Package },
+      { label: 'Inventario', to: '/admin/inventory', icon: Package },
+      { label: 'Series', to: '/admin/series', icon: Library },
       { label: 'Clasificaciones', to: '/admin/classifications', icon: Tags },
       { label: 'Colecciones', to: '/admin/collections', icon: Table2 },
     ],

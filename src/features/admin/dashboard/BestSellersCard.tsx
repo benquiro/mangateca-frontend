@@ -57,7 +57,7 @@ export function BestSellersCard({ range, periodLabel }: { range: DateRange; peri
                       {item.title}
                     </Link>
                   </td>
-                  <td className="py-2.5 text-end tabular-nums">{formatNumber(item.units)}</td>
+                  <td className="px-3 py-2.5 text-end tabular-nums">{formatNumber(item.units)}</td>
                   <td className="py-2.5 pe-5 text-end font-semibold tabular-nums">
                     {formatClp(item.amount)}
                   </td>

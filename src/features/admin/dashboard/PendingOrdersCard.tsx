@@ -32,7 +32,7 @@ export function PendingOrdersCard() {
               <tr>
                 <th>Pedido</th>
                 <th>Esperando</th>
-                <th>Productos</th>
+                <th className="hidden sm:table-cell">Productos</th>
                 <th>Total</th>
               </tr>
             </thead>
@@ -47,10 +47,10 @@ export function PendingOrdersCard() {
                       {formatOrderRef(order.id)}
                     </Link>
                   </td>
-                  <td className="py-3">
+                  <td className="px-3 py-3 whitespace-nowrap">
                     <WaitingFlag since={order.waitingSince} label="Pagado" now={now} />
                   </td>
-                  <td className="py-3 text-muted-foreground tabular-nums">
+                  <td className="hidden py-3 text-muted-foreground tabular-nums sm:table-cell">
                     {pluralize(order.totalQuantity, 'producto', 'productos')}
                   </td>
                   <td className="py-3 pe-5 text-end font-semibold tabular-nums">

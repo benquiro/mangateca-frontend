@@ -18,10 +18,11 @@ Objective: implement E13 of `docs/plan-de-entregas.md`: role-protected `/admin`,
 | T4 Period | S3, S4, S5 | Panel period control, figures, previous-period variation | inline | done: RED (7 page tests + periods import missing), GREEN; suite 774, lint, build ok. Decision: figures show no change when the previous period is 0 or still loading | `feat(admin): add the Panel period…` |
 | T5 Chart | S3, S4, S5 | `SalesChart` with "Ver como tabla" | inline | done: RED 6 failing, GREEN; suite 780, lint, build ok. Decision: drawn with CSS like the prototype, not Recharts (jsdom cannot measure; `recharts` left unused, noted in `arquitectura-frontend.md`) | `feat(admin): add the Panel sales chart…` |
 | T6 Cards | S4, S5 | Pending orders, low stock, best sellers | inline | done: RED 5 failing, GREEN; suite 785 x3 runs, lint, build ok. Decisions: orders late when waiting > 24 h (guide wording; prototype only flags 2 days); only PAID rows listed; no covers (API has no `coverUrl`, noted in `backend-pendiente.md`) | `feat(admin): add the Panel cards…` |
-| T7 Verify | S1–S5 | Bundle split check, side-by-side, backend flow, full suite | parent | pending | |
+| T7 Verify | S1–S5 | Bundle split check, side-by-side, backend flow, full suite | parent | done (see Log L3). Not done: `interface-review` skill not installed; independent verifier for T1 (Risk item 2) not run | `fix(admin): …` |
 
 Route declaration: no Writer trigger holds (tasks depend on each other, none is an independent parallel unit), so everything runs inline.
 
 ## Log
 - L1 (2026-11-19, user): "hace el plan de implementacion la siguiente entrega"
 - L2 (2026-11-19, user): "ejecuta el plan de implementacion"
+- L3 (2026-11-19, T7): `npm run build`: admin code only in lazy chunks (`DashboardPage`, `AdminLayout`), none in the entry chunk or its preloads. Against the local backend as `admin@mangateca.example`: Panel loads real figures, counters (7/2/4), chart and cards; sales report answers 200 for 7 days (DAY) and 12 months (MONTH); `from` after `to` gives 400 `invalid-report-period`; `cliente@` gets 403 on `/admin/reports/pending-orders`. Side-by-side at 1280 px matches the prototype except the cover thumbnails (API has no `coverUrl`) and three menu icons (fixed). At 375 px no horizontal overflow; pending-orders and best-sellers tables tightened (second 375 px capture checked for overflow only, not re-inspected by eye). Seed order ids all start `5eed0000`, so every `#` reference in pending orders reads the same (seed data, not a code defect).
