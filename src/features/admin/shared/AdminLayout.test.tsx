@@ -3,31 +3,9 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 
 import { routes } from '@/app/routes'
+import { adminCounters } from '@/test/admin'
 import { ADMIN, renderRoutes, signedIn } from '@/test/render'
 import { server } from '@/test/server'
-
-function page(totalElements: number) {
-  return { content: [], page: { number: 0, size: 1, totalElements, totalPages: totalElements } }
-}
-
-function adminApi({ paid = 8, returns = 2, messages = 3 } = {}) {
-  const requests: string[] = []
-  server.use(
-    http.get('/api/v1/admin/reports/pending-orders', ({ request }) => {
-      requests.push(new URL(request.url).pathname)
-      return HttpResponse.json({ orders: [], paidCount: paid, pendingPaymentCount: 3, totalCount: 11 })
-    }),
-    http.get('/api/v1/admin/return-requests', ({ request }) => {
-      requests.push(new URL(request.url).pathname + new URL(request.url).search)
-      return HttpResponse.json(page(returns))
-    }),
-    http.get('/api/v1/admin/contact-messages', ({ request }) => {
-      requests.push(new URL(request.url).pathname + new URL(request.url).search)
-      return HttpResponse.json(page(messages))
-    }),
-  )
-  return requests
-}
 
 async function renderAdmin() {
   signedIn(ADMIN)
@@ -37,7 +15,7 @@ async function renderAdmin() {
 
 describe('admin layout', () => {
   it('lists the thirteen pages in their five groups and marks the current one', async () => {
-    adminApi()
+    adminCounters()
     const nav = await renderAdmin()
 
     expect(nav.getAllByRole('link').map((link) => link.textContent?.replace(/\d+$/, ''))).toEqual([
@@ -65,7 +43,7 @@ describe('admin layout', () => {
   })
 
   it('takes the counters from the paid orders, pending returns and pending messages', async () => {
-    const requests = adminApi({ paid: 8, returns: 2, messages: 3 })
+    const requests = adminCounters({ paid: 8, returns: 2, messages: 3 })
     const nav = await renderAdmin()
 
     expect(await nav.findByLabelText('8 por atender')).toHaveTextContent('8')
@@ -84,7 +62,7 @@ describe('admin layout', () => {
   })
 
   it('shows no counter when there is nothing to attend or the count cannot be loaded', async () => {
-    adminApi({ paid: 0, returns: 0 })
+    adminCounters({ paid: 0, returns: 0 })
     server.use(
       http.get('/api/v1/admin/contact-messages', () => HttpResponse.json({}, { status: 500 })),
     )
@@ -96,7 +74,7 @@ describe('admin layout', () => {
   })
 
   it('has the skip link, the main landmark and a footer with the store link and the account', async () => {
-    adminApi()
+    adminCounters()
     await renderAdmin()
 
     expect(screen.getByRole('link', { name: 'Saltar al contenido' })).toHaveAttribute(
@@ -111,7 +89,7 @@ describe('admin layout', () => {
   })
 
   it('signs out from the account block', async () => {
-    adminApi()
+    adminCounters()
     let loggedOut = false
     server.use(
       http.post('/api/v1/auth/logout', () => {
