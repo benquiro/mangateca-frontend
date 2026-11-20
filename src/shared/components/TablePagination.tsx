@@ -24,7 +24,7 @@ export function TablePagination({ page, pageSize, total, onChange }: TablePagina
       <p className="whitespace-nowrap tabular-nums">
         {formatNumber(from)}–{formatNumber(to)} de {formatNumber(total)}
       </p>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Button
           variant="secondary"
           size="sm"
