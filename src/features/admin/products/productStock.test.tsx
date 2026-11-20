@@ -131,6 +131,37 @@ const units = () => screen.getByRole('spinbutton', { name: 'Unidades' })
 const apply = () => screen.getByRole('button', { name: 'Aplicar ajuste' })
 
 describe('A3 · Pestaña Stock', () => {
+  it('keeps its own heading and has no "Cancelar" in the tab (only the Inventory dialog has one)', async () => {
+    stockApi()
+    await renderStock()
+    expect(await screen.findByRole('heading', { name: 'Ajustar stock' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Cancelar' })).not.toBeInTheDocument()
+  })
+
+  it('opens on the Stock tab when the URL says ?tab=stock (the Inventory link)', async () => {
+    stockApi()
+    signedIn(ADMIN)
+    adminCounters()
+    productOffers()
+    renderRoutes(routes, '/admin/products/p-1?tab=stock')
+    expect(await screen.findByRole('tab', { name: /^Stock/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+  })
+
+  it('opens on Datos for any other tab value', async () => {
+    stockApi()
+    signedIn(ADMIN)
+    adminCounters()
+    productOffers()
+    renderRoutes(routes, '/admin/products/p-1?tab=nope')
+    expect(await screen.findByRole('tab', { name: 'Datos' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+  })
+
   it('shows the quantity in the tab label', async () => {
     stockApi()
     signedIn(ADMIN)

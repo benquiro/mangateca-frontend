@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { ArrowUpRight } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 
 import { NotFoundPage } from '@/app/routes/NotFoundPage'
 import { isApiError } from '@/shared/api/api-error'
@@ -49,7 +49,9 @@ export function ProductDetailPage() {
   const changeStatus = useAdminChangeProductStatus()
   const deleteProduct = useAdminDeleteProduct()
 
-  const [tab, setTab] = useState<TabValue>('data')
+  // The Inventory links here with `?tab=stock`; the tabs themselves do not touch the URL.
+  const [params] = useSearchParams()
+  const [tab, setTab] = useState<TabValue>(params.get('tab') === 'stock' ? 'stock' : 'data')
   // Unsaved edits in the form hold back Publicar, Retirar and the tabs until they are saved or discarded.
   const [dirty, setDirty] = useState(false)
   const [reloads, setReloads] = useState(0)
