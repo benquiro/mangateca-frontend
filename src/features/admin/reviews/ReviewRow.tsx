@@ -21,7 +21,9 @@ export function ReviewRow({
 }) {
   const hidden = review.status === 'HIDDEN'
   return (
-    <li className={cn('flex gap-4 px-5 py-4', hidden && 'bg-muted/50')}>
+    <li
+      className={cn('flex flex-col gap-3 px-5 py-4 sm:flex-row sm:gap-4', hidden && 'bg-muted/50')}
+    >
       <div className="min-w-0 flex-1 text-[0.8125rem]">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <Link
@@ -30,9 +32,6 @@ export function ReviewRow({
           >
             {review.productTitle}
           </Link>
-          <span aria-hidden="true" className="text-muted-foreground">
-            ·
-          </span>
           <Stars value={review.rating ?? 0} size="sm" />
           {hidden && (
             <span className="inline-flex h-5 items-center rounded-full bg-muted px-2 text-[0.6875rem] font-bold text-muted-foreground ring-1 ring-border">
@@ -59,14 +58,26 @@ export function ReviewRow({
           </p>
         )}
       </div>
-      <div className="shrink-0">
+      <div className="sm:shrink-0">
         {hidden ? (
-          <Button variant="secondary" size="sm" disabled={disabled} onClick={onShow}>
+          <Button
+            variant="secondary"
+            size="sm"
+            aria-label={`Mostrar reseña de ${review.productTitle}`}
+            disabled={disabled}
+            onClick={onShow}
+          >
             <Eye aria-hidden="true" />
             Mostrar
           </Button>
         ) : (
-          <Button variant="secondary" size="sm" disabled={disabled} onClick={onHide}>
+          <Button
+            variant="secondary"
+            size="sm"
+            aria-label={`Ocultar reseña de ${review.productTitle}`}
+            disabled={disabled}
+            onClick={onHide}
+          >
             <EyeOff aria-hidden="true" />
             Ocultar
           </Button>

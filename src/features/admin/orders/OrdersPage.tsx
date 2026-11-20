@@ -231,10 +231,11 @@ export function OrdersPage() {
         </div>
       ) : (
         <>
-          {/* Six segments do not fit a phone: the control scrolls sideways inside its row. */}
-          <div className="-m-1 mt-5 overflow-x-auto p-1">
+          {/* Six segments do not fit a phone: the control wraps onto more rows. */}
+          <div className="mt-5">
             <ToggleGroup
               variant="segmented"
+              className="flex-wrap"
               aria-label="Estado"
               options={statusOptions}
               value={status}

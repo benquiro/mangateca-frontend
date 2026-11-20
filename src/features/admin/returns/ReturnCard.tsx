@@ -47,6 +47,7 @@ export function ReturnCard({
   const status = request.status ?? 'PENDING'
   const { label, tone } = RETURN_STATUS[status]
   const orderId = request.orderId ?? ''
+  const ref = formatOrderRef(request.id ?? '')
   const note = resolution(request)
 
   return (
@@ -55,7 +56,7 @@ export function ReturnCard({
         <div>
           <div className="flex items-center gap-2.5">
             <h2 id={titleId} className="text-[0.9375rem] font-bold">
-              Solicitud {formatOrderRef(request.id ?? '')}
+              Solicitud {ref}
             </h2>
             <span
               className={cn(
@@ -74,6 +75,7 @@ export function ReturnCard({
                 <WaitingFlag
                   since={request.createdAt ?? ''}
                   lateOnly
+                  lowercase
                   lateAfter={2 * DAY}
                   now={now}
                 />
@@ -88,17 +90,30 @@ export function ReturnCard({
         <div className="flex gap-2">
           {status === 'PENDING' && (
             <>
-              <Button variant="secondary" size="sm" onClick={() => onAction('reject')}>
+              <Button
+                variant="secondary"
+                size="sm"
+                aria-label={`Rechazar solicitud ${ref}`}
+                onClick={() => onAction('reject')}
+              >
                 Rechazar
               </Button>
-              <Button size="sm" onClick={() => onAction('accept')}>
+              <Button
+                size="sm"
+                aria-label={`Aceptar solicitud ${ref}`}
+                onClick={() => onAction('accept')}
+              >
                 <Check aria-hidden="true" />
                 Aceptar
               </Button>
             </>
           )}
           {(status === 'ACCEPTED' || status === 'REFUND_FAILED') && (
-            <Button size="sm" onClick={() => onAction('receipt')}>
+            <Button
+              size="sm"
+              aria-label={`${status === 'ACCEPTED' ? 'Registrar recepción y reembolsar' : 'Reintentar reembolso'} de ${ref}`}
+              onClick={() => onAction('receipt')}
+            >
               {status === 'ACCEPTED' ? 'Registrar recepción y reembolsar' : 'Reintentar reembolso'}
             </Button>
           )}
@@ -123,7 +138,7 @@ export function ReturnCard({
               <li key={line.orderLineId} className="flex items-baseline gap-2.5">
                 <Link
                   to={`/admin/products/${line.productId}`}
-                  className={cn('min-w-0 flex-1 truncate', linkClass)}
+                  className={cn('min-w-0 flex-1 break-words', linkClass)}
                 >
                   {line.title}
                 </Link>

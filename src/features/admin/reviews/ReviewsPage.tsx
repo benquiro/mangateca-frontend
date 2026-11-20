@@ -13,6 +13,8 @@ import { FilterBar } from '@/shared/components/FilterBar'
 import { TablePagination } from '@/shared/components/TablePagination'
 import { useToast } from '@/shared/hooks/useToast'
 import { formatNumber, pluralize } from '@/shared/lib/format'
+import { Alert } from '@/shared/ui/alert'
+import { Button } from '@/shared/ui/button'
 import { Select } from '@/shared/ui/select'
 import { ToggleGroup } from '@/shared/ui/toggle-group'
 
@@ -36,6 +38,8 @@ export function ReviewsPage() {
   const filtered = Boolean(status || rating || productId)
 
   const [hiding, setHiding] = useState<AdminReviewResponse>()
+  // A refused "Mostrar" stays on screen until closed: a toast would vanish before it is read.
+  const [showError, setShowError] = useState<string>()
   const title = useRef<HTMLHeadingElement>(null)
   const actions = useReviewActions()
   const toasts = useToast()
@@ -96,12 +100,13 @@ export function ReviewsPage() {
       : products
 
   async function show(review: AdminReviewResponse) {
+    setShowError(undefined)
     try {
       await actions.show(review)
       toasts.message('La reseña vuelve a verse en la tienda')
       focusTitle()
     } catch (error) {
-      toasts.message(toUserMessage(error, { audience: 'admin' }))
+      setShowError(toUserMessage(error, { audience: 'admin' }))
     }
   }
 
@@ -171,6 +176,20 @@ export function ReviewsPage() {
               ))}
             </Select>
           </FilterBar>
+
+          {showError && (
+            <Alert
+              tone="error"
+              className="mt-4"
+              action={
+                <Button variant="ghost" size="sm" onClick={() => setShowError(undefined)}>
+                  Cerrar
+                </Button>
+              }
+            >
+              {showError}
+            </Alert>
+          )}
 
           <DataTable
             label="Reseñas"

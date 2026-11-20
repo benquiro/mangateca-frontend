@@ -8,6 +8,11 @@ const DAY = 24 * 3_600_000
 const ago = (ms: number) => new Date(NOW - ms).toISOString()
 
 describe('WaitingFlag', () => {
+  it('reads in lowercase after text of the same sentence when asked to', () => {
+    render(<WaitingFlag since={ago(3 * DAY)} lowercase now={NOW} />)
+    expect(screen.getByText('hace 3 días')).toBeInTheDocument()
+  })
+
   it('is late after more than one day by default', () => {
     const { container } = render(<WaitingFlag since={ago(DAY + 1000)} label="Pagado" now={NOW} />)
     expect(screen.getByText('Pagado hace 1 día')).toBeInTheDocument()

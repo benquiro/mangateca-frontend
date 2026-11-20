@@ -90,9 +90,10 @@ export function ReturnsPage() {
         {subtitle}
       </p>
 
-      <div className="-m-1 mt-5 overflow-x-auto p-1">
+      <div className="mt-5">
         <ToggleGroup
           variant="segmented"
+          className="flex-wrap"
           aria-label="Estado"
           options={options}
           value={status}

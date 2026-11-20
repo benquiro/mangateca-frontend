@@ -39,7 +39,9 @@ describe('A8 · Reseñas', () => {
     expect(first).toHaveTextContent('La pelea con Macht está increíble.')
     expect(first).toHaveTextContent('Camila R. · 16 nov. 2026')
     expect(first).not.toHaveTextContent('editada')
-    expect(within(first).getByRole('button', { name: 'Ocultar' })).toBeInTheDocument()
+    expect(
+      within(first).getByRole('button', { name: 'Ocultar reseña de Frieren 11' }),
+    ).toBeInTheDocument()
 
     const second = screen.getByRole('link', { name: 'Berserk 41' }).closest('li')!
     expect(second).toHaveTextContent('Camila R. · 16 nov. 2026 · editada')
@@ -53,8 +55,8 @@ describe('A8 · Reseñas', () => {
     expect(within(row).getByText('Oculta')).toBeInTheDocument()
     expect(row).toHaveTextContent('Oculta el 14 nov. 2026: «Revela el final del libro.»')
     expect(row).not.toHaveTextContent('por ')
-    expect(within(row).getByRole('button', { name: 'Mostrar' })).toBeInTheDocument()
-    expect(within(row).queryByRole('button', { name: 'Ocultar' })).toBeNull()
+    expect(within(row).getByRole('button', { name: 'Mostrar reseña de Dune' })).toBeInTheDocument()
+    expect(within(row).queryByRole('button', { name: /^Ocultar/ })).toBeNull()
   })
 
   it('counts the reviews and the hidden ones; with filters, the results', async () => {
@@ -146,13 +148,13 @@ describe('A8 · Ocultar y mostrar', () => {
       }),
     )
     await renderReviews()
-    await screen.findByRole('button', { name: /^(Ocultar|Mostrar)$/ })
+    await screen.findByRole('button', { name: /^(Ocultar|Mostrar) reseña de/ })
     return { requests, calls }
   }
 
   it('asks for the reason before sending anything', async () => {
     const { calls } = await renderModeration([visible])
-    await userEvent.click(screen.getByRole('button', { name: 'Ocultar' }))
+    await userEvent.click(screen.getByRole('button', { name: /^Ocultar reseña de/ }))
 
     const form = within(dialog())
     expect(form.getByText('Ocultar reseña', { selector: 'h2' })).toBeInTheDocument()
@@ -175,7 +177,7 @@ describe('A8 · Ocultar y mostrar', () => {
   it('hides it with the reason, closes, announces it and reads the lists again', async () => {
     const { requests, calls } = await renderModeration([visible])
     const before = requests.length
-    await userEvent.click(screen.getByRole('button', { name: 'Ocultar' }))
+    await userEvent.click(screen.getByRole('button', { name: /^Ocultar reseña de/ }))
 
     const form = within(dialog())
     await userEvent.type(
@@ -201,7 +203,7 @@ describe('A8 · Ocultar y mostrar', () => {
         }),
       ),
     )
-    await userEvent.click(screen.getByRole('button', { name: 'Ocultar' }))
+    await userEvent.click(screen.getByRole('button', { name: /^Ocultar reseña de/ }))
     const form = within(dialog())
     await userEvent.type(form.getByRole('textbox', { name: 'Motivo' }), 'Algo')
     await userEvent.click(form.getByRole('button', { name: 'Ocultar reseña' }))
@@ -218,7 +220,7 @@ describe('A8 · Ocultar y mostrar', () => {
       ),
     )
     const before = requests.length
-    await userEvent.click(screen.getByRole('button', { name: 'Ocultar' }))
+    await userEvent.click(screen.getByRole('button', { name: /^Ocultar reseña de/ }))
     const form = within(dialog())
     await userEvent.type(form.getByRole('textbox', { name: 'Motivo' }), 'Algo')
     await userEvent.click(form.getByRole('button', { name: 'Ocultar reseña' }))
@@ -234,7 +236,7 @@ describe('A8 · Ocultar y mostrar', () => {
   it('shows it again with no dialog and no reason', async () => {
     const { requests, calls } = await renderModeration([hidden])
     const before = requests.length
-    await userEvent.click(screen.getByRole('button', { name: 'Mostrar' }))
+    await userEvent.click(screen.getByRole('button', { name: /^Mostrar reseña de/ }))
 
     expect(await screen.findByText('La reseña vuelve a verse en la tienda')).toBeInTheDocument()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
@@ -250,13 +252,15 @@ describe('A8 · Ocultar y mostrar', () => {
       ),
     )
     const before = requests.length
-    await userEvent.click(screen.getByRole('button', { name: 'Mostrar' }))
+    await userEvent.click(screen.getByRole('button', { name: /^Mostrar reseña de/ }))
 
-    expect(
-      await screen.findByText(
-        'Los datos cambiaron mientras trabajabas. Recarga para ver la versión actual.',
-      ),
-    ).toBeInTheDocument()
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent(
+      'Los datos cambiaron mientras trabajabas. Recarga para ver la versión actual.',
+    )
     await waitFor(() => expect(requests.length).toBeGreaterThan(before))
+    // It stays until closed, unlike a toast.
+    await userEvent.click(within(alert).getByRole('button', { name: 'Cerrar' }))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })

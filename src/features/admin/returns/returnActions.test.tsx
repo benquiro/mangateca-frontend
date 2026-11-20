@@ -35,7 +35,9 @@ async function renderReturns(rows: object[] = [pending]) {
   return { requests, calls }
 }
 
-const open = (name: string) => userEvent.click(screen.getByRole('button', { name }))
+// The card's buttons carry the request: "Aceptar solicitud #A1000000".
+const open = (name: string) =>
+  userEvent.click(screen.getByRole('button', { name: new RegExp(`^${name}`) }))
 const dialog = () => screen.getByRole('dialog')
 
 describe('A7 · Acciones de devolución', () => {

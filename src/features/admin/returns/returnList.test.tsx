@@ -50,16 +50,20 @@ describe('A7 · Devoluciones', () => {
     )
     expect(article).toHaveTextContent('entregado el 13 nov. 2026')
     expect(article).toHaveTextContent('Monto$19.980')
-    expect(within(article).getByRole('button', { name: 'Rechazar' })).toBeInTheDocument()
-    expect(within(article).getByRole('button', { name: 'Aceptar' })).toBeInTheDocument()
+    expect(
+      within(article).getByRole('button', { name: 'Rechazar solicitud #A1000000' }),
+    ).toBeInTheDocument()
+    expect(
+      within(article).getByRole('button', { name: 'Aceptar solicitud #A1000000' }),
+    ).toBeInTheDocument()
   })
 
   it('flags a pending request waiting two days or more, and not a fresh one', async () => {
     returnsApi(() => pageOf([pending, late], 2))
     await renderReturns()
 
-    expect(await screen.findByText('Hace 3 días')).toBeInTheDocument()
-    expect(screen.getAllByText(/Hace \d+ días/)).toHaveLength(1)
+    expect(await screen.findByText('hace 3 días')).toBeInTheDocument()
+    expect(screen.getAllByText(/hace \d+ días/)).toHaveLength(1)
   })
 
   it('says who resolved each status and offers the button that follows', async () => {
@@ -70,14 +74,16 @@ describe('A7 · Devoluciones', () => {
     const one = (id: string) => card(new RegExp(`Solicitud #${id}`))
     expect(one('A3000000')).toHaveTextContent('Aceptada el 16 nov. 2026 por admin@mangateca.cl')
     expect(
-      within(one('A3000000')).getByRole('button', { name: 'Registrar recepción y reembolsar' }),
+      within(one('A3000000')).getByRole('button', {
+        name: 'Registrar recepción y reembolsar de #A3000000',
+      }),
     ).toBeInTheDocument()
     expect(one('A4000000')).toHaveTextContent(
       'Aceptada el 16 nov. 2026 · Recibida el 18 nov. 2026: la pasarela no respondió',
     )
     expect(within(one('A4000000')).getByText('Reembolso fallido')).toBeInTheDocument()
     expect(
-      within(one('A4000000')).getByRole('button', { name: 'Reintentar reembolso' }),
+      within(one('A4000000')).getByRole('button', { name: 'Reintentar reembolso de #A4000000' }),
     ).toBeInTheDocument()
     expect(one('A5000000')).toHaveTextContent('Reembolsada el 19 nov. 2026')
     expect(within(one('A5000000')).queryByRole('button')).toBeNull()

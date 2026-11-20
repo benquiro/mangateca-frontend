@@ -22,6 +22,7 @@ export function WaitingFlag({
   since,
   label,
   lateOnly,
+  lowercase,
   lateAfter = DAY,
   className,
   now,
@@ -29,6 +30,8 @@ export function WaitingFlag({
   since: string
   label?: string
   lateOnly?: boolean
+  /** Without a `label`, reads "hace 2 días" so it can follow other text in the same sentence. */
+  lowercase?: boolean
   /** Milliseconds of waiting after which it turns late; one day unless the caller says otherwise. */
   lateAfter?: number
   className?: string
@@ -48,7 +51,11 @@ export function WaitingFlag({
       )}
     >
       {late && <Clock aria-hidden="true" className="size-3.5" />}
-      {label ? `${label} ${waiting}` : waiting.charAt(0).toUpperCase() + waiting.slice(1)}
+      {label
+        ? `${label} ${waiting}`
+        : lowercase
+          ? waiting
+          : waiting.charAt(0).toUpperCase() + waiting.slice(1)}
     </span>
   )
 }
