@@ -159,6 +159,7 @@ export function ReviewsPage() {
             </label>
             <Select
               id="review-product"
+              className="max-w-56"
               value={productId}
               onChange={(event) => change({ productId: event.target.value || undefined })}
             >
