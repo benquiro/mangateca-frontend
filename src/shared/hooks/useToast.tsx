@@ -3,7 +3,7 @@ import { toast } from 'sonner'
 import { CartAddedCard, MessageCard, type MessageAction } from '@/shared/components/ToastCards'
 
 const CART_TOAST_ID = 'cart-added'
-const MESSAGE_DURATION_MS = 5000
+export const MESSAGE_DURATION_MS = 5000
 
 export interface CartAddedToast {
   title: string

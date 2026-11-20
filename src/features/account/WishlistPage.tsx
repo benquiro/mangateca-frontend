@@ -1,22 +1,19 @@
 import { useQueryClient } from '@tanstack/react-query'
+import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { AddToCartButton } from '@/features/cart'
 import { toUserMessage } from '@/shared/api/errors'
 import {
-  addWishlistItem,
   getListWishlistItemsQueryKey,
   removeWishlistItem,
   useListWishlistItems,
 } from '@/shared/api/generated/endpoints/wishlist/wishlist'
-import type {
-  PageResponseWishlistItemResponse,
-  WishlistItemResponse,
-} from '@/shared/api/generated/model'
+import type { WishlistItemResponse } from '@/shared/api/generated/model'
 import { PriceTag } from '@/shared/domain/product/PriceTag'
 import { ProductCover } from '@/shared/domain/product/ProductCover'
-import { useToast } from '@/shared/hooks/useToast'
+import { MESSAGE_DURATION_MS, useToast } from '@/shared/hooks/useToast'
 import { pluralize } from '@/shared/lib/format'
 import { markWishlisted } from '@/shared/lib/wishlist'
 import { Alert } from '@/shared/ui/alert'
@@ -91,39 +88,58 @@ export function WishlistPage() {
   const toast = useToast()
   const query = useListWishlistItems(LIST_PARAMS)
   const key = getListWishlistItemsQueryKey(LIST_PARAMS)
-  const items = query.data?.content ?? []
+  // Removed products hide at once; the DELETE waits for the "Deshacer" toast to go away.
+  const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set())
+  const pending = useRef(new Map<string, number>())
+  const items = (query.data?.content ?? []).filter((item) => !hidden.has(item.productId ?? ''))
 
-  const refresh = () => queryClient.invalidateQueries({ queryKey: key })
+  const show = (productId: string) =>
+    setHidden((current) => {
+      const next = new Set(current)
+      next.delete(productId)
+      return next
+    })
 
-  const undo = (item: WishlistItemResponse) => {
-    const productId = item.productId ?? ''
-    addWishlistItem(productId)
-      .then(() => markWishlisted(queryClient, productId, true))
+  const commit = (productId: string) => {
+    pending.current.delete(productId)
+    removeWishlistItem(productId)
+      .then(async () => {
+        markWishlisted(queryClient, productId, false)
+        await queryClient.invalidateQueries({ queryKey: key })
+      })
       .catch((error: unknown) => toast.message(toUserMessage(error)))
-      .finally(() => void refresh())
+      .finally(() => show(productId))
+  }
+
+  // Leaving the page sends the removals still waiting.
+  useEffect(() => {
+    const waiting = pending.current
+    return () => {
+      for (const [productId, timer] of waiting) {
+        window.clearTimeout(timer)
+        commit(productId)
+      }
+    }
+    // `commit` only reads stable values (query client, key, toast).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const undo = (productId: string) => {
+    const timer = pending.current.get(productId)
+    if (timer === undefined) return
+    window.clearTimeout(timer)
+    pending.current.delete(productId)
+    show(productId)
   }
 
   const remove = (item: WishlistItemResponse) => {
     const productId = item.productId ?? ''
-    // It leaves the grid at once; a failure puts it back.
-    queryClient.setQueryData<PageResponseWishlistItemResponse>(
-      key,
-      (old) =>
-        old && { ...old, content: old.content?.filter((entry) => entry.productId !== productId) },
-    )
-    removeWishlistItem(productId)
-      .then(() => {
-        markWishlisted(queryClient, productId, false)
-        // A withdrawn product cannot be added again (the API answers 404), so it gets no "Deshacer".
-        toast.message(
-          `Quitaste ${item.title}.`,
-          item.price == null ? {} : { action: { label: 'Deshacer', onClick: () => undo(item) } },
-        )
-      })
-      .catch((error: unknown) => {
-        toast.message(toUserMessage(error))
-        void refresh()
-      })
+    setHidden((current) => new Set(current).add(productId))
+    const timer = window.setTimeout(() => commit(productId), MESSAGE_DURATION_MS)
+    pending.current.set(productId, timer)
+    toast.message(`Quitaste ${item.title}.`, {
+      action: { label: 'Deshacer', onClick: () => undo(productId) },
+    })
   }
 
   return (

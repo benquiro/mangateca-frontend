@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 
@@ -89,53 +89,97 @@ describe('wishlist (T26)', () => {
     )
   })
 
-  it('removes a product at once and lets the customer undo it', async () => {
-    const calls = mockWishlist([DANDADAN, BERSERK])
-    const user = userEvent.setup()
-    await openWishlist()
-    await waitFor(() => expect(products()).toHaveLength(2))
+  describe('removal', () => {
+    // The DELETE waits as long as the "Deshacer" toast: 5 seconds.
+    beforeEach(() => vi.useFakeTimers({ shouldAdvanceTime: true }))
+    afterEach(() => vi.useRealTimers())
+    const setup = () => userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    const waitOut = () => act(() => vi.advanceTimersByTime(5000))
 
-    await user.click(
-      screen.getByRole('button', { name: 'Quitar Dandadan 9 de la lista de deseos' }),
-    )
+    it('hides the product at once and undoes it in place, without asking the API', async () => {
+      const calls = mockWishlist([DANDADAN, BERSERK])
+      const user = setup()
+      await openWishlist()
+      await waitFor(() => expect(products()).toHaveLength(2))
 
-    expect(products()).toHaveLength(1)
-    expect(await screen.findByText('Quitaste Dandadan 9.')).toBeInTheDocument()
-    await waitFor(() => expect(calls.removed).toEqual(['p-1']))
-    expect(screen.getByText('1 producto')).toBeInTheDocument()
+      await user.click(
+        screen.getByRole('button', { name: 'Quitar Dandadan 9 de la lista de deseos' }),
+      )
 
-    await user.click(screen.getByRole('button', { name: 'Deshacer' }))
+      expect(products()).toHaveLength(1)
+      expect(await screen.findByText('Quitaste Dandadan 9.')).toBeInTheDocument()
+      expect(screen.getByText('1 producto')).toBeInTheDocument()
+      expect(calls.removed).toEqual([])
 
-    await waitFor(() => expect(calls.added).toEqual(['p-1']))
-    await waitFor(() => expect(products()).toHaveLength(2))
-  })
+      await user.click(screen.getByRole('button', { name: 'Deshacer' }))
 
-  it('does not offer "Deshacer" for a withdrawn product, which the API would refuse to add again', async () => {
-    const calls = mockWishlist([MONSTER])
-    const user = userEvent.setup()
-    await openWishlist()
-    await waitFor(() => expect(products()).toHaveLength(1))
+      expect(products()).toHaveLength(2)
+      expect(products()[0]).toHaveTextContent('Dandadan 9')
+      await waitOut()
+      expect(calls.removed).toEqual([])
+      expect(calls.added).toEqual([])
+    })
 
-    await user.click(screen.getByRole('button', { name: 'Quitar Monster 1 de la lista de deseos' }))
+    it('removes it from the API once the toast is gone', async () => {
+      const calls = mockWishlist([DANDADAN, BERSERK])
+      const user = setup()
+      await openWishlist()
+      await waitFor(() => expect(products()).toHaveLength(2))
 
-    expect(await screen.findByText('Quitaste Monster 1.')).toBeInTheDocument()
-    expect(calls.removed).toEqual(['p-4'])
-    expect(screen.queryByRole('button', { name: 'Deshacer' })).not.toBeInTheDocument()
-  })
+      await user.click(
+        screen.getByRole('button', { name: 'Quitar Dandadan 9 de la lista de deseos' }),
+      )
+      await waitOut()
 
-  it('puts the product back when the removal fails', async () => {
-    mockWishlist([DANDADAN])
-    server.use(http.delete('/api/v1/users/me/wishlist-items/:id', () => problem(500)))
-    const user = userEvent.setup()
-    await openWishlist()
-    await waitFor(() => expect(products()).toHaveLength(1))
+      await waitFor(() => expect(calls.removed).toEqual(['p-1']))
+      expect(products()).toHaveLength(1)
+    })
 
-    await user.click(
-      screen.getByRole('button', { name: 'Quitar Dandadan 9 de la lista de deseos' }),
-    )
+    it('also undoes a withdrawn product, which the API would not let add again', async () => {
+      const calls = mockWishlist([MONSTER])
+      const user = setup()
+      await openWishlist()
+      await waitFor(() => expect(products()).toHaveLength(1))
 
-    await waitFor(() => expect(products()).toHaveLength(1))
-    expect(screen.queryByText('Quitaste Dandadan 9.')).not.toBeInTheDocument()
+      await user.click(
+        screen.getByRole('button', { name: 'Quitar Monster 1 de la lista de deseos' }),
+      )
+      await user.click(await screen.findByRole('button', { name: 'Deshacer' }))
+
+      expect(products()).toHaveLength(1)
+      await waitOut()
+      expect(calls.removed).toEqual([])
+    })
+
+    it('sends a pending removal when the customer leaves the page', async () => {
+      const calls = mockWishlist([DANDADAN, BERSERK])
+      const user = setup()
+      await openWishlist()
+      await waitFor(() => expect(products()).toHaveLength(2))
+
+      await user.click(
+        screen.getByRole('button', { name: 'Quitar Dandadan 9 de la lista de deseos' }),
+      )
+      const menu = screen.getByRole('navigation', { name: 'Menú de la cuenta' })
+      await user.click(within(menu).getByRole('link', { name: 'Resumen' }))
+
+      await waitFor(() => expect(calls.removed).toEqual(['p-1']))
+    })
+
+    it('puts the product back when the removal fails', async () => {
+      mockWishlist([DANDADAN])
+      server.use(http.delete('/api/v1/users/me/wishlist-items/:id', () => problem(500)))
+      const user = setup()
+      await openWishlist()
+      await waitFor(() => expect(products()).toHaveLength(1))
+
+      await user.click(
+        screen.getByRole('button', { name: 'Quitar Dandadan 9 de la lista de deseos' }),
+      )
+      await waitOut()
+
+      await waitFor(() => expect(products()).toHaveLength(1))
+    })
   })
 
   it('shows the empty list', async () => {

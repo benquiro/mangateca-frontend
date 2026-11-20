@@ -16,6 +16,7 @@ const FRIEREN: MyReviewResponse = {
   id: 'r-1',
   productId: 'p-10',
   productTitle: 'Frieren 10',
+  coverUrl: 'https://covers.example/frieren-10.jpg',
   rating: 5,
   title: 'El mejor volumen hasta ahora',
   comment: 'La pelea del capítulo final es increíble.',
@@ -110,6 +111,10 @@ describe('my reviews (T28)', () => {
     )
     expect(within(visible).getByRole('img', { name: '5,0 de 5 estrellas' })).toBeInTheDocument()
     expect(visible).toHaveTextContent('12 nov. 2026')
+    expect(visible.querySelector('img')).toHaveAttribute(
+      'src',
+      'https://covers.example/frieren-10.jpg',
+    )
     expect(visible).toHaveTextContent('Editada el 14 nov. 2026')
     expect(visible).toHaveTextContent('El mejor volumen hasta ahora')
     expect(within(visible).getByRole('button', { name: /Editar/ })).toBeInTheDocument()
