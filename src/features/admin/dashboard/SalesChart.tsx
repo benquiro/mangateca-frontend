@@ -39,7 +39,7 @@ export function SalesChart({ report, periodLabel }: SalesChartProps) {
   const titleId = useId()
   const monthly = report.groupBy === 'MONTH'
   const title = `Ventas por ${monthly ? 'mes' : 'día'}`
-  const empty = report.totals.amount === 0
+  const empty = report.totals.amount === 0 || report.intervals.length === 0
 
   return (
     <section aria-labelledby={titleId} className="mt-4 rounded-2xl bg-card p-5 shadow-border">

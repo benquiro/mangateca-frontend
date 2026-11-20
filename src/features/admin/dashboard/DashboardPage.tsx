@@ -10,6 +10,7 @@ import { Button } from '@/shared/ui/button'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { ToggleGroup } from '@/shared/ui/toggle-group'
 
+import { BestSellersCard } from './BestSellersCard'
 import {
   PERIOD_AGAINST,
   PERIOD_OPTIONS,
@@ -17,6 +18,8 @@ import {
   periodRanges,
   type PeriodKey,
 } from './periods'
+import { LowStockCard } from './LowStockCard'
+import { PendingOrdersCard } from './PendingOrdersCard'
 import { SalesChart } from './SalesChart'
 
 const today = new Intl.DateTimeFormat('es-CL', { weekday: 'long', day: 'numeric', month: 'long' })
@@ -39,6 +42,7 @@ export function DashboardPage() {
   const { groupBy, current, previous } = periodRanges(period, now)
   const sales = useAdminGetSalesReport({ ...current, groupBy })
   const before = useAdminGetSalesReport({ ...previous, groupBy })
+  const periodLabel = PERIOD_OPTIONS.find((option) => option.value === period)!.label
 
   return (
     <>
@@ -97,9 +101,17 @@ export function DashboardPage() {
       {sales.isSuccess && (
         <SalesChart
           report={sales.data}
-          periodLabel={PERIOD_OPTIONS.find((option) => option.value === period)!.label}
+          periodLabel={periodLabel}
         />
       )}
+
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        <PendingOrdersCard />
+        <LowStockCard />
+      </div>
+      <div className="mt-4">
+        <BestSellersCard range={current} periodLabel={periodLabel} />
+      </div>
     </>
   )
 }
