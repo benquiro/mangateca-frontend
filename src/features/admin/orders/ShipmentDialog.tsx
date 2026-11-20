@@ -89,6 +89,7 @@ export function ShipmentDialog({
       }
       dirty={dirty}
       discardSubject="registro"
+      cancelLabel="Volver"
       submitLabel={correcting ? 'Guardar corrección' : 'Marcar como enviado'}
       busy={actions.busy}
       busyLabel="Guardando…"

@@ -74,6 +74,7 @@ export function CancelOrderDialog({
       discardSubject="motivo"
       submitLabel={paid ? 'Cancelar y reembolsar' : 'Cancelar pedido'}
       submitVariant="destructive"
+      cancelLabel="Volver"
       busy={actions.busy}
       busyLabel="Cancelando…"
       error={failure}

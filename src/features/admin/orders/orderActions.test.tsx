@@ -149,6 +149,8 @@ describe('A6 · Acciones del pedido', () => {
       ])
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Enviado')
+      // The button that opened the dialog is gone: the focus goes to the title, not to the page.
+      expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
       expect(screen.getByRole('button', { name: 'Marcar como entregado' })).toBeInTheDocument()
       await waitFor(() => expect(reads()).toBeGreaterThan(before))
     })
@@ -254,6 +256,9 @@ describe('A6 · Acciones del pedido', () => {
         ),
       ).toBeInTheDocument()
       expect(form.queryByText(/correo/)).not.toBeInTheDocument()
+      // Dismissing reads "Volver": two "Cancelar" in a dialog that cancels an order are ambiguous.
+      expect(form.getByRole('button', { name: 'Volver' })).toBeInTheDocument()
+      expect(form.queryByRole('button', { name: 'Cancelar' })).not.toBeInTheDocument()
 
       await userEvent.click(form.getByRole('button', { name: 'Cancelar y reembolsar' }))
       expect(await form.findByText('Escribe el motivo de la cancelación.')).toBeInTheDocument()

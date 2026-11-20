@@ -1,5 +1,6 @@
 import type { AdminOrderDetailResponse } from '@/shared/api/generated/model'
 import { formatClp, formatDateTime } from '@/shared/lib/format'
+import { cn } from '@/shared/lib/utils'
 
 import { CANCELLATION_REASON, CARRIERS } from './labels'
 
@@ -98,13 +99,17 @@ function buildTimeline(order: AdminOrderDetailResponse): TimelineEvent[] {
 
 /** "Historial": a line of dots, one per event, oldest first. */
 export function OrderTimeline({ order }: { order: AdminOrderDetailResponse }) {
+  const events = buildTimeline(order)
   return (
     <ol aria-label="Historial" className="relative space-y-4 border-s ps-5">
-      {buildTimeline(order).map((event, index) => (
+      {events.map((event, index) => (
         <li key={index} className="relative text-sm">
           <span
             aria-hidden="true"
-            className="absolute -start-[1.5625rem] top-1.5 size-2 rounded-full bg-foreground"
+            className={cn(
+              'absolute -start-[1.5625rem] top-1.5 size-2 rounded-full',
+              index === events.length - 1 ? 'bg-foreground' : 'bg-muted-foreground/40',
+            )}
           />
           <p className="font-semibold">
             {event.title}

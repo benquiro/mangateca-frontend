@@ -1,6 +1,6 @@
-import { ExternalLink } from 'lucide-react'
+import { Check, ExternalLink, Truck } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 
 import { NotFoundPage } from '@/app/routes/NotFoundPage'
@@ -19,6 +19,7 @@ import {
   formatOrderRef,
   pluralize,
 } from '@/shared/lib/format'
+import { cn } from '@/shared/lib/utils'
 import { Alert } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { Skeleton } from '@/shared/ui/skeleton'
@@ -56,10 +57,10 @@ function Card({
   )
 }
 
-const Row = ({ label, value }: { label: string; value: string }) => (
-  <div className="flex justify-between gap-4 py-1">
-    <dt className="text-muted-foreground">{label}</dt>
-    <dd className="font-semibold tabular-nums">{value}</dd>
+const Row = ({ label, value, total }: { label: string; value: string; total?: boolean }) => (
+  <div className={cn('flex justify-between gap-4 py-1', total && 'mt-2 border-t pt-3 font-bold')}>
+    <dt className={total ? undefined : 'text-muted-foreground'}>{label}</dt>
+    <dd className={cn('tabular-nums', !total && 'font-semibold')}>{value}</dd>
   </div>
 )
 
@@ -68,6 +69,22 @@ export function OrderDetailPage() {
   const { id = '' } = useParams()
   const query = useAdminGetOrder(id)
   const [dialog, setDialog] = useState<'ship' | 'correct' | 'deliver' | 'cancel' | null>(null)
+
+  // An action can remove the very button that opened its dialog (shipping hides "Marcar como
+  // enviado"): the focus would fall to the page, so it goes to the title instead.
+  const title = useRef<HTMLHeadingElement>(null)
+  const previousStatus = useRef<string>(undefined)
+  const status = query.data?.status
+  useEffect(() => {
+    if (
+      previousStatus.current &&
+      status !== previousStatus.current &&
+      document.activeElement === document.body
+    ) {
+      title.current?.focus()
+    }
+    previousStatus.current = status
+  }, [status])
 
   if (isApiError(query.error) && query.error.status === 404) return <NotFoundPage />
 
@@ -101,7 +118,11 @@ export function OrderDetailPage() {
         <>
           <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
             <div>
-              <h1 className="flex flex-wrap items-center gap-3 text-[1.75rem] font-extrabold tracking-tight">
+              <h1
+                ref={title}
+                tabIndex={-1}
+                className="flex flex-wrap items-center gap-3 text-[1.75rem] font-extrabold tracking-tight outline-none"
+              >
                 Pedido {ref}
                 <OrderStatusBadge status={order.status} />
               </h1>
@@ -111,15 +132,25 @@ export function OrderDetailPage() {
             </div>
             <div className="flex flex-wrap gap-2">
               {(order.status === 'PENDING_PAYMENT' || order.status === 'PAID') && (
-                <Button variant="secondary" onClick={() => setDialog('cancel')}>
+                <Button
+                  variant="secondary"
+                  className="h-10 px-4"
+                  onClick={() => setDialog('cancel')}
+                >
                   {order.status === 'PAID' ? 'Cancelar y reembolsar' : 'Cancelar pedido'}
                 </Button>
               )}
               {order.status === 'PAID' && (
-                <Button onClick={() => setDialog('ship')}>Marcar como enviado</Button>
+                <Button className="h-10 px-4" onClick={() => setDialog('ship')}>
+                  <Truck aria-hidden="true" />
+                  Marcar como enviado
+                </Button>
               )}
               {order.status === 'SHIPPED' && (
-                <Button onClick={() => setDialog('deliver')}>Marcar como entregado</Button>
+                <Button className="h-10 px-4" onClick={() => setDialog('deliver')}>
+                  <Check aria-hidden="true" />
+                  Marcar como entregado
+                </Button>
               )}
             </div>
           </div>
@@ -164,7 +195,7 @@ export function OrderDetailPage() {
                 <dl className="mt-3 border-t pt-3">
                   <Row label="Productos" value={formatClp(order.productsSubtotal ?? 0)} />
                   <Row label="Envío" value={formatClp(order.shippingCost ?? 0)} />
-                  <Row label="Total" value={formatClp(order.total ?? 0)} />
+                  <Row label="Total" value={formatClp(order.total ?? 0)} total />
                 </dl>
               </Card>
               <Card title="Historial">
@@ -238,7 +269,13 @@ export function OrderDetailPage() {
                   {(order.paymentAttempts ?? []).map((attempt, index) => (
                     <li key={index} className="flex justify-between gap-4">
                       <span>
-                        <span className="font-semibold">
+                        <span
+                          className={cn(
+                            'font-semibold',
+                            attempt.result === 'APPROVED' && 'text-brand-ink',
+                            attempt.result === 'DECLINED' && 'text-inline-error',
+                          )}
+                        >
                           {ATTEMPT[attempt.result ?? 'PENDING']}
                         </span>
                         <span className="text-muted-foreground">

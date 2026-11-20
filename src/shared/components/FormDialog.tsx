@@ -16,6 +16,8 @@ interface FormDialogProps {
   submitLabel: string
   /** Red for what cannot be undone, like cancelling a paid order. */
   submitVariant?: 'primary' | 'destructive'
+  /** The button that closes without sending. "Volver" where "Cancelar" would clash with the action. */
+  cancelLabel?: string
   /** What is lost when closing: "¿Descartar tu {discardSubject}?". */
   discardSubject?: string
   busy?: boolean
@@ -41,6 +43,7 @@ export function FormDialog({
   dirty,
   submitLabel,
   submitVariant,
+  cancelLabel = 'Cancelar',
   discardSubject = 'mensaje',
   busy = false,
   busyLabel = 'Enviando…',
@@ -89,7 +92,7 @@ export function FormDialog({
           ) : (
             <>
               <Button type="button" variant="ghost" onClick={() => requestClose(onClose)}>
-                Cancelar
+                {cancelLabel}
               </Button>
               <Button type="submit" variant={submitVariant} busy={busy} busyLabel={busyLabel}>
                 {submitLabel}
