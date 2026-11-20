@@ -1,0 +1,27 @@
+# Admin structure and Dashboard (E13 / A1)
+
+Objective: implement E13 of `docs/plan-de-entregas.md`: role-protected `/admin`, sidebar with counters and the Panel (A1). Branch `feat/admin-dashboard`; delivery: one commit per task, local merge to main, no push. Test runner: Vitest (`npx vitest run`), plus `npm run lint` and `npm run build`.
+
+## Specs
+- S1 — Acceptance 1 (`docs/plan-de-entregas.md`, E13): "Un cliente o un visitante que entra en `/admin` no ve el panel; el paquete de administración no se descarga en la tienda." A customer sees the 403 text "No tienes permiso para hacer esto." (`docs/errores-frontend.md`: "En `/admin`, página de error"); a visitor goes to `/login?redirect=/admin`.
+- S2 — Acceptance 2: "Los contadores de Pedidos, Devoluciones y Mensajes salen de los endpoints indicados." Pedidos = `pending-orders.paidCount`; Devoluciones and Mensajes = `page.totalElements` of `GET /admin/return-requests?status=PENDING` and `GET /admin/contact-messages?status=PENDING` (assumption from the guide, "Supuestos por confirmar").
+- S3 — Acceptance 3: "El gráfico de ventas cambia con el periodo elegido; un periodo inválido muestra el error de `invalid-report-period`." Text: "Revisa las fechas: \"Desde\" no puede ser posterior a \"Hasta\"."
+- S4 — Guide, "Administración: estructura común" and "Panel" (`docs/design/guia-de-diseno.md:548-575`) and `16-admin-panel.html` rule layout, texts and effects.
+- S5 — Definition of done of the plan (lint, build, tests, states, fidelity at 1280/375, accessibility, tokens).
+
+## Tasks
+| Task | Specs | What | Route | Status | Commit |
+|---|---|---|---|---|---|
+| T1 Guard | S1, S5 | `RequireAdmin` + lazy `/admin` branch outside `StoreLayout` | inline (Risk: item 2) | done: RED 3 failing, GREEN 3 passing; suite 752, lint, build ok | `feat(admin): protect /admin by role…` |
+| T2 Layout | S2, S4, S5 | `AdminLayout`, `AdminSidebar` with counters | inline | pending | |
+| T3 Stats | S4, S5 | `StatCard`, `StatGroup` | inline | pending | |
+| T4 Period | S3, S4, S5 | Panel period control, figures, previous-period variation | inline | pending | |
+| T5 Chart | S3, S4, S5 | `SalesChart` with "Ver como tabla" | inline | pending | |
+| T6 Cards | S4, S5 | Pending orders, low stock, best sellers | inline | pending | |
+| T7 Verify | S1–S5 | Bundle split check, side-by-side, backend flow, full suite | parent | pending | |
+
+Route declaration: no Writer trigger holds (tasks depend on each other, none is an independent parallel unit), so everything runs inline.
+
+## Log
+- L1 (2026-11-19, user): "hace el plan de implementacion la siguiente entrega"
+- L2 (2026-11-19, user): "ejecuta el plan de implementacion"
