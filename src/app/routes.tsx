@@ -6,6 +6,7 @@ import { StoreLayout } from './layouts/StoreLayout'
 import { RootLayout } from './RootLayout'
 import { AuthErrorPage, ErrorPage } from './routes/ErrorPage'
 import { NotFoundPage } from './routes/NotFoundPage'
+import { RequireAdmin } from './session/RequireAdmin'
 import { RequireAuth } from './session/RequireAuth'
 
 /**
@@ -139,6 +140,32 @@ export const routes: RouteObject[] = [
                         }),
                       },
                     ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      {
+        Component: RequireAuth,
+        children: [
+          {
+            Component: RequireAdmin,
+            children: [
+              {
+                path: 'admin',
+                ErrorBoundary: ErrorPage,
+                lazy: async () => ({
+                  Component: (await import('@/features/admin/shared/AdminLayout')).AdminLayout,
+                }),
+                children: [
+                  {
+                    index: true,
+                    lazy: async () => ({
+                      Component: (await import('@/features/admin/dashboard/DashboardPage'))
+                        .DashboardPage,
+                    }),
                   },
                 ],
               },

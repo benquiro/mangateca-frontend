@@ -7,6 +7,7 @@ export const GENERIC_SAVE_MESSAGE = 'No se pudo guardar. Revisa tu conexión e i
 export const GENERIC_LOAD_MESSAGE =
   'No pudimos cargar esta página. Inténtalo otra vez en unos minutos; si sigue pasando, escríbenos.'
 export const NOT_FOUND_PAGE_MESSAGE = 'No encontramos esta página'
+export const FORBIDDEN_MESSAGE = 'No tienes permiso para hacer esto.'
 
 const INVALID_CREDENTIALS =
   'El correo o la contraseña no son correctos. Revísalos e inténtalo otra vez, o crea una contraseña nueva.'
@@ -95,7 +96,7 @@ const CLASSIFICATION_NAME_IN_USE = {
 const STATUS_MESSAGES: Record<number, string> = {
   400: GENERIC_SAVE_MESSAGE,
   401: SESSION_EXPIRED_MESSAGE,
-  403: 'No tienes permiso para hacer esto.',
+  403: FORBIDDEN_MESSAGE,
   404: 'Esto ya no existe. Actualizamos la lista.',
   405: GENERIC_SAVE_MESSAGE,
   409: 'Los datos cambiaron mientras trabajabas. Recarga para ver la versión actual.',
