@@ -49,6 +49,19 @@ export function formatDate(value: string | Date) {
   return `${day} ${month} ${year}`
 }
 
+const startOfDay = (date: Date) =>
+  new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
+
+/** `hoy`, `ayer` or `2 nov.`: when something last happened, by calendar day in the visitor's time zone. */
+export function formatRecentDay(value: string | Date, now = new Date()) {
+  const date = toDate(value)
+  const days = Math.round((startOfDay(now) - startOfDay(date)) / 86_400_000)
+  if (days === 0) return 'hoy'
+  if (days === 1) return 'ayer'
+  const { day, month } = parts(date)
+  return `${day} ${month}`
+}
+
 /** `2026-12-12` → `12 de dic.` */
 export function formatDayMonth(value: string | Date) {
   const { day, month } = parts(value)

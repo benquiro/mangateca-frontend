@@ -1,8 +1,8 @@
 import { pluralize } from '@/shared/lib/format'
 import { cn } from '@/shared/lib/utils'
 
-/** Stock pill (prototype `.stock-pill`): red "Agotado" at zero, amber "3 unidades" otherwise. */
-export function StockLevelBadge({ quantity }: { quantity: number }) {
+/** Stock pill (prototype `.stock-pill`): red "Agotado" at zero, amber "3 unidades" otherwise (or `label`). */
+export function StockLevelBadge({ quantity, label }: { quantity: number; label?: string }) {
   const out = quantity <= 0
   return (
     <span
@@ -11,7 +11,7 @@ export function StockLevelBadge({ quantity }: { quantity: number }) {
         out ? 'bg-notice-error-bg text-inline-error' : 'bg-notice-warning-bg text-inline-warning',
       )}
     >
-      {out ? 'Agotado' : pluralize(quantity, 'unidad', 'unidades')}
+      {out ? 'Agotado' : (label ?? pluralize(quantity, 'unidad', 'unidades'))}
     </span>
   )
 }

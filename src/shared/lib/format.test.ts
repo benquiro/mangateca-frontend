@@ -1,4 +1,11 @@
-import { formatClp, formatClpCompact, formatDate, formatDateTime, formatDayMonth } from './format'
+import {
+  formatClp,
+  formatClpCompact,
+  formatDate,
+  formatDateTime,
+  formatDayMonth,
+  formatRecentDay,
+} from './format'
 
 describe('formatClp', () => {
   it('uses the peso sign, dot thousands and no decimals', () => {
@@ -35,5 +42,19 @@ describe('dates in Chilean Spanish', () => {
 
   it('accepts a Date', () => {
     expect(formatDate(new Date(2026, 10, 4))).toBe('4 nov. 2026')
+  })
+})
+
+describe('formatRecentDay', () => {
+  const now = new Date(2026, 10, 20, 15, 0)
+
+  it('says "hoy" and "ayer" by calendar day, not by 24-hour distance', () => {
+    expect(formatRecentDay(new Date(2026, 10, 20, 0, 5), now)).toBe('hoy')
+    expect(formatRecentDay(new Date(2026, 10, 19, 23, 59), now)).toBe('ayer')
+  })
+
+  it('falls back to the short date', () => {
+    expect(formatRecentDay(new Date(2026, 10, 2, 9, 0), now)).toBe('2 nov.')
+    expect(formatRecentDay('2026-11-21', now)).toBe('21 nov.')
   })
 })
