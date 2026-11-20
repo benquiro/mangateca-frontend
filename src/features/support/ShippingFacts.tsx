@@ -1,8 +1,10 @@
 function Fact({ term, value }: { term: string; value: string }) {
   return (
-    <div className="px-6">
+    <div className="px-3 sm:px-6">
       <dt className="text-[0.8125rem] text-muted-foreground">{term}</dt>
-      <dd className="mt-1 text-xl font-extrabold tabular-nums">{value}</dd>
+      <dd className="mt-1 text-base font-extrabold text-foreground tabular-nums sm:text-xl">
+        {value}
+      </dd>
     </div>
   )
 }

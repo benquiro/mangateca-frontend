@@ -1,4 +1,4 @@
-import { CircleHelp, FileText, RotateCcw, ShieldCheck, Truck, type LucideIcon } from 'lucide-react'
+import { CircleHelp, FileText, Undo2, Shield, Truck, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 
@@ -74,7 +74,7 @@ export const HELP_TOPICS: Record<HelpTopicId, HelpTopic> = {
   },
   returns: {
     label: 'Devoluciones',
-    icon: RotateCcw,
+    icon: Undo2,
     intro: 'Qué hacer si un producto llegó dañado, no es el que pediste o quieres devolverlo.',
     body: (
       <div>
@@ -248,7 +248,7 @@ export const HELP_TOPICS: Record<HelpTopicId, HelpTopic> = {
   },
   privacy: {
     label: 'Privacidad y cookies',
-    icon: ShieldCheck,
+    icon: Shield,
     intro: 'Qué datos usamos, para qué y cómo puedes cambiarlos.',
     updated: UPDATED,
     body: (
