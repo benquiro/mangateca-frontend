@@ -18,8 +18,18 @@ import {
   useAdminReplaceProduct,
   useReplaceProductImages,
 } from '@/shared/api/generated/endpoints/admin-products/admin-products'
+import {
+  getListProductOffersQueryKey,
+  useCreateProductOffer,
+  useDeleteProductOffer,
+  useUpdateProductOffer,
+} from '@/shared/api/generated/endpoints/admin-offers/admin-offers'
 import { useAdminListSeries } from '@/shared/api/generated/endpoints/admin-series/admin-series'
-import type { AdminProductDetailResponse, NamedResponse } from '@/shared/api/generated/model'
+import type {
+  AdminProductDetailResponse,
+  AdminProductOfferResponse,
+  NamedResponse,
+} from '@/shared/api/generated/model'
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog'
 import { SaveBar } from '@/shared/components/SaveBar'
 import { useToast } from '@/shared/hooks/useToast'
@@ -28,6 +38,7 @@ import { Alert } from '@/shared/ui/alert'
 import { Field } from '@/shared/ui/field'
 import { Input } from '@/shared/ui/input'
 import { Select } from '@/shared/ui/select'
+import { Switch } from '@/shared/ui/switch'
 import { Textarea } from '@/shared/ui/textarea'
 
 import { ImageUrlField } from '@/features/admin/shared/ImageUrlField'
@@ -37,6 +48,10 @@ import { ChoicePill } from './ChoicePill'
 import { GalleryEditor } from './GalleryEditor'
 import {
   coreOf,
+  imagesOf,
+  offerFieldsOf,
+  offerOf,
+  offerToRequest,
   PRODUCT_FIELDS,
   productSchema,
   sameValues,
@@ -44,6 +59,7 @@ import {
   toRequest,
   type ProductFormValues,
 } from './productSchema'
+import { SalePreview } from './SalePreview'
 import { StaleVersionNotice } from './StaleVersionNotice'
 
 const TYPES = [
@@ -51,6 +67,14 @@ const TYPES = [
   ['COMIC', 'Cómic'],
   ['LIBRO', 'Libro'],
 ] as const
+
+/** The offer endpoint's field names, as the form calls them. */
+const OFFER_FIELDS = {
+  startsAt: 'saleFrom',
+  endsAt: 'saleTo',
+  salePrice: 'salePrice',
+  previousPrice: 'previousPrice',
+} as const
 
 type Notice = { kind: 'invalid' } | { kind: 'stale' } | { kind: 'message'; text: string }
 
@@ -89,6 +113,8 @@ function GroupError({ id, children }: { id: string; children?: string }) {
 interface ProductFormProps {
   /** Omitted when creating: the form starts empty and ends with "Crear borrador". */
   product?: AdminProductDetailResponse
+  /** The offer being edited (the one in force, or the next one); none when the product is not on sale. */
+  offer?: AdminProductOfferResponse
   /** Tells the page whether there is something unsaved, so it can hold back Publicar and the tabs. */
   onDirtyChange?: (dirty: boolean) => void
   /** "Recargar" after a stale-version: the page fetches the product again. */
@@ -96,20 +122,24 @@ interface ProductFormProps {
 }
 
 /** The product's data (A3, "Datos"): save bar, validation as the prototype writes it, version on every save. */
-export function ProductForm({ product, onDirtyChange, onReload }: ProductFormProps) {
+export function ProductForm({ product, offer, onDirtyChange, onReload }: ProductFormProps) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const toasts = useToast()
   const create = useAdminCreateProduct()
   const replace = useAdminReplaceProduct()
   const replaceImages = useReplaceProductImages()
+  const createOffer = useCreateProductOffer()
+  const updateOffer = useUpdateProductOffer()
+  const deleteOffer = useDeleteProductOffer()
   const formElement = useRef<HTMLFormElement>(null)
   const allowLeave = useRef(false)
   const [notice, setNotice] = useState<Notice | null>(null)
   // What the API holds for this product, section by section (see `save`).
   const [server, setServer] = useState(() => ({
     detail: product,
-    values: toFormValues(product),
+    offer,
+    values: toFormValues(product, offer),
   }))
 
   const {
@@ -122,7 +152,7 @@ export function ProductForm({ product, onDirtyChange, onReload }: ProductFormPro
     formState: { errors, isDirty, isSubmitting, isSubmitted },
   } = useForm<ProductFormValues>({
     resolver: zodResolver(productSchema),
-    defaultValues: toFormValues(product),
+    defaultValues: toFormValues(product, offer),
     shouldFocusError: false,
   })
   const authors = useWatch({ control, name: 'authors' })
@@ -131,6 +161,10 @@ export function ProductForm({ product, onDirtyChange, onReload }: ProductFormPro
   const coverUrl = useWatch({ control, name: 'coverUrl' })
   const images = useWatch({ control, name: 'images' })
   const title = useWatch({ control, name: 'title' })
+  const onSale = useWatch({ control, name: 'onSale' })
+  const price = useWatch({ control, name: 'price' })
+  const salePrice = useWatch({ control, name: 'salePrice' })
+  const previousPrice = useWatch({ control, name: 'previousPrice' })
 
   const publishers = useAdminListPublishers({ size: 100 })
   const series = useAdminListSeries({ size: 100 })
@@ -168,11 +202,21 @@ export function ProductForm({ product, onDirtyChange, onReload }: ProductFormPro
     if (type === 'stale-version') setNotice({ kind: 'stale' })
     else if (type === 'isbn-already-in-use') fieldProblem('isbn', error)
     else if (type === 'volume-already-in-use') fieldProblem('volumeNumber', error)
+    else if (type === 'offer-overlap') fieldProblem('saleTo', error)
     else {
       // The API names its own fields: authorIds and genreIds are `authors` and `genreIds` here.
       const authorsMessage = fieldMessages(error).authorIds
       if (authorsMessage) setError('authors', { message: authorsMessage })
-      if (applyApiErrors(setError, error, PRODUCT_FIELDS) || authorsMessage) {
+      // The offer endpoint names its own fields too (`startsAt` is "Desde").
+      const offerMessages = fieldMessages(error)
+      let offerApplied = false
+      for (const [api, field] of Object.entries(OFFER_FIELDS)) {
+        if (Object.hasOwn(offerMessages, api)) {
+          setError(field, { message: offerMessages[api] })
+          offerApplied = true
+        }
+      }
+      if (applyApiErrors(setError, error, PRODUCT_FIELDS) || authorsMessage || offerApplied) {
         setNotice({ kind: 'invalid' })
         focusFirstInvalid()
       } else {
@@ -199,7 +243,12 @@ export function ProductForm({ product, onDirtyChange, onReload }: ProductFormPro
             })
           : await create.mutateAsync({ data: toRequest(values, 0) })
         created = !current.detail
-        current = { detail, values: { ...values, images: current.values.images } }
+        current = {
+          ...current,
+          detail,
+          // The sections that are still to save keep their old values.
+          values: { ...values, ...imagesOf(current.values), ...offerFieldsOf(current.values) },
+        }
         setServer(current)
         reset(current.values, { keepValues: true })
       }
@@ -209,17 +258,38 @@ export function ProductForm({ product, onDirtyChange, onReload }: ProductFormPro
           data: { images: values.images },
         })
         current = {
+          ...current,
           detail: { ...current.detail, images: values.images },
           values: { ...current.values, images: values.images },
         }
         setServer(current)
         reset(current.values, { keepValues: true })
       }
+      if (!sameValues(offerOf(values), offerOf(current.values))) {
+        const id = current.detail?.id ?? ''
+        let offerSaved: AdminProductOfferResponse | undefined
+        if (values.onSale) {
+          const data = offerToRequest(values)
+          offerSaved = current.offer
+            ? await updateOffer.mutateAsync({ id, offerId: current.offer.id ?? '', data })
+            : await createOffer.mutateAsync({ id, data })
+        } else if (current.offer) {
+          await deleteOffer.mutateAsync({ id, offerId: current.offer.id ?? '' })
+        }
+        current = {
+          ...current,
+          offer: offerSaved,
+          values: { ...current.values, ...offerFieldsOf(values) },
+        }
+        setServer(current)
+        reset(current.values, { keepValues: true })
+        void queryClient.invalidateQueries({ queryKey: getListProductOffersQueryKey(id) })
+      }
     } catch (error) {
       if (created) {
         // The draft exists but this page cannot retry the creation: continue on its own page.
         toasts.message(
-          'Creamos el borrador, pero no se guardaron las imágenes. Añádelas desde el producto',
+          'Creamos el borrador, pero no se guardaron las imágenes o la oferta. Añádelas desde el producto',
         )
         leave(`/admin/products/${current.detail?.id}`)
       } else {
@@ -231,7 +301,7 @@ export function ProductForm({ product, onDirtyChange, onReload }: ProductFormPro
     queryClient.setQueryData(getAdminGetProductQueryKey(detail.id ?? ''), detail)
     void queryClient.invalidateQueries({ queryKey: getAdminListProductsQueryKey() })
     if (product) {
-      reset(toFormValues(detail))
+      reset(toFormValues(detail, current.offer))
       toasts.message('Guardamos los cambios')
     } else {
       toasts.message('Creamos el borrador. Suma su stock y publícalo cuando esté listo')
@@ -493,6 +563,77 @@ export function ProductForm({ product, onDirtyChange, onReload }: ProductFormPro
                   />
                 )}
               </Field>
+              <Switch
+                label="En oferta"
+                checked={onSale}
+                {...register('onSale', {
+                  onChange: (event) => {
+                    // The price it had until now is the one shown struck through.
+                    if (event.target.checked && !previousPrice) {
+                      setValue('previousPrice', price, { shouldDirty: true })
+                    }
+                  },
+                })}
+              />
+              {onSale && (
+                <div className="space-y-4">
+                  <div className="grid grid-cols-2 gap-3">
+                    <Field label="Precio de oferta" error={errors.salePrice?.message}>
+                      {(c) => (
+                        <Input
+                          {...c}
+                          type="number"
+                          min={1}
+                          inputMode="numeric"
+                          prefix="$"
+                          className="ps-7 tabular-nums"
+                          {...register('salePrice')}
+                        />
+                      )}
+                    </Field>
+                    <Field
+                      label="Precio anterior"
+                      hint="Se muestra tachado."
+                      error={errors.previousPrice?.message}
+                    >
+                      {(c) => (
+                        <Input
+                          {...c}
+                          type="number"
+                          min={1}
+                          inputMode="numeric"
+                          prefix="$"
+                          className="ps-7 tabular-nums"
+                          {...register('previousPrice')}
+                        />
+                      )}
+                    </Field>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <Field label="Desde" error={errors.saleFrom?.message}>
+                      {(c) => (
+                        <Input
+                          {...c}
+                          type="date"
+                          className="tabular-nums"
+                          {...register('saleFrom')}
+                        />
+                      )}
+                    </Field>
+                    <Field label="Hasta" error={errors.saleTo?.message}>
+                      {(c) => (
+                        <Input
+                          {...c}
+                          type="date"
+                          className="tabular-nums"
+                          {...register('saleTo')}
+                        />
+                      )}
+                    </Field>
+                  </div>
+                  <SalePreview price={Number(salePrice)} previousPrice={Number(previousPrice)} />
+                </div>
+              )}
             </Panel>
           </div>
         </div>

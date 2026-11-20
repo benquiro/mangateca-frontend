@@ -2,6 +2,8 @@ import { z } from 'zod'
 
 import type {
   AdminProductDetailResponse,
+  AdminProductOfferRequest,
+  AdminProductOfferResponse,
   AdminProductRequest,
   AdminProductRequestType,
 } from '@/shared/api/generated/model'
@@ -74,16 +76,36 @@ export const productSchema = z
     images: z
       .array(z.object({ url: z.string(), altText: z.string() }))
       .max(10, 'Puedes añadir hasta 10 imágenes.'),
+    onSale: z.boolean(),
+    salePrice: z.string(),
+    previousPrice: z.string(),
+    saleFrom: z.string(),
+    saleTo: z.string(),
   })
   .check((context) => {
     const { seriesId, volumeNumber } = context.value
+    const problem = (path: string, message: string, input: unknown) =>
+      context.issues.push({ code: 'custom', input, path: [path], message })
     if (seriesId && !(Number(volumeNumber) > 0)) {
-      context.issues.push({
-        code: 'custom',
-        input: volumeNumber,
-        path: ['volumeNumber'],
-        message: 'Escribe un número de volumen mayor que 0.',
-      })
+      problem('volumeNumber', 'Escribe un número de volumen mayor que 0.', volumeNumber)
+    }
+    const sale = context.value
+    if (sale.onSale) {
+      if (!(Number(sale.salePrice) > 0)) {
+        problem('salePrice', 'Escribe el precio de oferta.', sale.salePrice)
+      }
+      if (!(Number(sale.previousPrice) > Number(sale.salePrice))) {
+        problem(
+          'previousPrice',
+          'El precio anterior tiene que ser mayor que el de oferta.',
+          sale.previousPrice,
+        )
+      }
+      if (!sale.saleFrom) problem('saleFrom', 'Elige desde cuándo está en oferta.', sale.saleFrom)
+      if (!sale.saleTo) problem('saleTo', 'Elige hasta cuándo está en oferta.', sale.saleTo)
+      else if (sale.saleFrom && sale.saleTo <= sale.saleFrom) {
+        problem('saleTo', 'Tiene que ser posterior al inicio.', sale.saleTo)
+      }
     }
   })
 
@@ -105,7 +127,33 @@ export const PRODUCT_FIELDS = [
   'price',
 ] as const satisfies readonly (keyof ProductFormValues)[]
 
-export function toFormValues(product?: AdminProductDetailResponse): ProductFormValues {
+/** Calendar days are sent as the start of that day in the browser's time zone (Chile for the admins). */
+export function dayToInstant(day: string) {
+  const [year, month, date] = day.split('-').map(Number)
+  return new Date(year, month - 1, date).toISOString()
+}
+
+export function instantToDay(instant: string) {
+  const date = new Date(instant)
+  const pad = (value: number) => String(value).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+}
+
+/** The offer the form edits: the one in force, or else the next one to start. Finished offers are left alone. */
+export function pickOffer(offers: AdminProductOfferResponse[] | undefined) {
+  const now = Date.now()
+  return (
+    offers?.find((offer) => offer.active) ??
+    offers
+      ?.filter((offer) => offer.startsAt && new Date(offer.startsAt).getTime() > now)
+      .sort((a, b) => (a.startsAt ?? '').localeCompare(b.startsAt ?? ''))[0]
+  )
+}
+
+export function toFormValues(
+  product?: AdminProductDetailResponse,
+  offer?: AdminProductOfferResponse,
+): ProductFormValues {
   return {
     title: product?.title ?? '',
     type: product?.type ?? 'MANGA',
@@ -122,6 +170,11 @@ export function toFormValues(product?: AdminProductDetailResponse): ProductFormV
     coverUrl: product?.coverUrl ?? '',
     price: product?.price == null ? '' : String(product.price),
     images: (product?.images ?? []).map(({ url = '', altText = '' }) => ({ url, altText })),
+    onSale: Boolean(offer),
+    salePrice: offer?.salePrice == null ? '' : String(offer.salePrice),
+    previousPrice: offer?.previousPrice == null ? '' : String(offer.previousPrice),
+    saleFrom: offer?.startsAt ? instantToDay(offer.startsAt) : '',
+    saleTo: offer?.endsAt ? instantToDay(offer.endsAt) : '',
   }
 }
 
@@ -148,10 +201,43 @@ export function toRequest(values: ProductFormValues, version: number): AdminProd
   }
 }
 
-/** Everything but the gallery: the part that `PUT /admin/products/{id}` saves. */
+export function offerToRequest(values: ProductFormValues): AdminProductOfferRequest {
+  return {
+    salePrice: Number(values.salePrice),
+    previousPrice: Number(values.previousPrice),
+    startsAt: dayToInstant(values.saleFrom),
+    endsAt: dayToInstant(values.saleTo),
+  }
+}
+
+export const imagesOf = (values: ProductFormValues) => ({ images: values.images })
+
+export const offerFieldsOf = ({
+  onSale,
+  salePrice,
+  previousPrice,
+  saleFrom,
+  saleTo,
+}: ProductFormValues) => ({ onSale, salePrice, previousPrice, saleFrom, saleTo })
+
+/** The offer part of the form; with the switch off, whatever was typed in it does not count. */
+export function offerOf(values: ProductFormValues) {
+  return values.onSale ? offerFieldsOf(values) : { onSale: false }
+}
+
+/** What `PUT /admin/products/{id}` saves: everything but the gallery and the offer, which have their own calls. */
 export function coreOf(values: ProductFormValues) {
   const core: Partial<ProductFormValues> = { ...values }
-  delete core.images
+  for (const key of [
+    'images',
+    'onSale',
+    'salePrice',
+    'previousPrice',
+    'saleFrom',
+    'saleTo',
+  ] as const) {
+    delete core[key]
+  }
   return core
 }
 

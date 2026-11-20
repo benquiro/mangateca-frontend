@@ -37,3 +37,8 @@ export function adminCounters({ paid = 8, returns = 2, messages = 3 } = {}) {
   )
   return requests
 }
+
+/** `GET /admin/products/{id}/offers`: the offers the product form reads; none by default. */
+export function productOffers(offers: unknown[] = []) {
+  server.use(http.get('/api/v1/admin/products/:id/offers', () => HttpResponse.json(offers)))
+}

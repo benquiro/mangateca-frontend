@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 
 import { routes } from '@/app/routes'
-import { adminCounters } from '@/test/admin'
+import { adminCounters, productOffers } from '@/test/admin'
 import { ADMIN, problem, renderRoutes, signedIn } from '@/test/render'
 import { server } from '@/test/server'
 
@@ -65,6 +65,7 @@ function productApi(initial: Record<string, unknown> = {}) {
 async function renderDetail(route = '/admin/products/p-1') {
   signedIn(ADMIN)
   adminCounters()
+  productOffers()
   server.use(
     http.get('/api/v1/admin/products', () =>
       HttpResponse.json({

@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 
 import { routes } from '@/app/routes'
-import { adminCounters } from '@/test/admin'
+import { adminCounters, productOffers } from '@/test/admin'
 import { ADMIN, problem, renderRoutes, signedIn } from '@/test/render'
 import { server } from '@/test/server'
 
@@ -94,6 +94,7 @@ function api(initial: Record<string, unknown> = {}) {
 async function renderEdit(route = '/admin/products/p-1') {
   signedIn(ADMIN)
   adminCounters()
+  productOffers()
   const router = renderRoutes(routes, route)
   const field = await screen.findByRole('textbox', { name: 'Título' })
   await waitFor(() => expect(field).toHaveValue('Frieren'))

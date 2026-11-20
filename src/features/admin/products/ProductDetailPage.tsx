@@ -13,6 +13,7 @@ import {
   useAdminDeleteProduct,
   useAdminGetProduct,
 } from '@/shared/api/generated/endpoints/admin-products/admin-products'
+import { useListProductOffers } from '@/shared/api/generated/endpoints/admin-offers/admin-offers'
 import type { AdminProductStatusRequestStatus } from '@/shared/api/generated/model'
 import { BackLink } from '@/shared/components/BackLink'
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog'
@@ -26,6 +27,7 @@ import { Skeleton } from '@/shared/ui/skeleton'
 
 import { ProductForm } from './ProductForm'
 import { StaleVersionNotice } from './StaleVersionNotice'
+import { pickOffer } from './productSchema'
 import { StatusPill } from './StatusPill'
 
 const TABS = [
@@ -42,6 +44,7 @@ export function ProductDetailPage() {
   const queryClient = useQueryClient()
   const toasts = useToast()
   const query = useAdminGetProduct(id)
+  const offers = useListProductOffers(id)
   const changeStatus = useAdminChangeProductStatus()
   const deleteProduct = useAdminDeleteProduct()
 
@@ -116,6 +119,7 @@ export function ProductDetailPage() {
     setProblem(undefined)
     setReloads((count) => count + 1)
     void query.refetch()
+    void offers.refetch()
   }
 
   function selectTab(next: typeof tab) {
@@ -232,10 +236,25 @@ export function ProductDetailPage() {
             value={tab}
             onValueChange={selectTab}
           >
-            {tab === 'data' && (
+            {tab === 'data' && offers.isPending && <Skeleton className="mt-6 h-96 rounded-2xl" />}
+            {tab === 'data' && offers.isError && (
+              <Alert
+                tone="error"
+                className="mt-6"
+                action={
+                  <Button variant="ghost" size="sm" onClick={() => void offers.refetch()}>
+                    Reintentar
+                  </Button>
+                }
+              >
+                {toUserMessage(offers.error, { intent: 'load' })}
+              </Alert>
+            )}
+            {tab === 'data' && offers.isSuccess && (
               <ProductForm
                 key={`${product.version}:${reloads}`}
                 product={product}
+                offer={pickOffer(offers.data)}
                 onDirtyChange={setDirty}
                 onReload={reload}
               />

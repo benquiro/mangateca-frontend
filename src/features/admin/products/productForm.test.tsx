@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 
 import { routes } from '@/app/routes'
-import { adminCounters } from '@/test/admin'
+import { adminCounters, productOffers } from '@/test/admin'
 import { ADMIN, problem, renderRoutes, signedIn } from '@/test/render'
 import { server } from '@/test/server'
 
@@ -91,6 +91,7 @@ function editApi(initial: Record<string, unknown> = {}) {
 async function renderForm(route: string) {
   signedIn(ADMIN)
   adminCounters()
+  productOffers()
   const router = renderRoutes(routes, route)
   await screen.findByRole('heading', { level: 1 })
   return router
