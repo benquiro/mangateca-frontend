@@ -46,9 +46,12 @@ export function Dialog({
   useEffect(() => {
     const dialog = ref.current
     if (!dialog) return
+    // React has already removed the node when this cleanup runs, so the browser cannot give the focus back itself.
+    const opener = document.activeElement
     if (!dialog.open) dialog.showModal()
     return () => {
       if (dialog.open) dialog.close()
+      if (opener instanceof HTMLElement) opener.focus()
     }
   }, [])
 
@@ -62,7 +65,7 @@ export function Dialog({
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       className={cn(
-        'm-auto w-[calc(100%-2rem)] rounded-2xl bg-card p-6 text-foreground shadow-lift backdrop:bg-foreground/40 motion-safe:animate-dialog',
+        'm-auto w-[calc(100%-2rem)] overscroll-contain rounded-2xl bg-card p-6 text-foreground shadow-lift backdrop:bg-foreground/40 motion-safe:animate-dialog',
         SIZES[size],
         className,
       )}
