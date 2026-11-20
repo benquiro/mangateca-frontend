@@ -27,6 +27,8 @@ import { Select } from '@/shared/ui/select'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { ToggleGroup } from '@/shared/ui/toggle-group'
 
+import { StatusPill } from './StatusPill'
+
 const PAGE_SIZE = 25
 const FILTER_KEYS = ['status', 'q', 'type', 'publisherId', 'onSale'] as const
 
@@ -38,12 +40,6 @@ const STATUS_OPTIONS = [
 ] as const
 
 const TYPES = { MANGA: 'Manga', COMIC: 'Cómic', LIBRO: 'Libro' } as const
-
-const STATUS_PILL = {
-  PUBLISHED: { label: 'Publicado', className: 'bg-accent text-brand-ink' },
-  DRAFT: { label: 'Borrador', className: 'bg-muted text-muted-foreground' },
-  UNPUBLISHED: { label: 'Retirado', className: 'bg-notice-warning-bg text-notice-warning' },
-} as const
 
 const SORT_COLUMNS = {
   title: { label: 'Producto', labels: ['de la A a la Z', 'de la Z a la A'] },
@@ -67,7 +63,6 @@ function StockCell({ quantity }: { quantity: number }) {
 }
 
 function ProductRow({ product }: { product: AdminProductSummaryResponse }) {
-  const status = STATUS_PILL[product.status ?? 'DRAFT']
   const offer = product.offer
   return (
     <tr className="group relative transition-colors duration-150 hover:bg-muted">
@@ -101,14 +96,7 @@ function ProductRow({ product }: { product: AdminProductSummaryResponse }) {
         <StockCell quantity={product.stockQuantity ?? 0} />
       </td>
       <td className="py-2.5 ps-8">
-        <span
-          className={cn(
-            'inline-flex h-6 items-center rounded-full px-2.5 text-xs font-bold',
-            status.className,
-          )}
-        >
-          {status.label}
-        </span>
+        <StatusPill status={product.status} />
       </td>
       <td className="py-2.5 pe-4 text-end text-muted-foreground">
         <ChevronRight
