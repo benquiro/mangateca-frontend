@@ -17,12 +17,14 @@ const totals = (amount: number, orders: number, units: number, averageTicket: nu
 interface SalesStub {
   current?: ReturnType<typeof totals>
   previous?: ReturnType<typeof totals>
+  intervals?: { start: string; end: string; orders: number; units: number; amount: number }[]
 }
 
 /** Answers `sales` by its `to` date: the current period ends on the fixed "today", the previous one earlier. */
 function salesApi({
   current = totals(1_140_000, 57, 90, 20_000),
   previous = totals(1_000_000, 38, 100, 20_000),
+  intervals = [],
 }: SalesStub = {}) {
   const requests: URLSearchParams[] = []
   server.use(
@@ -34,7 +36,7 @@ function salesApi({
         from: params.get('from'),
         to: params.get('to'),
         groupBy: params.get('groupBy'),
-        intervals: [],
+        intervals: isCurrent ? intervals : [],
         totals: isCurrent ? current : previous,
       })
     }),
@@ -153,5 +155,123 @@ describe('Panel figures', () => {
     const alert = await screen.findByRole('alert')
     expect(alert).toHaveTextContent('Revisa las fechas: "Desde" no puede ser posterior a "Hasta".')
     expect(within(alert).getByRole('button', { name: 'Reintentar' })).toBeVisible()
+  })
+})
+
+const day = (date: string, orders: number, units: number, amount: number) => ({
+  start: date,
+  end: date,
+  orders,
+  units,
+  amount,
+})
+
+describe('Panel sales chart', () => {
+  const intervals = [
+    day('2026-11-14', 2, 3, 100_000),
+    day('2026-11-15', 4, 6, 300_000),
+    day('2026-11-16', 0, 0, 0),
+  ]
+
+  it('names what it measures and offers the data as an image description', async () => {
+    salesApi({ intervals })
+    await renderDashboard()
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'Ventas por día' })).toBeVisible()
+    expect(screen.getByText('Últimos 30 días, en pesos con IVA')).toBeVisible()
+    expect(
+      screen.getByRole('img', {
+        name: 'Ventas por día, últimos 30 días. Total $1.140.000. Detalle en la tabla.',
+      }),
+    ).toBeVisible()
+  })
+
+  it('draws one column per interval with the axis in abbreviated pesos', async () => {
+    salesApi({ intervals })
+    await renderDashboard()
+
+    const columns = await screen.findAllByTestId('sales-column')
+    expect(columns).toHaveLength(3)
+    const chart = screen.getByRole('img')
+    for (const tick of ['$0', '$75 mil', '$150 mil', '$225 mil', '$300 mil']) {
+      expect(within(chart).getByText(tick)).toBeInTheDocument()
+    }
+    expect(within(columns[1]).getByTestId('sales-bar')).toHaveStyle({ height: '100%' })
+    expect(parseFloat(within(columns[0]).getByTestId('sales-bar').style.height)).toBeCloseTo(33.33, 1)
+  })
+
+  it('shows the day, the sales and the orders and units of a column while hovering it', async () => {
+    salesApi({ intervals })
+    await renderDashboard()
+    const columns = await screen.findAllByTestId('sales-column')
+
+    await userEvent.hover(columns[1])
+
+    expect(screen.getByText(/domingo,? 15 de noviembre/)).toBeVisible()
+    expect(screen.getByText('$300.000')).toBeVisible()
+    expect(screen.getByText('4 pedidos · 6 unidades')).toBeVisible()
+
+    await userEvent.unhover(columns[1])
+
+    expect(screen.queryByText('4 pedidos · 6 unidades')).not.toBeInTheDocument()
+  })
+
+  it('groups by month when the twelve months are chosen', async () => {
+    salesApi({
+      intervals: [
+        { start: '2026-10-01', end: '2026-10-31', orders: 10, units: 12, amount: 500_000 },
+        { start: '2026-11-01', end: '2026-11-16', orders: 5, units: 7, amount: 640_000 },
+      ],
+    })
+    await renderDashboard()
+
+    await userEvent.click(screen.getByRole('button', { name: '12 meses' }))
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'Ventas por mes' })).toBeVisible()
+    expect(screen.getByText('Últimos 12 meses, en pesos con IVA')).toBeVisible()
+    const chart = screen.getByRole('img')
+    expect(within(chart).getByText('oct')).toBeInTheDocument()
+    expect(within(chart).getByText('nov')).toBeInTheDocument()
+  })
+
+  it('swaps the chart for a table, newest first, and back', async () => {
+    salesApi({ intervals })
+    await renderDashboard()
+    await screen.findAllByTestId('sales-column')
+
+    const toggle = screen.getByRole('button', { name: 'Ver como tabla' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await userEvent.click(toggle)
+
+    expect(screen.queryByRole('img')).not.toBeInTheDocument()
+    const table = screen.getByRole('table', { name: 'Ventas por día' })
+    expect(
+      within(table)
+        .getAllByRole('columnheader')
+        .map((th) => th.textContent),
+    ).toEqual(['Día', 'Pedidos', 'Unidades', 'Ventas'])
+    const rows = within(table).getAllByRole('row').slice(1)
+    expect(rows).toHaveLength(3)
+    expect(rows[0]).toHaveTextContent(/lunes,? 16 de noviembre/)
+    expect(rows[1]).toHaveTextContent(/domingo,? 15 de noviembre.*4.*6.*\$300\.000/)
+    expect(screen.getByRole('button', { name: 'Ver gráfico' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'Ver gráfico' }))
+
+    expect(screen.getByRole('img')).toBeVisible()
+  })
+
+  it('says so when the period had no sales instead of drawing empty columns', async () => {
+    salesApi({
+      current: totals(0, 0, 0, 0),
+      intervals: [day('2026-11-16', 0, 0, 0)],
+    })
+    await renderDashboard()
+
+    expect(await screen.findByText('Sin ventas en este periodo.')).toBeVisible()
+    expect(screen.queryByRole('img')).not.toBeInTheDocument()
   })
 })

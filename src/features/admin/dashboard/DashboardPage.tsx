@@ -17,6 +17,7 @@ import {
   periodRanges,
   type PeriodKey,
 } from './periods'
+import { SalesChart } from './SalesChart'
 
 const today = new Intl.DateTimeFormat('es-CL', { weekday: 'long', day: 'numeric', month: 'long' })
 
@@ -91,6 +92,14 @@ export function DashboardPage() {
             />
           ))}
       </section>
+
+      {sales.isPending && <Skeleton className="mt-4 h-[22rem] rounded-2xl" />}
+      {sales.isSuccess && (
+        <SalesChart
+          report={sales.data}
+          periodLabel={PERIOD_OPTIONS.find((option) => option.value === period)!.label}
+        />
+      )}
     </>
   )
 }
