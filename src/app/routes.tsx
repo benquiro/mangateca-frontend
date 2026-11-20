@@ -200,6 +200,14 @@ export const routes: RouteObject[] = [
                     }),
                   },
                   {
+                    path: 'classifications',
+                    lazy: async () => ({
+                      Component: (
+                        await import('@/features/admin/classifications/ClassificationsPage')
+                      ).ClassificationsPage,
+                    }),
+                  },
+                  {
                     path: 'products',
                     lazy: async () => ({
                       Component: (await import('@/features/admin/products/ProductsPage'))
