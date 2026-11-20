@@ -131,6 +131,13 @@ const units = () => screen.getByRole('spinbutton', { name: 'Unidades' })
 const apply = () => screen.getByRole('button', { name: 'Aplicar ajuste' })
 
 describe('A3 · Pestaña Stock', () => {
+  it('keeps its own heading and has no "Cancelar" in the tab (only the Inventory dialog has one)', async () => {
+    stockApi()
+    await renderStock()
+    expect(await screen.findByRole('heading', { name: 'Ajustar stock' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Cancelar' })).not.toBeInTheDocument()
+  })
+
   it('opens on the Stock tab when the URL says ?tab=stock (the Inventory link)', async () => {
     stockApi()
     signedIn(ADMIN)

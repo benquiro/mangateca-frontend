@@ -1,5 +1,6 @@
 import { keepPreviousData } from '@tanstack/react-query'
 import { BookOpen } from 'lucide-react'
+import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 
 import { toUserMessage } from '@/shared/api/errors'
@@ -18,6 +19,7 @@ import { ToggleGroup } from '@/shared/ui/toggle-group'
 
 import { StatusPill } from '../products/StatusPill'
 import { StockLevelBadge } from '../shared/StockLevelBadge'
+import { AdjustStockDialog } from './AdjustStockDialog'
 
 const PAGE_SIZE = 25
 
@@ -46,6 +48,7 @@ export function InventoryPage() {
   const status = STATUS_OPTIONS.find((option) => option.value === params.get('status'))?.value ?? ''
   const page = Math.max(1, Number(params.get('page')) || 1)
   const filtered = onlyLow || status !== ''
+  const [adjusting, setAdjusting] = useState<{ id: string; title: string }>()
 
   /** A new filter starts again from page one unless the patch sets the page. */
   const change = (patch: Record<string, string | undefined>) =>
@@ -193,6 +196,9 @@ export function InventoryPage() {
                       <th scope="col" className="py-2.5 pe-5 text-end font-semibold">
                         Unidades
                       </th>
+                      <th scope="col" className="w-32 py-2.5 pe-5">
+                        <span className="sr-only">Acciones</span>
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y">
@@ -235,6 +241,18 @@ export function InventoryPage() {
                             </span>
                           </span>
                         </td>
+                        <td className="py-2.5 pe-5 text-end">
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            aria-label={`Ajustar ${row.title}`}
+                            onClick={() =>
+                              setAdjusting({ id: row.productId ?? '', title: row.title ?? '' })
+                            }
+                          >
+                            Ajustar
+                          </Button>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -249,6 +267,14 @@ export function InventoryPage() {
             </>
           ))}
       </section>
+
+      {adjusting && (
+        <AdjustStockDialog
+          productId={adjusting.id}
+          title={adjusting.title}
+          onClose={() => setAdjusting(undefined)}
+        />
+      )}
     </>
   )
 }

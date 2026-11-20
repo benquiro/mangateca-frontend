@@ -3,9 +3,11 @@ import { useRef, useState, type FormEvent } from 'react'
 
 import { isApiError } from '@/shared/api/api-error'
 import { fieldMessages, toUserMessage } from '@/shared/api/errors'
+import { getAdminGetLowStockReportQueryKey } from '@/shared/api/generated/endpoints/admin-dashboard/admin-dashboard'
 import { getAdminListProductsQueryKey } from '@/shared/api/generated/endpoints/admin-products/admin-products'
 import {
   getGetStockQueryKey,
+  getListStockLevelsQueryKey,
   getListStockMovementsQueryKey,
   useCreateStockMovement,
 } from '@/shared/api/generated/endpoints/admin-stock/admin-stock'
@@ -43,10 +45,21 @@ interface StockAdjustFormProps {
   onReload: () => void
   /** The adjustment was applied (the history goes back to its first page). */
   onApplied?: () => void
+  /** Adds "Cancelar" beside the submit button (the Inventory dialog). */
+  onCancel?: () => void
+  /** Inside a dialog that already has a title: no heading, no top border. */
+  embedded?: boolean
 }
 
 /** "Ajustar stock": reason, units, note and a preview of what is left. Shared by the product's Stock tab and the Inventory dialog. */
-export function StockAdjustForm({ productId, stock, onReload, onApplied }: StockAdjustFormProps) {
+export function StockAdjustForm({
+  productId,
+  stock,
+  onReload,
+  onApplied,
+  onCancel,
+  embedded,
+}: StockAdjustFormProps) {
   const queryClient = useQueryClient()
   const toasts = useToast()
   const adjust = useCreateStockMovement()
@@ -111,6 +124,9 @@ export function StockAdjustForm({ productId, stock, onReload, onApplied }: Stock
             queryClient.invalidateQueries({ queryKey: getGetStockQueryKey(productId) }),
             queryClient.invalidateQueries({ queryKey: getListStockMovementsQueryKey(productId) }),
             queryClient.invalidateQueries({ queryKey: getAdminListProductsQueryKey() }),
+            // The Inventory table and the figures (also on the Panel) show this stock too.
+            queryClient.invalidateQueries({ queryKey: getListStockLevelsQueryKey() }),
+            queryClient.invalidateQueries({ queryKey: getAdminGetLowStockReportQueryKey() }),
           ])
           toasts.message(
             `Stock actualizado: ${pluralize(quantity + direction * count, 'unidad', 'unidades')}`,
@@ -136,8 +152,8 @@ export function StockAdjustForm({ productId, stock, onReload, onApplied }: Stock
   }
 
   return (
-    <form noValidate onSubmit={onSubmit} className="mt-6 border-t pt-5">
-      <h3 className="text-sm font-bold">Ajustar stock</h3>
+    <form noValidate onSubmit={onSubmit} className={cn(!embedded && 'mt-6 border-t pt-5')}>
+      {!embedded && <h3 className="text-sm font-bold">Ajustar stock</h3>}
       {notice && (
         <Alert
           tone="error"
@@ -240,15 +256,16 @@ export function StockAdjustForm({ productId, stock, onReload, onApplied }: Stock
           />
         )}
       </Field>
-      <Button
-        type="submit"
-        fullWidth
-        className="mt-5"
-        busy={adjust.isPending}
-        busyLabel="Aplicando…"
-      >
-        Aplicar ajuste
-      </Button>
+      <div className={cn('mt-5', onCancel && 'flex justify-end gap-2')}>
+        {onCancel && (
+          <Button type="button" variant="secondary" onClick={onCancel}>
+            Cancelar
+          </Button>
+        )}
+        <Button type="submit" fullWidth={!onCancel} busy={adjust.isPending} busyLabel="Aplicando…">
+          Aplicar ajuste
+        </Button>
+      </div>
     </form>
   )
 }
