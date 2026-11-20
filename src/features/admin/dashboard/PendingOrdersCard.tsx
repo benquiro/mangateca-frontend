@@ -38,7 +38,10 @@ export function PendingOrdersCard() {
             </thead>
             <tbody>
               {paid.map((order) => (
-                <tr key={order.id} className="border-t transition-colors duration-150 hover:bg-muted">
+                <tr
+                  key={order.id}
+                  className="border-t transition-colors duration-150 hover:bg-muted"
+                >
                   <td className="py-3 ps-5">
                     <Link
                       to={`/admin/orders/${order.id}`}

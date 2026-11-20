@@ -21,7 +21,9 @@ export function WaitingFlag({ since, label, now }: { since: string; label: strin
   return (
     <span
       className={cn(
-        late ? 'inline-flex items-center gap-1 font-semibold text-warning' : 'text-muted-foreground',
+        late
+          ? 'inline-flex items-center gap-1 font-semibold text-warning'
+          : 'text-muted-foreground',
       )}
     >
       {late && <Clock aria-hidden="true" className="size-3.5" />}

@@ -98,12 +98,7 @@ export function DashboardPage() {
       </section>
 
       {sales.isPending && <Skeleton className="mt-4 h-[22rem] rounded-2xl" />}
-      {sales.isSuccess && (
-        <SalesChart
-          report={sales.data}
-          periodLabel={periodLabel}
-        />
-      )}
+      {sales.isSuccess && <SalesChart report={sales.data} periodLabel={periodLabel} />}
 
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <PendingOrdersCard />

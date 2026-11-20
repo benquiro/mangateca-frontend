@@ -71,6 +71,9 @@ export const productSchema = z
         'Escribe la dirección de la portada; tiene que empezar por https://.',
       ),
     price: positive('Escribe un precio mayor que 0.'),
+    images: z
+      .array(z.object({ url: z.string(), altText: z.string() }))
+      .max(10, 'Puedes añadir hasta 10 imágenes.'),
   })
   .check((context) => {
     const { seriesId, volumeNumber } = context.value
@@ -118,6 +121,7 @@ export function toFormValues(product?: AdminProductDetailResponse): ProductFormV
     isbn: product?.isbn ?? '',
     coverUrl: product?.coverUrl ?? '',
     price: product?.price == null ? '' : String(product.price),
+    images: (product?.images ?? []).map(({ url = '', altText = '' }) => ({ url, altText })),
   }
 }
 
@@ -142,4 +146,19 @@ export function toRequest(values: ProductFormValues, version: number): AdminProd
     price: Number(values.price),
     version,
   }
+}
+
+/** Everything but the gallery: the part that `PUT /admin/products/{id}` saves. */
+export function coreOf(values: ProductFormValues) {
+  const core: Partial<ProductFormValues> = { ...values }
+  delete core.images
+  return core
+}
+
+/** Same content, whatever the order of the keys. */
+export function sameValues(a: object, b: object) {
+  const left = a as Record<string, unknown>
+  const right = b as Record<string, unknown>
+  const keys = new Set([...Object.keys(left), ...Object.keys(right)])
+  return [...keys].every((key) => JSON.stringify(left[key]) === JSON.stringify(right[key]))
 }

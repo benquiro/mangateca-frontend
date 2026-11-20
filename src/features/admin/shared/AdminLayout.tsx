@@ -15,7 +15,11 @@ export function AdminLayout() {
         <a href="#main">Saltar al contenido</a>
       </Button>
       <AdminSidebar />
-      <main id="main" tabIndex={-1} className="min-w-0 px-5 pt-6 pb-16 outline-none sm:px-10 sm:pt-8">
+      <main
+        id="main"
+        tabIndex={-1}
+        className="min-w-0 px-5 pt-6 pb-16 outline-none sm:px-10 sm:pt-8"
+      >
         <Outlet />
       </main>
     </div>

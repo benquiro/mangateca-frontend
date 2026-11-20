@@ -16,6 +16,7 @@ import {
   getAdminListProductsQueryKey,
   useAdminCreateProduct,
   useAdminReplaceProduct,
+  useReplaceProductImages,
 } from '@/shared/api/generated/endpoints/admin-products/admin-products'
 import { useAdminListSeries } from '@/shared/api/generated/endpoints/admin-series/admin-series'
 import type { AdminProductDetailResponse, NamedResponse } from '@/shared/api/generated/model'
@@ -29,11 +30,16 @@ import { Input } from '@/shared/ui/input'
 import { Select } from '@/shared/ui/select'
 import { Textarea } from '@/shared/ui/textarea'
 
+import { ImageUrlField } from '@/features/admin/shared/ImageUrlField'
+
 import { AuthorCombobox } from './AuthorCombobox'
 import { ChoicePill } from './ChoicePill'
+import { GalleryEditor } from './GalleryEditor'
 import {
+  coreOf,
   PRODUCT_FIELDS,
   productSchema,
+  sameValues,
   toFormValues,
   toRequest,
   type ProductFormValues,
@@ -96,9 +102,15 @@ export function ProductForm({ product, onDirtyChange, onReload }: ProductFormPro
   const toasts = useToast()
   const create = useAdminCreateProduct()
   const replace = useAdminReplaceProduct()
+  const replaceImages = useReplaceProductImages()
   const formElement = useRef<HTMLFormElement>(null)
   const allowLeave = useRef(false)
   const [notice, setNotice] = useState<Notice | null>(null)
+  // What the API holds for this product, section by section (see `save`).
+  const [server, setServer] = useState(() => ({
+    detail: product,
+    values: toFormValues(product),
+  }))
 
   const {
     register,
@@ -116,6 +128,9 @@ export function ProductForm({ product, onDirtyChange, onReload }: ProductFormPro
   const authors = useWatch({ control, name: 'authors' })
   const genreIds = useWatch({ control, name: 'genreIds' })
   const seriesId = useWatch({ control, name: 'seriesId' })
+  const coverUrl = useWatch({ control, name: 'coverUrl' })
+  const images = useWatch({ control, name: 'images' })
+  const title = useWatch({ control, name: 'title' })
 
   const publishers = useAdminListPublishers({ size: 100 })
   const series = useAdminListSeries({ size: 100 })
@@ -166,39 +181,78 @@ export function ProductForm({ product, onDirtyChange, onReload }: ProductFormPro
     }
   }
 
-  // Built in the handler, not during render: it writes `allowLeave`.
-  const onSubmit = (event: FormEvent<HTMLFormElement>) =>
-    handleSubmit(
-      async (values) => {
-        setNotice(null)
-        try {
-          if (product) {
-            const saved = await replace.mutateAsync({
-              id: product.id ?? '',
-              data: toRequest(values, product.version ?? 0),
+  /**
+   * Saves by sections, product first and then the gallery, each only if it changed. A section that
+   * saved stays saved even when the next one fails: `server` remembers what the API has, so the
+   * next save resends only what is left, and the form keeps what was typed.
+   */
+  async function save(values: ProductFormValues) {
+    setNotice(null)
+    let current = server
+    let created = false
+    try {
+      if (!current.detail || !sameValues(coreOf(values), coreOf(current.values))) {
+        const detail = current.detail
+          ? await replace.mutateAsync({
+              id: current.detail.id ?? '',
+              data: toRequest(values, current.detail.version ?? 0),
             })
-            queryClient.setQueryData(getAdminGetProductQueryKey(product.id ?? ''), saved)
-            toasts.message('Guardamos los cambios')
-          } else {
-            const created = await create.mutateAsync({ data: toRequest(values, 0) })
-            queryClient.setQueryData(getAdminGetProductQueryKey(created.id ?? ''), created)
-            toasts.message('Creamos el borrador. Suma su stock y publícalo cuando esté listo')
-            allowLeave.current = true
-            void navigate(`/admin/products/${created.id}`, { replace: true })
-          }
-          void queryClient.invalidateQueries({ queryKey: getAdminListProductsQueryKey() })
-        } catch (error) {
-          fail(error)
+          : await create.mutateAsync({ data: toRequest(values, 0) })
+        created = !current.detail
+        current = { detail, values: { ...values, images: current.values.images } }
+        setServer(current)
+        reset(current.values, { keepValues: true })
+      }
+      if (!sameValues(values.images, current.values.images)) {
+        await replaceImages.mutateAsync({
+          id: current.detail?.id ?? '',
+          data: { images: values.images },
+        })
+        current = {
+          detail: { ...current.detail, images: values.images },
+          values: { ...current.values, images: values.images },
         }
-      },
-      () => {
-        setNotice({ kind: 'invalid' })
-        focusFirstInvalid()
-      },
-    )(event)
+        setServer(current)
+        reset(current.values, { keepValues: true })
+      }
+    } catch (error) {
+      if (created) {
+        // The draft exists but this page cannot retry the creation: continue on its own page.
+        toasts.message(
+          'Creamos el borrador, pero no se guardaron las imágenes. Añádelas desde el producto',
+        )
+        leave(`/admin/products/${current.detail?.id}`)
+      } else {
+        fail(error)
+      }
+      return
+    }
+    const detail = current.detail ?? {}
+    queryClient.setQueryData(getAdminGetProductQueryKey(detail.id ?? ''), detail)
+    void queryClient.invalidateQueries({ queryKey: getAdminListProductsQueryKey() })
+    if (product) {
+      reset(toFormValues(detail))
+      toasts.message('Guardamos los cambios')
+    } else {
+      toasts.message('Creamos el borrador. Suma su stock y publícalo cuando esté listo')
+      leave(`/admin/products/${detail.id}`)
+    }
+  }
+
+  function leave(to: string) {
+    allowLeave.current = true
+    void navigate(to, { replace: true })
+  }
+
+  // Built in the handler, not during render: `save` writes `allowLeave`.
+  const onSubmit = (event: FormEvent<HTMLFormElement>) =>
+    handleSubmit(save, () => {
+      setNotice({ kind: 'invalid' })
+      focusFirstInvalid()
+    })(event)
 
   const discard = () => {
-    reset(toFormValues(product))
+    reset(server.values)
     setNotice(null)
   }
 
@@ -405,15 +459,21 @@ export function ProductForm({ product, onDirtyChange, onReload }: ProductFormPro
 
           <div className="space-y-6">
             <Panel title="Imágenes">
-              <Field
+              <ImageUrlField
                 label="Portada"
                 hint="Dirección de la imagen, empieza por https://. Se muestra entera, sin recortar."
                 error={errors.coverUrl?.message}
-              >
-                {(c) => (
-                  <Input {...c} type="url" placeholder="https://" {...register('coverUrl')} />
-                )}
-              </Field>
+                value={coverUrl}
+                previewAlt={`Portada de ${title.trim() || 'este producto'}`}
+                inputProps={register('coverUrl')}
+              />
+              <GalleryEditor
+                value={images}
+                onChange={(next) =>
+                  setValue('images', next, { shouldDirty: true, shouldValidate: isSubmitted })
+                }
+                productName={title}
+              />
             </Panel>
             <Panel title="Precio">
               <Field

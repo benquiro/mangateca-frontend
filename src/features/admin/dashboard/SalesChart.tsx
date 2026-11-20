@@ -21,7 +21,9 @@ const asDate = (day: string) => new Date(`${day}T00:00:00`)
 /** The smallest "round" figure that contains `value`, so the axis ends on a readable number. */
 function niceMax(value: number) {
   const magnitude = 10 ** Math.floor(Math.log10(value))
-  return [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].map((step) => step * magnitude).find((m) => m >= value)!
+  return [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]
+    .map((step) => step * magnitude)
+    .find((m) => m >= value)!
 }
 
 interface SalesChartProps {
@@ -165,9 +167,7 @@ function Columns({
             className="flex-1 text-center text-[0.6875rem] whitespace-nowrap text-muted-foreground"
           >
             {(count - 1 - index) % every === 0 &&
-              (monthly ? monthShort : dayShort)
-                .format(asDate(interval.start))
-                .replace('.', '')}
+              (monthly ? monthShort : dayShort).format(asDate(interval.start)).replace('.', '')}
           </div>
         ))}
       </div>
