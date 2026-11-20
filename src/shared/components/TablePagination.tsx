@@ -19,9 +19,9 @@ export function TablePagination({ page, pageSize, total, onChange }: TablePagina
   return (
     <nav
       aria-label="Paginación"
-      className="flex items-center justify-between border-t px-5 py-3 text-[0.8125rem] text-muted-foreground"
+      className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t px-5 py-3 text-[0.8125rem] text-muted-foreground"
     >
-      <p className="tabular-nums">
+      <p className="whitespace-nowrap tabular-nums">
         {formatNumber(from)}–{formatNumber(to)} de {formatNumber(total)}
       </p>
       <div className="flex items-center gap-2">

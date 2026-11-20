@@ -263,6 +263,8 @@ export function ProductsPage() {
             </Select>
             <Checkbox
               label="En oferta"
+              // The prototype's `.chip-toggle`: a framed chip that gets a dark outline when on.
+              className="h-9 gap-2 rounded-md bg-card px-3 text-[0.8125rem] font-semibold shadow-border has-checked:shadow-[0_0_0_1.5px_var(--foreground)]"
               checked={onSale}
               onChange={(event) => change({ onSale: event.target.checked ? 'true' : undefined })}
             />
@@ -309,30 +311,38 @@ export function ProductsPage() {
                 </div>
               ) : (
                 <>
-                  <table className="w-full text-[0.8125rem]">
-                    <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
-                      <tr>
-                        <SortHeader column="title" sort={sort} onSort={change} className="ps-5" />
-                        <th scope="col" className="py-2.5 text-start font-semibold">
-                          Tipo
-                        </th>
-                        <th scope="col" className="py-2.5 text-start font-semibold">
-                          Editorial
-                        </th>
-                        <SortHeader column="price" sort={sort} onSort={change} align="end" />
-                        <SortHeader column="stock" sort={sort} onSort={change} align="end" />
-                        <SortHeader column="status" sort={sort} onSort={change} className="ps-8" />
-                        <th scope="col" className="w-12">
-                          <span className="sr-only">Abrir</span>
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y">
-                      {rows.map((product) => (
-                        <ProductRow key={product.id} product={product} />
-                      ))}
-                    </tbody>
-                  </table>
+                  {/* Narrow screens scroll the table inside its card. `relative` keeps the rows' full-row links (absolute) inside it: otherwise they widen the page. */}
+                  <div className="relative overflow-x-auto">
+                    <table className="w-full text-[0.8125rem]">
+                      <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
+                        <tr>
+                          <SortHeader column="title" sort={sort} onSort={change} className="ps-5" />
+                          <th scope="col" className="py-2.5 text-start font-semibold">
+                            Tipo
+                          </th>
+                          <th scope="col" className="py-2.5 text-start font-semibold">
+                            Editorial
+                          </th>
+                          <SortHeader column="price" sort={sort} onSort={change} align="end" />
+                          <SortHeader column="stock" sort={sort} onSort={change} align="end" />
+                          <SortHeader
+                            column="status"
+                            sort={sort}
+                            onSort={change}
+                            className="ps-8"
+                          />
+                          <th scope="col" className="w-12">
+                            <span className="sr-only">Abrir</span>
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y">
+                        {rows.map((product) => (
+                          <ProductRow key={product.id} product={product} />
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                   <TablePagination
                     page={page}
                     pageSize={PAGE_SIZE}

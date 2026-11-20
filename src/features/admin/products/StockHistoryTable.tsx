@@ -83,62 +83,64 @@ export function StockHistoryTable({
   }
   return (
     <>
-      <table aria-label="Historial" className="mt-4 w-full text-[0.8125rem]">
-        <thead className="border-y bg-muted/40 text-xs text-muted-foreground">
-          <tr>
-            <th scope="col" className="py-2.5 ps-6 text-start font-semibold">
-              Fecha
-            </th>
-            <th scope="col" className="py-2.5 text-start font-semibold">
-              Motivo
-            </th>
-            <th scope="col" className="py-2.5 text-end font-semibold">
-              Cambio
-            </th>
-            <th scope="col" className="py-2.5 text-end font-semibold">
-              Stock
-            </th>
-            <th scope="col" className="py-2.5 ps-6 pe-6 text-start font-semibold">
-              Origen
-            </th>
-          </tr>
-        </thead>
-        <tbody className="divide-y">
-          {rows.map((movement) => {
-            const delta = movement.delta ?? 0
-            return (
-              <tr key={movement.id} className="align-top">
-                <td className="py-3 ps-6 whitespace-nowrap text-muted-foreground tabular-nums">
-                  {movement.createdAt && formatDateTime(movement.createdAt)}
-                </td>
-                <td className="py-3 font-semibold">
-                  {movement.reason && REASON_LABEL[movement.reason]}
-                  {movement.note && (
-                    <span className="mt-0.5 block max-w-64 text-xs font-normal text-muted-foreground">
-                      {movement.note}
-                    </span>
-                  )}
-                </td>
-                <td
-                  className={cn(
-                    'py-3 text-end font-bold tabular-nums',
-                    delta > 0 ? 'text-trend-up' : 'text-trend-down',
-                  )}
-                >
-                  {delta > 0 ? '+' : '−'}
-                  {formatNumber(Math.abs(delta))}
-                </td>
-                <td className="py-3 text-end tabular-nums">
-                  {formatNumber(movement.quantityAfter ?? 0)}
-                </td>
-                <td className="py-3 ps-6 pe-6">
-                  <Origin movement={movement} />
-                </td>
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
+      <div className="mt-4 overflow-x-auto">
+        <table aria-label="Historial" className="w-full text-[0.8125rem]">
+          <thead className="border-y bg-muted/40 text-xs text-muted-foreground">
+            <tr>
+              <th scope="col" className="py-2.5 ps-6 text-start font-semibold">
+                Fecha
+              </th>
+              <th scope="col" className="py-2.5 text-start font-semibold">
+                Motivo
+              </th>
+              <th scope="col" className="py-2.5 text-end font-semibold">
+                Cambio
+              </th>
+              <th scope="col" className="py-2.5 text-end font-semibold">
+                Stock
+              </th>
+              <th scope="col" className="py-2.5 ps-6 pe-6 text-start font-semibold">
+                Origen
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y">
+            {rows.map((movement) => {
+              const delta = movement.delta ?? 0
+              return (
+                <tr key={movement.id} className="align-top">
+                  <td className="py-3 ps-6 whitespace-nowrap text-muted-foreground tabular-nums">
+                    {movement.createdAt && formatDateTime(movement.createdAt)}
+                  </td>
+                  <td className="py-3 font-semibold">
+                    {movement.reason && REASON_LABEL[movement.reason]}
+                    {movement.note && (
+                      <span className="mt-0.5 block max-w-64 text-xs font-normal text-muted-foreground">
+                        {movement.note}
+                      </span>
+                    )}
+                  </td>
+                  <td
+                    className={cn(
+                      'py-3 text-end font-bold tabular-nums',
+                      delta > 0 ? 'text-trend-up' : 'text-trend-down',
+                    )}
+                  >
+                    {delta > 0 ? '+' : '−'}
+                    {formatNumber(Math.abs(delta))}
+                  </td>
+                  <td className="py-3 text-end tabular-nums">
+                    {formatNumber(movement.quantityAfter ?? 0)}
+                  </td>
+                  <td className="py-3 ps-6 pe-6">
+                    <Origin movement={movement} />
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
       <TablePagination page={page} pageSize={PAGE_SIZE} total={total} onChange={onPageChange} />
     </>
   )
