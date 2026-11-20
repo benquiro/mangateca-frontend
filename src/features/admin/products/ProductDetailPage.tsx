@@ -13,6 +13,7 @@ import {
   useAdminDeleteProduct,
   useAdminGetProduct,
 } from '@/shared/api/generated/endpoints/admin-products/admin-products'
+import { useGetStock } from '@/shared/api/generated/endpoints/admin-stock/admin-stock'
 import { useListProductOffers } from '@/shared/api/generated/endpoints/admin-offers/admin-offers'
 import type { AdminProductStatusRequestStatus } from '@/shared/api/generated/model'
 import { BackLink } from '@/shared/components/BackLink'
@@ -20,20 +21,19 @@ import { ConfirmDialog } from '@/shared/components/ConfirmDialog'
 import { Tabs } from '@/shared/components/Tabs'
 import { ProductCover } from '@/shared/domain/product/ProductCover'
 import { useToast } from '@/shared/hooks/useToast'
-import { formatDate } from '@/shared/lib/format'
+import { formatDate, formatNumber } from '@/shared/lib/format'
+import { cn } from '@/shared/lib/utils'
 import { Alert } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { Skeleton } from '@/shared/ui/skeleton'
 
 import { ProductForm } from './ProductForm'
 import { StaleVersionNotice } from './StaleVersionNotice'
+import { StockTab } from './StockTab'
 import { pickOffer } from './productSchema'
 import { StatusPill } from './StatusPill'
 
-const TABS = [
-  { value: 'data', label: 'Datos' },
-  { value: 'stock', label: 'Stock' },
-] as const
+type TabValue = 'data' | 'stock'
 
 type Confirming = 'withdraw' | 'delete' | null
 
@@ -45,10 +45,11 @@ export function ProductDetailPage() {
   const toasts = useToast()
   const query = useAdminGetProduct(id)
   const offers = useListProductOffers(id)
+  const stock = useGetStock(id)
   const changeStatus = useAdminChangeProductStatus()
   const deleteProduct = useAdminDeleteProduct()
 
-  const [tab, setTab] = useState<(typeof TABS)[number]['value']>('data')
+  const [tab, setTab] = useState<TabValue>('data')
   // Unsaved edits in the form hold back Publicar, Retirar and the tabs until they are saved or discarded.
   const [dirty, setDirty] = useState(false)
   const [reloads, setReloads] = useState(0)
@@ -61,6 +62,32 @@ export function ProductDetailPage() {
 
   const product = query.data
   const name = product ? `${product.title ?? ''} ${product.volumeNumber ?? ''}`.trim() : ''
+
+  const stockQuantity = stock.data?.quantity
+  const tabs = [
+    { value: 'data', label: 'Datos' },
+    {
+      value: 'stock',
+      label: (
+        <>
+          Stock
+          {stockQuantity !== undefined && (
+            <>
+              {' '}
+              <span
+                className={cn(
+                  'rounded-full bg-muted px-1.5 text-xs font-bold tabular-nums',
+                  stockQuantity === 0 && 'text-inline-error',
+                )}
+              >
+                {formatNumber(stockQuantity)}
+              </span>
+            </>
+          )}
+        </>
+      ),
+    },
+  ] as const
 
   const closeDialog = () => {
     setConfirming(null)
@@ -122,7 +149,7 @@ export function ProductDetailPage() {
     void offers.refetch()
   }
 
-  function selectTab(next: typeof tab) {
+  function selectTab(next: TabValue) {
     if (dirty && next !== tab)
       toasts.message('Guarda o descarta los cambios antes de cambiar de pestaña')
     else setTab(next)
@@ -232,7 +259,7 @@ export function ProductDetailPage() {
             className="mt-6"
             aria-label="Secciones del producto"
             idPrefix="product"
-            tabs={TABS}
+            tabs={tabs}
             value={tab}
             onValueChange={selectTab}
           >
@@ -259,6 +286,7 @@ export function ProductDetailPage() {
                 onReload={reload}
               />
             )}
+            {tab === 'stock' && <StockTab productId={id} />}
           </Tabs>
         </>
       )}
