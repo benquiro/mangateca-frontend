@@ -7,7 +7,7 @@ export function StockLevelBadge({ quantity, label }: { quantity: number; label?:
   return (
     <span
       className={cn(
-        'inline-flex h-6 shrink-0 items-center rounded-full px-2 text-xs font-bold tabular-nums',
+        'inline-flex h-6 shrink-0 items-center rounded-full px-2 text-xs font-bold whitespace-nowrap tabular-nums',
         out ? 'bg-notice-error-bg text-inline-error' : 'bg-notice-warning-bg text-inline-warning',
       )}
     >

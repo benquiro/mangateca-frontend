@@ -85,6 +85,7 @@ async function renderInventory(route = '/admin/inventory') {
 }
 
 const last = (requests: URLSearchParams[]) => requests[requests.length - 1]
+const cell = (row: HTMLElement, index: number) => within(row).getAllByRole('cell')[index]
 
 describe('A4 · Inventario', () => {
   it('shows the three figures of the report', async () => {
@@ -113,25 +114,53 @@ describe('A4 · Inventario', () => {
       'href',
       '/admin/products/p-1?tab=stock',
     )
-    expect(within(first).getByText('Publicado')).toBeInTheDocument()
-    expect(within(first).getByText('hoy')).toBeInTheDocument()
+    expect(cell(first, 1)).toHaveTextContent('Publicado')
+    expect(cell(first, 2)).toHaveTextContent('hoy')
     expect(within(first).getByText('Agotado')).toBeInTheDocument()
     expect(within(first).getByText('0')).toBeInTheDocument()
 
-    expect(within(second).getByText('Borrador')).toBeInTheDocument()
+    expect(cell(second, 1)).toHaveTextContent('Borrador')
     // No movement yet.
-    expect(within(second).getByText('—')).toBeInTheDocument()
+    expect(cell(second, 2)).toHaveTextContent('—')
 
-    expect(within(third).getByText('ayer')).toBeInTheDocument()
+    expect(cell(third, 2)).toHaveTextContent('ayer')
     expect(within(third).getByText('Stock bajo')).toBeInTheDocument()
     expect(within(third).getByText('2')).toBeInTheDocument()
 
-    expect(within(fourth).getByText('Retirado')).toBeInTheDocument()
-    expect(within(fourth).getByText('2 nov.')).toBeInTheDocument()
+    expect(cell(fourth, 1)).toHaveTextContent('Retirado')
+    expect(cell(fourth, 2)).toHaveTextContent('2 nov.')
     expect(within(fourth).getByText('23')).toBeInTheDocument()
     // Plenty of stock: no pill at all.
     expect(within(fourth).queryByText('Stock bajo')).not.toBeInTheDocument()
     expect(within(fourth).queryByText('Agotado')).not.toBeInTheDocument()
+  })
+
+  it('repeats status and last movement under the title on narrow screens, where their columns hide', async () => {
+    stockApi(() => pageOf([berserk, dandadan]))
+    await renderInventory()
+    const [first, second] = within(await screen.findByRole('table'))
+      .getAllByRole('row')
+      .slice(1)
+
+    const line = within(cell(first, 0)).getByText('Publicado').parentElement as HTMLElement
+    expect(line).toHaveClass('sm:hidden')
+    expect(within(line).getByText('hoy')).toBeInTheDocument()
+    expect(cell(first, 1)).toHaveClass('max-sm:hidden')
+    expect(cell(first, 2)).toHaveClass('max-sm:hidden')
+    // Nothing moved yet: the second line carries only the status.
+    expect(within(cell(second, 0)).queryByText('—')).not.toBeInTheDocument()
+    // "Ajustar" no longer floats over the units.
+    expect(cell(first, 4)).not.toHaveClass('max-sm:sticky')
+  })
+
+  it('announces how many results there are, again when a filter narrows them', async () => {
+    stockApi((params) => pageOf([berserk], params.has('lowStock') ? 15 : 62))
+    await renderInventory()
+
+    const count = screen.getByRole('status')
+    expect(await within(count).findByText('62 productos')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Solo stock bajo' }))
+    expect(await within(count).findByText('15 resultados')).toBeInTheDocument()
   })
 
   it('asks for the first page, 25 rows, with no filter', async () => {
@@ -198,8 +227,9 @@ describe('A4 · Inventario', () => {
     stockApi(() => pageOf([]))
     const router = await renderInventory('/admin/inventory?low=1')
 
-    expect(await screen.findByText('Ningún producto coincide')).toBeInTheDocument()
-    expect(screen.getByText('Prueba con otras palabras o quita algún filtro.')).toBeInTheDocument()
+    expect(await screen.findByText('Ningún producto con estos filtros')).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('Sin resultados')
+    expect(screen.getByText('Quita algún filtro para ver todo el stock.')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Limpiar filtros' }))
     expect(router.state.location.search).toBe('')
   })
@@ -208,6 +238,7 @@ describe('A4 · Inventario', () => {
     stockApi(() => pageOf([]))
     await renderInventory()
     expect(await screen.findByText('Aún no hay productos')).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('Sin productos')
     expect(
       screen.getByText('Crea el primero. Queda como borrador hasta que lo publiques.'),
     ).toBeInTheDocument()

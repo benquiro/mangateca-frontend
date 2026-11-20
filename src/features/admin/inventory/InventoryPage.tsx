@@ -35,6 +35,10 @@ const STATUS_OPTIONS = [
   { value: 'UNPUBLISHED', label: 'Retirados' },
 ] as const
 
+/** "hoy", "ayer" or "2 nov."; "—" when nothing has moved yet. */
+const MovedOn = ({ at }: { at: string | null | undefined }) =>
+  at ? <time dateTime={at}>{formatRecentDay(at)}</time> : '—'
+
 const retry = (onClick: () => void) => (
   <Button variant="ghost" size="sm" onClick={onClick}>
     Reintentar
@@ -74,6 +78,13 @@ export function InventoryPage() {
   const rows = stock.data?.content ?? []
   const total = stock.data?.page?.totalElements ?? 0
   const clearFilters = () => change({ low: undefined, status: undefined })
+  const summary = !stock.data
+    ? ''
+    : total === 0
+      ? filtered
+        ? 'Sin resultados'
+        : 'Sin productos'
+      : `${formatNumber(total)} ${filtered ? (total === 1 ? 'resultado' : 'resultados') : 'productos'}`
 
   return (
     <>
@@ -81,6 +92,10 @@ export function InventoryPage() {
       <h1 className="text-[1.75rem] font-extrabold tracking-tight">Inventario</h1>
       <p className="mt-1 text-sm text-muted-foreground">
         Stock de todos los productos, de menos a más unidades.
+      </p>
+      {/* The region stays mounted so a filter or a page change is announced. */}
+      <p role="status" className="sr-only">
+        {summary}
       </p>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-3">
@@ -154,9 +169,9 @@ export function InventoryPage() {
           (rows.length === 0 ? (
             filtered ? (
               <div className="px-6 py-20 text-center">
-                <h2 className="text-base font-bold">Ningún producto coincide</h2>
+                <h2 className="text-base font-bold">Ningún producto con estos filtros</h2>
                 <p className="mt-1.5 text-sm text-muted-foreground">
-                  Prueba con otras palabras o quita algún filtro.
+                  Quita algún filtro para ver todo el stock.
                 </p>
                 <Button variant="secondary" className="mt-5" onClick={clearFilters}>
                   Limpiar filtros
@@ -184,22 +199,19 @@ export function InventoryPage() {
                 <table className="w-full text-[0.8125rem]">
                   <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
                     <tr>
-                      <th scope="col" className="py-2.5 ps-5 text-start font-semibold">
+                      <th scope="col" className="py-2.5 ps-5 text-start font-semibold max-sm:ps-4">
                         Producto
                       </th>
-                      <th scope="col" className="py-2.5 text-start font-semibold">
+                      <th scope="col" className="py-2.5 text-start font-semibold max-sm:hidden">
                         Estado
                       </th>
-                      <th scope="col" className="py-2.5 text-start font-semibold">
+                      <th scope="col" className="py-2.5 text-start font-semibold max-sm:hidden">
                         Último movimiento
                       </th>
-                      <th scope="col" className="py-2.5 pe-5 text-end font-semibold">
+                      <th scope="col" className="py-2.5 pe-5 text-end font-semibold max-sm:pe-3">
                         Unidades
                       </th>
-                      <th
-                        scope="col"
-                        className="w-32 py-2.5 pe-5 max-sm:sticky max-sm:right-0 max-sm:bg-card"
-                      >
+                      <th scope="col" className="py-2.5 pe-5 max-sm:pe-3 sm:w-32">
                         <span className="sr-only">Acciones</span>
                       </th>
                     </tr>
@@ -210,28 +222,27 @@ export function InventoryPage() {
                         key={row.productId}
                         className="transition-colors duration-150 hover:bg-muted/40"
                       >
-                        <td className="py-2.5 ps-5">
+                        <td className="py-2.5 ps-5 max-sm:ps-4">
                           <Link
                             to={`/admin/products/${row.productId}?tab=stock`}
                             className="font-semibold underline-offset-4 hover:underline"
                           >
                             {row.title}
                           </Link>
+                          {/* Narrow screens have no room for two more columns: the status and the date go under the title. */}
+                          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground sm:hidden">
+                            <StatusPill status={row.status} />
+                            {row.lastMovementAt && <MovedOn at={row.lastMovementAt} />}
+                          </div>
                         </td>
-                        <td className="py-2.5">
+                        <td className="py-2.5 max-sm:hidden">
                           <StatusPill status={row.status} />
                         </td>
-                        <td className="py-2.5 text-muted-foreground">
-                          {row.lastMovementAt ? (
-                            <time dateTime={row.lastMovementAt}>
-                              {formatRecentDay(row.lastMovementAt)}
-                            </time>
-                          ) : (
-                            '—'
-                          )}
+                        <td className="py-2.5 text-muted-foreground max-sm:hidden">
+                          <MovedOn at={row.lastMovementAt} />
                         </td>
-                        <td className="py-2.5 pe-5 text-end">
-                          <span className="inline-flex items-center gap-3">
+                        <td className="py-2.5 pe-5 text-end max-sm:pe-3">
+                          <span className="inline-flex items-center gap-3 max-sm:flex-col max-sm:items-end max-sm:gap-1">
                             {(row.quantity ?? 0) <= 0 ? (
                               <StockLevelBadge quantity={0} />
                             ) : (
@@ -244,7 +255,7 @@ export function InventoryPage() {
                             </span>
                           </span>
                         </td>
-                        <td className="py-2.5 pe-5 text-end max-sm:sticky max-sm:right-0 max-sm:bg-card">
+                        <td className="py-2.5 pe-5 text-end max-sm:pe-3">
                           <Button
                             variant="secondary"
                             size="sm"
