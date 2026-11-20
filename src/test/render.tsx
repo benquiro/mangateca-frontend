@@ -58,6 +58,13 @@ export function signedIn(user: TestUser) {
     http.get('/api/v1/auth/me', () => HttpResponse.json(user)),
     // Every store page loads the cart for the header counter; a test overrides it when it matters.
     http.get('/api/v1/carts/me', () => HttpResponse.json(EMPTY_CART)),
+    // "Mi cuenta" offers the products still to review; none by default.
+    http.get('/api/v1/users/me/reviewable-products', () =>
+      HttpResponse.json({
+        content: [],
+        page: { number: 0, size: 5, totalElements: 0, totalPages: 0 },
+      }),
+    ),
     // The cart and the checkout look for an order waiting for payment; none by default.
     http.get('/api/v1/orders', () =>
       HttpResponse.json({

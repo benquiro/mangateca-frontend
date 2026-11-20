@@ -2,7 +2,9 @@ import { Link } from 'react-router'
 
 import { useSession } from '@/app/session/useSession'
 import { toUserMessage } from '@/shared/api/errors'
+import { useListReviewableProducts } from '@/shared/api/generated/endpoints/my-reviews/my-reviews'
 import { useListMyOrders } from '@/shared/api/generated/endpoints/orders/orders'
+import { ProductCover } from '@/shared/domain/product/ProductCover'
 import { EmptyState } from '@/shared/components/EmptyState'
 import { formatClp, formatDate, formatOrderRef, pluralize } from '@/shared/lib/format'
 import { Alert } from '@/shared/ui/alert'
@@ -11,10 +13,54 @@ import { Skeleton } from '@/shared/ui/skeleton'
 
 import { OrderStatusBadge } from '@/shared/domain/order/OrderStatusBadge'
 
-/**
- * T21 · `/account`: greeting and the last order. The "¿Qué te parecieron?" block (products to
- * review) arrives with the reviews, in E11.
- */
+/** Products of delivered orders still without a review; the block is left out when there are none. */
+function ToReview() {
+  const query = useListReviewableProducts({ size: 5 })
+  const products = query.data?.content ?? []
+  if (products.length === 0) return null
+  return (
+    <section aria-labelledby="to-review-title" className="mt-12">
+      <div className="flex items-baseline justify-between gap-4">
+        <h2 id="to-review-title" className="text-lg font-bold">
+          ¿Qué te parecieron?
+        </h2>
+        <Link
+          to="/account/reviews"
+          className="text-sm font-semibold text-brand-ink underline-offset-4 hover:underline"
+        >
+          Mis reseñas
+        </Link>
+      </div>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Productos de pedidos entregados que aún no reseñaste.
+      </p>
+      <ul className="mt-4 flex flex-wrap gap-5">
+        {products.map((product) => (
+          <li key={product.productId} className="w-28">
+            <Link
+              to={`/products/${product.productId}`}
+              tabIndex={-1}
+              aria-hidden="true"
+              className="block"
+            >
+              <ProductCover coverUrl={product.coverUrl} className="w-full" />
+            </Link>
+            <p className="mt-2 truncate text-[0.8125rem] font-semibold">{product.title}</p>
+            <Link
+              to={`/account/reviews?write=${product.productId}`}
+              aria-label={`Escribir reseña de ${product.title}`}
+              className="rounded-sm text-[0.8125rem] font-semibold text-brand-ink underline-offset-4 hover:underline"
+            >
+              Escribir reseña
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+/** T21 · `/account`: greeting, the last order and the products still to review. */
 export function AccountOverviewPage() {
   const { user } = useSession()
   const query = useListMyOrders({ size: 1 })
@@ -86,6 +132,7 @@ export function AccountOverviewPage() {
           )}
         </div>
       </section>
+      <ToReview />
     </>
   )
 }

@@ -8,6 +8,8 @@ import { Dialog } from '@/shared/ui/dialog'
 interface FormDialogProps {
   title: ReactNode
   description?: ReactNode
+  /** Beside the title, for example a product cover. */
+  media?: ReactNode
   size?: 'sm' | 'md' | 'lg' | 'xl'
   /** Something was written: closing asks "¿Descartar…?" first. */
   dirty: boolean
@@ -15,6 +17,8 @@ interface FormDialogProps {
   /** What is lost when closing: "¿Descartar tu {discardSubject}?". */
   discardSubject?: string
   busy?: boolean
+  /** Text of the submit button while sending. */
+  busyLabel?: string
   /** Failure of the whole form (not of one field), shown under the title. */
   error?: ReactNode
   onSubmit: (event: FormEvent<HTMLFormElement>) => void
@@ -30,11 +34,13 @@ interface FormDialogProps {
 export function FormDialog({
   title,
   description,
+  media,
   size,
   dirty,
   submitLabel,
   discardSubject = 'mensaje',
   busy = false,
+  busyLabel = 'Enviando…',
   error,
   onSubmit,
   onClose,
@@ -51,6 +57,7 @@ export function FormDialog({
       size={size}
       title={title}
       description={description}
+      media={media}
       onCancel={() => requestClose(onClose)}
     >
       <form onSubmit={onSubmit} noValidate>
@@ -81,7 +88,7 @@ export function FormDialog({
               <Button type="button" variant="ghost" onClick={() => requestClose(onClose)}>
                 Cancelar
               </Button>
-              <Button type="submit" busy={busy} busyLabel="Enviando…">
+              <Button type="submit" busy={busy} busyLabel={busyLabel}>
                 {submitLabel}
               </Button>
             </>

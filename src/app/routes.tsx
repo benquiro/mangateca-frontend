@@ -107,6 +107,31 @@ export const routes: RouteObject[] = [
                         }),
                       },
                       {
+                        path: 'account/profile',
+                        lazy: async () => ({
+                          Component: (await import('@/features/account/ProfilePage')).ProfilePage,
+                        }),
+                      },
+                      {
+                        path: 'account/addresses',
+                        lazy: async () => ({
+                          Component: (await import('@/features/account/AddressesPage'))
+                            .AddressesPage,
+                        }),
+                      },
+                      {
+                        path: 'account/wishlist',
+                        lazy: async () => ({
+                          Component: (await import('@/features/account/WishlistPage')).WishlistPage,
+                        }),
+                      },
+                      {
+                        path: 'account/reviews',
+                        lazy: async () => ({
+                          Component: (await import('@/features/account/ReviewsPage')).ReviewsPage,
+                        }),
+                      },
+                      {
                         path: 'account/orders/:orderId',
                         lazy: async () => ({
                           Component: (await import('@/features/account/OrderDetailPage'))

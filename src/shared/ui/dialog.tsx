@@ -13,6 +13,8 @@ interface DialogProps {
   size?: keyof typeof SIZES
   title: ReactNode
   description?: ReactNode
+  /** Beside the title and description, for example a product cover. */
+  media?: ReactNode
   /** Buttons row at the bottom, right-aligned. */
   footer?: ReactNode
   /**
@@ -32,6 +34,7 @@ export function Dialog({
   size = 'md',
   title,
   description,
+  media,
   footer,
   onCancel,
   children,
@@ -64,14 +67,25 @@ export function Dialog({
         className,
       )}
     >
-      <h2 id={titleId} className="text-xl font-bold">
-        {title}
-      </h2>
-      {description && (
-        <p id={descriptionId} className="mt-2 text-sm text-pretty text-muted-foreground">
-          {description}
-        </p>
-      )}
+      <div className={media ? 'flex items-center gap-4' : undefined}>
+        {media}
+        <div className="min-w-0">
+          <h2 id={titleId} className="text-xl font-bold">
+            {title}
+          </h2>
+          {description && (
+            <p
+              id={descriptionId}
+              className={cn(
+                'text-sm text-pretty text-muted-foreground',
+                media ? 'mt-0.5 truncate' : 'mt-2',
+              )}
+            >
+              {description}
+            </p>
+          )}
+        </div>
+      </div>
       {children}
       {footer && <div className="mt-6 flex items-center justify-end gap-2">{footer}</div>}
     </dialog>
