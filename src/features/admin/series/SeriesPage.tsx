@@ -106,7 +106,11 @@ export function SeriesPage() {
             Series
           </h1>
           <p aria-live="polite" className="mt-1 min-h-5 text-sm text-muted-foreground tabular-nums">
-            {total === undefined ? '' : none ? 'Sin series' : `${formatNumber(total)} series`}
+            {total === undefined
+              ? ''
+              : none
+                ? 'Sin series'
+                : `${formatNumber(total)} ${total === 1 ? 'serie' : 'series'}`}
           </p>
         </div>
         <Button className="h-10 px-4" onClick={() => setDialog({})}>

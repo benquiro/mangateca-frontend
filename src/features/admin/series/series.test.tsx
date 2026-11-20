@@ -45,10 +45,10 @@ describe('A10 · Series: la lista', () => {
     ).toBeInTheDocument()
   })
 
-  it('says "1 series" in the singular and leaves out "publicados" when all are published', async () => {
+  it('says "1 serie" in the singular and leaves out "publicados" when all are published', async () => {
     seriesApi((params) => (params.get('size') === '1' ? pageOf([], 1) : pageOf([single])))
     await renderSeries()
-    expect(await screen.findByText('1 series')).toBeInTheDocument()
+    expect(await screen.findByText('1 serie')).toBeInTheDocument()
     const row = (await screen.findByRole('rowheader', { name: /Dune/ })).closest('tr')!
     expect(row).not.toHaveTextContent('publicado')
   })
