@@ -1,0 +1,109 @@
+import { http, HttpResponse } from 'msw'
+
+import type { AdminCollectionResponse } from '@/shared/api/generated/model'
+import { adminCounters } from '@/test/admin'
+import { server } from '@/test/server'
+
+const base = { createdAt: '2026-11-01T10:00:00Z', updatedAt: '2026-11-01T10:00:00Z' }
+export const coleccionismo: AdminCollectionResponse = {
+  ...base,
+  id: 'c-1',
+  slug: 'coleccionismo',
+  title: 'Coleccionismo',
+  description: 'Ediciones especiales para quienes guardan sus tomos.',
+  imageUrl: 'https://example.com/coleccionismo.jpg',
+  position: 1,
+  status: 'PUBLISHED',
+}
+export const principal: AdminCollectionResponse = {
+  ...base,
+  id: 'c-2',
+  slug: 'bloque-principal',
+  title: 'Bloque principal',
+  description: null,
+  imageUrl: null,
+  position: 2,
+  status: 'PUBLISHED',
+}
+export const proximamente: AdminCollectionResponse = {
+  ...base,
+  id: 'c-3',
+  slug: 'proximamente',
+  title: 'Próximamente',
+  description: 'Lo que llega pronto.',
+  imageUrl: null,
+  position: 3,
+  status: 'DRAFT',
+}
+
+/** How many products each collection holds, as its detail says. */
+const PRODUCTS: Record<string, number> = { 'c-1': 3, 'c-2': 1, 'c-3': 0 }
+
+export function pageOf(content: unknown[], totalElements = content.length) {
+  return {
+    content,
+    page: { number: 0, size: 100, totalElements, totalPages: 1 },
+  }
+}
+
+export type Call = { method: string; path: string; body?: unknown }
+
+/**
+ * A small admin API for collections that remembers what is saved: the list answers in the order
+ * the API sorts it (position, then address), so a move can be followed from end to end. Every
+ * write is kept for the test.
+ */
+export function collectionsApi(
+  initial: AdminCollectionResponse[] = [coleccionismo, principal, proximamente],
+  products: Record<string, number> = PRODUCTS,
+) {
+  const store = initial.map((item) => ({ ...item }))
+  const calls: Call[] = []
+  const lists: URLSearchParams[] = []
+  adminCounters()
+  server.use(
+    http.get('/api/v1/admin/collections', ({ request }) => {
+      lists.push(new URL(request.url).searchParams)
+      const sorted = [...store].sort(
+        (a, b) =>
+          (a.position ?? 0) - (b.position ?? 0) || (a.slug ?? '').localeCompare(b.slug ?? ''),
+      )
+      return HttpResponse.json(pageOf(sorted))
+    }),
+    http.get('/api/v1/admin/collections/:id', ({ params }) => {
+      const item = store.find(({ id }) => id === params.id)
+      const count = products[String(params.id)] ?? 0
+      return HttpResponse.json({
+        ...item,
+        products: Array.from({ length: count }, (_, n) => ({
+          id: `p-${n}`,
+          title: `Producto ${n}`,
+          status: 'PUBLISHED',
+        })),
+      })
+    }),
+    http.put('/api/v1/admin/collections/:id/status', async ({ request, params }) => {
+      const body = (await request.json()) as { status: AdminCollectionResponse['status'] }
+      calls.push({ method: 'PUT', path: new URL(request.url).pathname, body })
+      const item = store.find(({ id }) => id === params.id)!
+      item.status = body.status
+      return HttpResponse.json(item)
+    }),
+    http.put('/api/v1/admin/collections/:id', async ({ request, params }) => {
+      const body = (await request.json()) as AdminCollectionResponse
+      calls.push({ method: 'PUT', path: new URL(request.url).pathname, body })
+      const item = store.find(({ id }) => id === params.id)!
+      Object.assign(item, body)
+      return HttpResponse.json(item)
+    }),
+    http.delete('/api/v1/admin/collections/:id', ({ request, params }) => {
+      calls.push({ method: 'DELETE', path: new URL(request.url).pathname })
+      store.splice(
+        store.findIndex(({ id }) => id === params.id),
+        1,
+      )
+      return new HttpResponse(null, { status: 204 })
+    }),
+  )
+  return { store, calls, lists }
+}
