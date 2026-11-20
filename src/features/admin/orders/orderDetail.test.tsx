@@ -7,88 +7,7 @@ import { adminCounters } from '@/test/admin'
 import { ADMIN, problem, renderRoutes, signedIn } from '@/test/render'
 import { server } from '@/test/server'
 
-const ID = 'f0c18b78-1111-4111-8111-111111111111'
-const ADMIN_EMAIL = 'admin@mangateca.cl'
-const hoursAgo = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString()
-
-const berserk = {
-  id: 'l-1',
-  productId: 'p-1',
-  title: 'Berserk 40',
-  quantity: 2,
-  unitPrice: 9990,
-  subtotal: 19980,
-  coverUrl: 'https://img.example/berserk.jpg',
-}
-const dandadan = {
-  id: 'l-2',
-  productId: 'p-2',
-  title: 'Dandadan 13',
-  quantity: 1,
-  unitPrice: 10020,
-  subtotal: 10020,
-  coverUrl: null,
-}
-
-const created = { status: 'PENDING_PAYMENT', changedAt: '2026-11-15T22:18:00', adminEmail: null }
-const paid = { status: 'PAID', changedAt: '2026-11-15T22:21:00', adminEmail: null }
-
-const approved = {
-  result: 'APPROVED',
-  amount: 33800,
-  attemptedAt: '2026-11-15T22:21:00',
-  gatewayReference: '8F3K-22A1',
-}
-const declined = {
-  result: 'DECLINED',
-  amount: 33800,
-  attemptedAt: '2026-11-15T22:19:00',
-  gatewayReference: 'D-0001',
-}
-
-const order = {
-  id: ID,
-  createdAt: '2026-11-15T22:18:00',
-  status: 'PAID',
-  cancellationReason: null,
-  customerId: 'u-9',
-  customerName: 'Camila Rojas',
-  customerEmail: 'camila@ejemplo.cl',
-  customerOrderCount: 4,
-  lines: [berserk, dandadan],
-  productsSubtotal: 30000,
-  shippingCost: 3800,
-  total: 33800,
-  totalQuantity: 3,
-  paymentDeadline: '2026-11-15T22:48:00',
-  shippingAddress: {
-    recipient: 'Camila Rojas',
-    street: 'Av. Providencia 1234',
-    additionalInfo: 'Depto 41',
-    commune: 'Providencia',
-    region: 'RM',
-    phone: '+56912345678',
-  },
-  paymentAttempts: [declined, approved],
-  statusHistory: [created, paid],
-  shipment: null,
-  shipmentCorrections: [],
-  refund: null,
-}
-
-const shipped = {
-  status: 'SHIPPED',
-  changedAt: '2026-11-16T09:00:00',
-  adminEmail: ADMIN_EMAIL,
-  note: null,
-}
-const shipment = {
-  carrier: 'STARKEN',
-  carrierName: 'Starken',
-  trackingNumber: '77390281',
-  trackingUrl: 'https://www.starken.cl/seguimiento?codigo=77390281',
-  shippedAt: '2026-11-16T09:00:00',
-}
+import { ADMIN_EMAIL, created, hoursAgo, ID, order, paid, shipment, shipped } from './test-data'
 
 async function renderOrder(data: object, route = `/admin/orders/${ID}`) {
   server.use(http.get('/api/v1/admin/orders/:id', () => HttpResponse.json(data)))
@@ -369,7 +288,9 @@ describe('A6 · Detalle de pedido', () => {
 
   it('shows the not-found page for an order that does not exist', async () => {
     server.use(
-      http.get('/api/v1/admin/orders/:id', () => problem(404, { type: 'order-not-found' })),
+      http.get('/api/v1/admin/orders/:id', () =>
+        problem(404, { type: 'urn:mangateca:problem:order-not-found' }),
+      ),
     )
     signedIn(ADMIN)
     adminCounters()

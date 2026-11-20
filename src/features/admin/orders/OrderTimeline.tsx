@@ -19,7 +19,7 @@ const join = (...parts: (string | null | undefined | false)[]) => parts.filter(B
  * corrections and the refund, oldest first. The API has no gateway name and does not tell the
  * customer from the system when `adminEmail` is empty, so those lines say what they can prove.
  */
-export function buildTimeline(order: AdminOrderDetailResponse): TimelineEvent[] {
+function buildTimeline(order: AdminOrderDetailResponse): TimelineEvent[] {
   const corrections = [...(order.shipmentCorrections ?? [])].sort((a, b) =>
     (a.correctedAt ?? '').localeCompare(b.correctedAt ?? ''),
   )

@@ -105,12 +105,20 @@ const STATUS_MESSAGES: Record<number, string> = {
   422: GENERIC_SAVE_MESSAGE,
 }
 
+/** Codes the store words for the customer; the administration reads them differently. */
+const ADMIN_MESSAGES: Partial<Record<ProblemType, string>> = {
+  'review-status-conflict': STATUS_MESSAGES[409],
+  'order-status-conflict': 'Este cambio de estado ya no es posible. Actualizamos los datos.',
+  'payment-gateway-unavailable':
+    'No pudimos conectar con el medio de pago y no se hizo el reembolso. El pedido sigue pagado: inténtalo otra vez en unos minutos.',
+}
+
 export interface MessageOptions {
   /** Whether the failed call was loading a page or saving something. Default: `save`. */
   intent?: 'load' | 'save'
   /** Kind of classification for `classification-name-already-in-use`. */
   subject?: keyof typeof CLASSIFICATION_NAME_IN_USE
-  /** Administration shows the generic text for `review-status-conflict`. */
+  /** Administration has its own text for the codes in `ADMIN_MESSAGES`. */
   audience?: 'customer' | 'admin'
   /** The contact form has its own texts for rate limits and server failures. */
   form?: 'contact'
@@ -132,9 +140,7 @@ export function toUserMessage(error: unknown, options: MessageOptions = {}): str
     if (type === 'classification-name-already-in-use' && options.subject) {
       return CLASSIFICATION_NAME_IN_USE[options.subject]
     }
-    if (type === 'review-status-conflict' && options.audience === 'admin') {
-      return STATUS_MESSAGES[409]
-    }
+    if (options.audience === 'admin' && type in ADMIN_MESSAGES) return ADMIN_MESSAGES[type]!
     return PROBLEM_MESSAGES[type]
   }
 

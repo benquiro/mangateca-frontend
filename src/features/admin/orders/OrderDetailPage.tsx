@@ -1,5 +1,6 @@
 import { ExternalLink } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 
 import { NotFoundPage } from '@/app/routes/NotFoundPage'
@@ -22,7 +23,10 @@ import { Alert } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { Skeleton } from '@/shared/ui/skeleton'
 
+import { CancelOrderDialog } from './CancelOrderDialog'
+import { DeliverOrderDialog } from './DeliverOrderDialog'
 import { OrderTimeline } from './OrderTimeline'
+import { ShipmentDialog } from './ShipmentDialog'
 
 const DAY = 24 * 3_600_000
 
@@ -32,10 +36,21 @@ const ATTEMPT: Record<PaymentAttemptResponseResult, string> = {
   PENDING: 'Pendiente',
 }
 
-function Card({ title, children }: { title: string; children: ReactNode }) {
+function Card({
+  title,
+  action,
+  children,
+}: {
+  title: string
+  action?: ReactNode
+  children: ReactNode
+}) {
   return (
     <section aria-label={title} className="rounded-2xl bg-card p-5 surface">
-      <h2 className="text-base font-bold">{title}</h2>
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-base font-bold">{title}</h2>
+        {action}
+      </div>
       <div className="mt-3 text-sm">{children}</div>
     </section>
   )
@@ -52,6 +67,7 @@ const Row = ({ label, value }: { label: string; value: string }) => (
 export function OrderDetailPage() {
   const { id = '' } = useParams()
   const query = useAdminGetOrder(id)
+  const [dialog, setDialog] = useState<'ship' | 'correct' | 'deliver' | 'cancel' | null>(null)
 
   if (isApiError(query.error) && query.error.status === 404) return <NotFoundPage />
 
@@ -83,14 +99,29 @@ export function OrderDetailPage() {
 
       {order && (
         <>
-          <div className="mt-4">
-            <h1 className="flex flex-wrap items-center gap-3 text-[1.75rem] font-extrabold tracking-tight">
-              Pedido {ref}
-              <OrderStatusBadge status={order.status} />
-            </h1>
-            <p className="mt-1 text-sm text-muted-foreground tabular-nums">
-              {`Hecho el ${formatDateTime(order.createdAt ?? '')} · ${pluralize(order.totalQuantity ?? 0, 'unidad', 'unidades')} · ${formatClp(order.total ?? 0)}`}
-            </p>
+          <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <h1 className="flex flex-wrap items-center gap-3 text-[1.75rem] font-extrabold tracking-tight">
+                Pedido {ref}
+                <OrderStatusBadge status={order.status} />
+              </h1>
+              <p className="mt-1 text-sm text-muted-foreground tabular-nums">
+                {`Hecho el ${formatDateTime(order.createdAt ?? '')} · ${pluralize(order.totalQuantity ?? 0, 'unidad', 'unidades')} · ${formatClp(order.total ?? 0)}`}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {(order.status === 'PENDING_PAYMENT' || order.status === 'PAID') && (
+                <Button variant="secondary" onClick={() => setDialog('cancel')}>
+                  {order.status === 'PAID' ? 'Cancelar y reembolsar' : 'Cancelar pedido'}
+                </Button>
+              )}
+              {order.status === 'PAID' && (
+                <Button onClick={() => setDialog('ship')}>Marcar como enviado</Button>
+              )}
+              {order.status === 'SHIPPED' && (
+                <Button onClick={() => setDialog('deliver')}>Marcar como entregado</Button>
+              )}
+            </div>
           </div>
 
           {order.status === 'PAID' && waitedDays >= 1 && (
@@ -170,7 +201,16 @@ export function OrderDetailPage() {
               </Card>
 
               {order.shipment && (
-                <Card title="Envío">
+                <Card
+                  title="Envío"
+                  action={
+                    order.status === 'SHIPPED' && (
+                      <Button variant="ghost" size="sm" onClick={() => setDialog('correct')}>
+                        Corregir
+                      </Button>
+                    )
+                  }
+                >
                   <dl>
                     <Row label="Transportista" value={order.shipment.carrierName ?? ''} />
                     <div className="flex justify-between gap-4 py-1">
@@ -218,6 +258,18 @@ export function OrderDetailPage() {
               </Card>
             </div>
           </div>
+          {dialog === 'ship' && (
+            <ShipmentDialog order={order} mode="ship" onClose={() => setDialog(null)} />
+          )}
+          {dialog === 'correct' && (
+            <ShipmentDialog order={order} mode="correct" onClose={() => setDialog(null)} />
+          )}
+          {dialog === 'deliver' && (
+            <DeliverOrderDialog order={order} onClose={() => setDialog(null)} />
+          )}
+          {dialog === 'cancel' && (
+            <CancelOrderDialog order={order} onClose={() => setDialog(null)} />
+          )}
         </>
       )}
     </>
