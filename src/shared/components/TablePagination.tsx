@@ -25,7 +25,12 @@ export function TablePagination({ page, pageSize, total, onChange }: TablePagina
         {formatNumber(from)}–{formatNumber(to)} de {formatNumber(total)}
       </p>
       <div className="flex items-center gap-2">
-        <Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => onChange(page - 1)}>
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={page <= 1}
+          onClick={() => onChange(page - 1)}
+        >
           <ChevronLeft aria-hidden="true" className="size-4" />
           Anterior
         </Button>

@@ -48,7 +48,10 @@ const saga = {
 }
 
 function pageOf(content: unknown[], totalElements = content.length, number = 0) {
-  return { content, page: { number, size: 25, totalElements, totalPages: Math.ceil(totalElements / 25) } }
+  return {
+    content,
+    page: { number, size: 25, totalElements, totalPages: Math.ceil(totalElements / 25) },
+  }
 }
 
 /** `GET /admin/products` answers `reply`; the requests are kept to check the query asked. */
@@ -198,7 +201,9 @@ describe('A2 · Productos', () => {
   it('clears every filter at once and hides the button when none is set', async () => {
     const user = userEvent.setup()
     const requests = productsApi(() => pageOf([frieren]))
-    const router = await renderList('/admin/products?status=DRAFT&type=COMIC&onSale=true&sort=stock,desc')
+    const router = await renderList(
+      '/admin/products?status=DRAFT&type=COMIC&onSale=true&sort=stock,desc',
+    )
     await screen.findByRole('table')
     expect(last(requests).get('status')).toBe('DRAFT')
 
@@ -210,9 +215,7 @@ describe('A2 · Productos', () => {
 
   it('pages 25 at a time with "Anterior" and "Siguiente"', async () => {
     const user = userEvent.setup()
-    const requests = productsApi((params) =>
-      pageOf([frieren], 60, Number(params.get('page') ?? 0)),
-    )
+    const requests = productsApi((params) => pageOf([frieren], 60, Number(params.get('page') ?? 0)))
     await renderList()
     expect(await screen.findByText('1–25 de 60')).toBeInTheDocument()
     expect(screen.getByText('Página 1 de 3')).toBeInTheDocument()

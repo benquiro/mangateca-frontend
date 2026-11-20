@@ -5,7 +5,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 
 import { NotFoundPage } from '@/app/routes/NotFoundPage'
 import { isApiError } from '@/shared/api/api-error'
-import { PROBLEM_MESSAGES, toUserMessage } from '@/shared/api/errors'
+import { toUserMessage } from '@/shared/api/errors'
 import {
   getAdminGetProductQueryKey,
   getAdminListProductsQueryKey,
@@ -24,6 +24,8 @@ import { Alert } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { Skeleton } from '@/shared/ui/skeleton'
 
+import { ProductForm } from './ProductForm'
+import { StaleVersionNotice } from './StaleVersionNotice'
 import { StatusPill } from './StatusPill'
 
 const TABS = [
@@ -32,16 +34,6 @@ const TABS = [
 ] as const
 
 type Confirming = 'withdraw' | 'delete' | null
-
-/** The first sentence in bold, as the prototype shows the stale-version notice. */
-function StaleVersionText() {
-  const [first, ...rest] = PROBLEM_MESSAGES['stale-version'].split('. ')
-  return (
-    <>
-      <span className="font-semibold">{first}.</span> {rest.join('. ')}
-    </>
-  )
-}
 
 /** A3 · Producto (`/admin/products/:id`): header, actions by status and the tabs. */
 export function ProductDetailPage() {
@@ -54,6 +46,9 @@ export function ProductDetailPage() {
   const deleteProduct = useAdminDeleteProduct()
 
   const [tab, setTab] = useState<(typeof TABS)[number]['value']>('data')
+  // Unsaved edits in the form hold back Publicar, Retirar and the tabs until they are saved or discarded.
+  const [dirty, setDirty] = useState(false)
+  const [reloads, setReloads] = useState(0)
   const [confirming, setConfirming] = useState<Confirming>(null)
   const [dialogError, setDialogError] = useState<string>()
   // `stale`: someone else saved first. `message`: any other failure, shown above the page.
@@ -119,7 +114,14 @@ export function ProductDetailPage() {
 
   function reload() {
     setProblem(undefined)
+    setReloads((count) => count + 1)
     void query.refetch()
+  }
+
+  function selectTab(next: typeof tab) {
+    if (dirty && next !== tab)
+      toasts.message('Guarda o descarta los cambios antes de cambiar de pestaña')
+    else setTab(next)
   }
 
   return (
@@ -171,9 +173,12 @@ export function ProductDetailPage() {
                   </Button>
                   <Button
                     className="px-5"
+                    disabled={dirty}
                     busy={changeStatus.isPending}
                     busyLabel="Publicando…"
-                    onClick={() => setStatus('PUBLISHED', `Publicamos ${name}. Ya se ve en la tienda`)}
+                    onClick={() =>
+                      setStatus('PUBLISHED', `Publicamos ${name}. Ya se ve en la tienda`)
+                    }
                   >
                     Publicar
                   </Button>
@@ -187,7 +192,11 @@ export function ProductDetailPage() {
                       <ArrowUpRight aria-hidden="true" className="size-3.5" />
                     </Link>
                   </Button>
-                  <Button variant="secondary" onClick={() => setConfirming('withdraw')}>
+                  <Button
+                    variant="secondary"
+                    disabled={dirty}
+                    onClick={() => setConfirming('withdraw')}
+                  >
                     Retirar de la tienda
                   </Button>
                 </>
@@ -195,9 +204,12 @@ export function ProductDetailPage() {
               {product.status === 'UNPUBLISHED' && (
                 <Button
                   className="px-5"
+                  disabled={dirty}
                   busy={changeStatus.isPending}
                   busyLabel="Publicando…"
-                  onClick={() => setStatus('PUBLISHED', `Publicamos ${name}. Ya se ve en la tienda`)}
+                  onClick={() =>
+                    setStatus('PUBLISHED', `Publicamos ${name}. Ya se ve en la tienda`)
+                  }
                 >
                   Volver a publicar
                 </Button>
@@ -205,19 +217,10 @@ export function ProductDetailPage() {
             </div>
           </div>
 
-          {problem && (
-            <Alert
-              tone="error"
-              className="mt-4"
-              action={
-                problem.stale ? (
-                  <Button variant="secondary" size="sm" onClick={reload}>
-                    Recargar
-                  </Button>
-                ) : undefined
-              }
-            >
-              {problem.stale ? <StaleVersionText /> : problem.message}
+          {problem?.stale && <StaleVersionNotice className="mt-4" onReload={reload} />}
+          {problem && !problem.stale && (
+            <Alert tone="error" className="mt-4">
+              {problem.message}
             </Alert>
           )}
 
@@ -227,9 +230,16 @@ export function ProductDetailPage() {
             idPrefix="product"
             tabs={TABS}
             value={tab}
-            onValueChange={setTab}
+            onValueChange={selectTab}
           >
-            {null}
+            {tab === 'data' && (
+              <ProductForm
+                key={`${product.version}:${reloads}`}
+                product={product}
+                onDirtyChange={setDirty}
+                onReload={reload}
+              />
+            )}
           </Tabs>
         </>
       )}

@@ -56,12 +56,7 @@ export function Tabs<T extends string>({
 
   return (
     <div className={className}>
-      <div
-        role="tablist"
-        aria-label={label}
-        onKeyDown={onKeyDown}
-        className="flex gap-6 border-b"
-      >
+      <div role="tablist" aria-label={label} onKeyDown={onKeyDown} className="flex gap-6 border-b">
         {tabs.map((tab) => {
           const selected = tab.value === value
           return (

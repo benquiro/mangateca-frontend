@@ -67,10 +67,16 @@ async function renderDetail(route = '/admin/products/p-1') {
   adminCounters()
   server.use(
     http.get('/api/v1/admin/products', () =>
-      HttpResponse.json({ content: [], page: { number: 0, size: 25, totalElements: 0, totalPages: 0 } }),
+      HttpResponse.json({
+        content: [],
+        page: { number: 0, size: 25, totalElements: 0, totalPages: 0 },
+      }),
     ),
     http.get('/api/v1/admin/publishers', () =>
-      HttpResponse.json({ content: [], page: { number: 0, size: 100, totalElements: 0, totalPages: 0 } }),
+      HttpResponse.json({
+        content: [],
+        page: { number: 0, size: 100, totalElements: 0, totalPages: 0 },
+      }),
     ),
   )
   const router = renderRoutes(routes, route)
@@ -103,9 +109,7 @@ describe('A3 · Producto: cabecera y acciones', () => {
   it('leaves out "Publicado por primera vez" while the product never went public', async () => {
     productApi({ status: 'DRAFT', firstPublishedAt: null })
     await renderDetail()
-    expect(
-      screen.getByText('Creado el 3 ene. 2026 · Modificado 10 nov. 2026'),
-    ).toBeInTheDocument()
+    expect(screen.getByText('Creado el 3 ene. 2026 · Modificado 10 nov. 2026')).toBeInTheDocument()
   })
 
   it('offers the actions of a published product: see it in the store and withdraw it', async () => {
@@ -187,7 +191,9 @@ describe('A3 · Producto: publicar, retirar y eliminar', () => {
     await renderDetail()
 
     await user.click(screen.getByRole('button', { name: 'Publicar' }))
-    expect(await screen.findByText('Publicamos Frieren 11. Ya se ve en la tienda')).toBeInTheDocument()
+    expect(
+      await screen.findByText('Publicamos Frieren 11. Ya se ve en la tienda'),
+    ).toBeInTheDocument()
     expect(api.statusBodies).toEqual([{ status: 'PUBLISHED', version: 3 }])
     expect(await screen.findByRole('button', { name: 'Retirar de la tienda' })).toBeInTheDocument()
   })
@@ -259,31 +265,38 @@ describe('A3 · Producto: publicar, retirar y eliminar', () => {
     ['publish', 'DRAFT', 'Publicar', '/status'],
     ['withdraw', 'PUBLISHED', 'Retirar de la tienda', '/status'],
     ['delete', 'DRAFT', 'Eliminar borrador', ''],
-  ])('on stale-version while you %s: red notice with "Recargar"', async (_, status, action, suffix) => {
-    const user = userEvent.setup()
-    const api = productApi({ status })
-    server.use(
-      http.put(`/api/v1/admin/products/p-1${suffix}`, () => problem(409, code('stale-version'))),
-      http.delete(`/api/v1/admin/products/p-1${suffix}`, () => problem(409, code('stale-version'))),
-    )
-    await renderDetail()
-    const before = api.gets
+  ])(
+    'on stale-version while you %s: red notice with "Recargar"',
+    async (_, status, action, suffix) => {
+      const user = userEvent.setup()
+      const api = productApi({ status })
+      server.use(
+        http.put(`/api/v1/admin/products/p-1${suffix}`, () => problem(409, code('stale-version'))),
+        http.delete(`/api/v1/admin/products/p-1${suffix}`, () =>
+          problem(409, code('stale-version')),
+        ),
+      )
+      await renderDetail()
+      const before = api.gets
 
-    await user.click(screen.getByRole('button', { name: action }))
-    const dialog = screen.queryByRole('dialog')
-    if (dialog) await user.click(within(dialog).getByRole('button', { name: action }))
+      await user.click(screen.getByRole('button', { name: action }))
+      const dialog = screen.queryByRole('dialog')
+      if (dialog) await user.click(within(dialog).getByRole('button', { name: action }))
 
-    const notice = await screen.findByRole('alert')
-    expect(notice).toHaveTextContent(STALE)
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+      const notice = await screen.findByRole('alert')
+      expect(notice).toHaveTextContent(STALE)
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
 
-    // The newer version arrives only when the admin asks for it.
-    expect(api.gets).toBe(before)
-    api.product = detail({ status, version: 4, title: 'Frieren (nuevo)' }) as never
-    await user.click(within(notice).getByRole('button', { name: 'Recargar' }))
-    expect(await screen.findByRole('heading', { level: 1, name: 'Frieren (nuevo) 11' })).toBeInTheDocument()
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-  })
+      // The newer version arrives only when the admin asks for it.
+      expect(api.gets).toBe(before)
+      api.product = detail({ status, version: 4, title: 'Frieren (nuevo)' }) as never
+      await user.click(within(notice).getByRole('button', { name: 'Recargar' }))
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'Frieren (nuevo) 11' }),
+      ).toBeInTheDocument()
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    },
+  )
 
   it('on status-transition-not-allowed: shows the notice and reloads the product', async () => {
     const user = userEvent.setup()
