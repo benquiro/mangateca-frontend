@@ -100,3 +100,8 @@ Route evidence: one read-only explorer mapped the guide, the prototype and the c
   - Offer on cliente03@: the seed product is sold out today, so `PriceTag` (as in the catalog) hides the offer; the unit test covers the offer.
   - Headless Chrome stalls after several viewport changes in one tab (tool issue; nothing thrown by the page). The run was split in two browsers.
   - Not verified: keyboard focus ring and screen reader in a real browser. The `interface-review` skill is not installed in this session, so the review was done by hand against the guide's "Accesibilidad mínima" list (native radios, checkboxes and dialogs, labels, focus on "Volver").
+- L14 (2026-11-19, user): "soluciona los problemas que encontraste". The user chose "Borrado diferido" for the wishlist undo.
+  - Wishlist: the DELETE now waits `MESSAGE_DURATION_MS` (5 s). "Deshacer" cancels it, keeps the position and also works for withdrawn products; leaving the page sends the pending removals. Tests use fake timers. If the tab closes within the 5 s, the product stays on the list (accepted cost).
+  - Review cover: the backend adds `coverUrl` to `MyReviewResponse` (branch `fix/my-review-cover`), with `MyReviewsIT` RED/GREEN and the contract regenerated. The frontend contract copy gets only that property (textual insert), Orval is regenerated, and the row and edit dialog show the cover.
+  - Backend `seed-data.md:344` now says `/api/v1/users/me/wishlist-items`.
+  - Frontend 716/716, lint and tsc clean.

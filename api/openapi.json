@@ -28129,6 +28129,10 @@
           "comment" : {
             "type" : "string"
           },
+          "coverUrl" : {
+            "type" : "string",
+            "description" : "Portada actual del producto reseñado; ausente si el producto ya no existe."
+          },
           "createdAt" : {
             "type" : "string",
             "format" : "date-time"

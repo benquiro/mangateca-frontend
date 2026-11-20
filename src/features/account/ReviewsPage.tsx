@@ -82,9 +82,8 @@ function ReviewRow({
   const hidden = review.status === 'HIDDEN'
   return (
     <li className="flex gap-5 px-6 py-6">
-      {/* `MyReviewResponse` has no cover yet: the frame without a cover stands in (backend-pendiente.md). */}
       <Link to={to} tabIndex={-1} aria-hidden="true" className="w-14 shrink-0">
-        <ProductCover dimmed={hidden} size="thumb" className="w-14" />
+        <ProductCover coverUrl={review.coverUrl} dimmed={hidden} size="thumb" className="w-14" />
       </Link>
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-3">
@@ -344,7 +343,7 @@ export function ReviewsPage() {
           product={
             active.kind === 'new'
               ? { title: active.product.title ?? '', coverUrl: active.product.coverUrl }
-              : { title: active.review.productTitle ?? '' }
+              : { title: active.review.productTitle ?? '', coverUrl: active.review.coverUrl }
           }
           review={active.kind === 'edit' ? active.review : undefined}
           onSave={save}
