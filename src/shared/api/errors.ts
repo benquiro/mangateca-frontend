@@ -51,7 +51,8 @@ export const PROBLEM_MESSAGES = {
     'Una reseña oculta no se puede editar. Si quieres, bórrala y escribe una nueva.',
   'wishlist-full':
     'Tu lista de deseos está llena (máximo 100 productos). Quita alguno para guardar otro.',
-  'newsletter-link-invalid': 'Este enlace no es válido o ya venció.',
+  'newsletter-link-invalid':
+    'Este enlace ya no sirve. Puede que ya lo hayas usado, que tenga más de 7 días o que esté incompleto. Vuelve a suscribirte y te enviaremos uno nuevo.',
   // Returns
   'order-not-delivered': 'Solo puedes pedir una devolución cuando el pedido está entregado.',
   'return-window-closed':

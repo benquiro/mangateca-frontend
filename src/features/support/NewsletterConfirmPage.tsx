@@ -5,7 +5,7 @@ import { Link, useSearchParams } from 'react-router'
 
 import { MessageLayout } from '@/app/layouts/MessageLayout'
 import { isApiError } from '@/shared/api/api-error'
-import { toUserMessage } from '@/shared/api/errors'
+import { PROBLEM_MESSAGES, toUserMessage } from '@/shared/api/errors'
 import { confirmNewsletterSubscription } from '@/shared/api/generated/endpoints/newsletter/newsletter'
 import { ResultScreen } from '@/shared/components/ResultScreen'
 import { Alert } from '@/shared/ui/alert'
@@ -17,13 +17,16 @@ const BACK_TO_STORE = (
   </Button>
 )
 
+// The catalog text is one message; the screen shows its first sentence as the title.
+const [INVALID_TITLE, ...INVALID_REST] = PROBLEM_MESSAGES['newsletter-link-invalid'].split('. ')
+
 function InvalidLink() {
   return (
     <ResultScreen
       icon={<Link2Off />}
       tone="muted"
-      title="Este enlace ya no sirve"
-      description="Puede que ya lo hayas usado, que tenga más de 7 días o que esté incompleto. Vuelve a suscribirte y te enviaremos uno nuevo."
+      title={INVALID_TITLE}
+      description={INVALID_REST.join('. ')}
       actions={
         <>
           <Button asChild size="lg">
