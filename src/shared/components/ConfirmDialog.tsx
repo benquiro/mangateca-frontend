@@ -1,15 +1,20 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 
+import { InlineNotice } from '@/shared/components/InlineNotice'
 import { Button } from '@/shared/ui/button'
 import { Dialog } from '@/shared/ui/dialog'
 
 interface ConfirmDialogProps {
   title: string
   description: ReactNode
-  /** The red action, for example "Eliminar". */
+  /** The action, for example "Eliminar". */
   confirmLabel: string
+  /** Red for what is deleted for good; `secondary` for what can be undone, like withdrawing a product. */
+  confirmVariant?: 'destructive' | 'secondary'
   busyLabel: string
   busy: boolean
+  /** Why the action failed; the dialog stays open so the reason is read next to the button. */
+  error?: string
   onConfirm: () => void
   onClose: () => void
 }
@@ -19,8 +24,10 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel,
+  confirmVariant = 'destructive',
   busyLabel,
   busy,
+  error,
   onConfirm,
   onClose,
 }: ConfirmDialogProps) {
@@ -38,11 +45,17 @@ export function ConfirmDialog({
           <Button ref={keep} variant="secondary" onClick={onClose}>
             Volver
           </Button>
-          <Button variant="destructive" busy={busy} busyLabel={busyLabel} onClick={onConfirm}>
+          <Button variant={confirmVariant} busy={busy} busyLabel={busyLabel} onClick={onConfirm}>
             {confirmLabel}
           </Button>
         </>
       }
-    />
+    >
+      {error && (
+        <div role="alert">
+          <InlineNotice tone="error">{error}</InlineNotice>
+        </div>
+      )}
+    </Dialog>
   )
 }

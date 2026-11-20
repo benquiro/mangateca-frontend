@@ -64,7 +64,8 @@ export const PROBLEM_MESSAGES = {
   'refund-failed':
     'La pasarela no pudo hacer el reembolso. La solicitud quedó con reembolso fallido; puedes reintentarlo.',
   // Administration
-  'stale-version': 'Otra persona cambió este producto mientras lo editabas…',
+  'stale-version':
+    'Otra persona cambió este producto mientras lo editabas. Tus cambios no se guardaron. Recarga para ver la versión actual y vuelve a hacerlos.',
   'stale-stock-version':
     'El stock cambió mientras hacías el ajuste. Recarga para ver la cantidad actual.',
   'insufficient-stock': 'Con este ajuste el stock quedaría bajo cero.',

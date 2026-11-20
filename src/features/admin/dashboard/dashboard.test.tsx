@@ -215,7 +215,10 @@ describe('Panel sales chart', () => {
       expect(within(chart).getByText(tick)).toBeInTheDocument()
     }
     expect(within(columns[1]).getByTestId('sales-bar')).toHaveStyle({ height: '100%' })
-    expect(parseFloat(within(columns[0]).getByTestId('sales-bar').style.height)).toBeCloseTo(33.33, 1)
+    expect(parseFloat(within(columns[0]).getByTestId('sales-bar').style.height)).toBeCloseTo(
+      33.33,
+      1,
+    )
   })
 
   it('shows the day, the sales and the orders and units of a column while hovering it', async () => {
@@ -307,10 +310,34 @@ describe('Panel cards', () => {
             pendingPaymentCount: 1,
             totalCount: 4,
             orders: [
-              { id: 'aaaaaaaa-0000', status: 'PAID', total: 34_970, totalQuantity: 3, waitingSince: hoursAgo(49) },
-              { id: 'bbbbbbbb-0000', status: 'PENDING_PAYMENT', total: 9_990, totalQuantity: 1, waitingSince: hoursAgo(30) },
-              { id: 'cccccccc-0000', status: 'PAID', total: 12_980, totalQuantity: 1, waitingSince: hoursAgo(20) },
-              { id: 'dddddddd-0000', status: 'PAID', total: 54_950, totalQuantity: 5, waitingSince: hoursAgo(0.7) },
+              {
+                id: 'aaaaaaaa-0000',
+                status: 'PAID',
+                total: 34_970,
+                totalQuantity: 3,
+                waitingSince: hoursAgo(49),
+              },
+              {
+                id: 'bbbbbbbb-0000',
+                status: 'PENDING_PAYMENT',
+                total: 9_990,
+                totalQuantity: 1,
+                waitingSince: hoursAgo(30),
+              },
+              {
+                id: 'cccccccc-0000',
+                status: 'PAID',
+                total: 12_980,
+                totalQuantity: 1,
+                waitingSince: hoursAgo(20),
+              },
+              {
+                id: 'dddddddd-0000',
+                status: 'PAID',
+                total: 54_950,
+                totalQuantity: 5,
+                waitingSince: hoursAgo(0.7),
+              },
             ],
           }),
         ),
@@ -320,7 +347,12 @@ describe('Panel cards', () => {
     const card = within(await screen.findByRole('region', { name: 'Pedidos por preparar' }))
     expect(await card.findByText('3 pagados por enviar · 1 esperando pago')).toBeVisible()
     expect(card.queryByText('#BBBBBBBB')).not.toBeInTheDocument()
-    expect(card.getAllByRole('row').slice(1).map((row) => row.textContent)).toEqual([
+    expect(
+      card
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) => row.textContent),
+    ).toEqual([
       expect.stringContaining('#AAAAAAAAPagado hace 2 días3 productos$34.970'),
       expect.stringContaining('#CCCCCCCCPagado hace 20 h1 producto$12.980'),
       expect.stringContaining('#DDDDDDDDPagado hace 42 min5 productos$54.950'),
@@ -413,9 +445,7 @@ describe('Panel cards', () => {
     await userEvent.click(screen.getByRole('button', { name: '7 días' }))
 
     expect(await card.findByText('Últimos 7 días')).toBeVisible()
-    await waitFor(() =>
-      expect(requests.map((p) => p.get('from'))).toContain('2026-11-10'),
-    )
+    await waitFor(() => expect(requests.map((p) => p.get('from'))).toContain('2026-11-10'))
   })
 
   it('says so when a card has nothing to show', async () => {

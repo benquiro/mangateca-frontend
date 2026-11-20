@@ -167,6 +167,27 @@ export const routes: RouteObject[] = [
                         .DashboardPage,
                     }),
                   },
+                  {
+                    path: 'products',
+                    lazy: async () => ({
+                      Component: (await import('@/features/admin/products/ProductsPage'))
+                        .ProductsPage,
+                    }),
+                  },
+                  {
+                    path: 'products/new',
+                    lazy: async () => ({
+                      Component: (await import('@/features/admin/products/NewProductPage'))
+                        .NewProductPage,
+                    }),
+                  },
+                  {
+                    path: 'products/:id',
+                    lazy: async () => ({
+                      Component: (await import('@/features/admin/products/ProductDetailPage'))
+                        .ProductDetailPage,
+                    }),
+                  },
                 ],
               },
             ],
