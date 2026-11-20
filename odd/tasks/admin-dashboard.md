@@ -13,7 +13,7 @@ Objective: implement E13 of `docs/plan-de-entregas.md`: role-protected `/admin`,
 | Task | Specs | What | Route | Status | Commit |
 |---|---|---|---|---|---|
 | T1 Guard | S1, S5 | `RequireAdmin` + lazy `/admin` branch outside `StoreLayout` | inline (Risk: item 2) | done: RED 3 failing, GREEN 3 passing; suite 752, lint, build ok | `feat(admin): protect /admin by role…` |
-| T2 Layout | S2, S4, S5 | `AdminLayout`, `AdminSidebar` with counters | inline | pending | |
+| T2 Layout | S2, S4, S5 | `AdminLayout`, `AdminSidebar` with counters | inline | done: RED 5 failing, GREEN 5 passing; suite 757, lint, build ok. Below `lg` the sidebar stacks on top (guide updated) | `feat(admin): add the admin layout…` |
 | T3 Stats | S4, S5 | `StatCard`, `StatGroup` | inline | pending | |
 | T4 Period | S3, S4, S5 | Panel period control, figures, previous-period variation | inline | pending | |
 | T5 Chart | S3, S4, S5 | `SalesChart` with "Ver como tabla" | inline | pending | |
