@@ -36,8 +36,9 @@ export const proximamente: AdminCollectionResponse = {
   status: 'DRAFT',
 }
 
-/** How many products each collection holds, as its detail says. */
-const PRODUCTS: Record<string, number> = { 'c-1': 3, 'c-2': 1, 'c-3': 0 }
+/** What each collection holds, as its detail says: a count, or the products themselves. */
+type Held = number | { id: string; title: string }[]
+const PRODUCTS: Record<string, Held> = { 'c-1': 3, 'c-2': 1, 'c-3': 0 }
 
 export function pageOf(content: unknown[], totalElements = content.length) {
   return {
@@ -55,8 +56,9 @@ export type Call = { method: string; path: string; body?: unknown }
  */
 export function collectionsApi(
   initial: AdminCollectionResponse[] = [coleccionismo, principal, proximamente],
-  products: Record<string, number> = PRODUCTS,
+  held: Record<string, Held> = PRODUCTS,
 ) {
+  const products = { ...held }
   const store = initial.map((item) => ({ ...item }))
   const calls: Call[] = []
   const lists: URLSearchParams[] = []
@@ -72,14 +74,14 @@ export function collectionsApi(
     }),
     http.get('/api/v1/admin/collections/:id', ({ params }) => {
       const item = store.find(({ id }) => id === params.id)
-      const count = products[String(params.id)] ?? 0
+      const has = products[String(params.id)] ?? 0
+      const list =
+        typeof has === 'number'
+          ? Array.from({ length: has }, (_, n) => ({ id: `p-${n}`, title: `Producto ${n}` }))
+          : has
       return HttpResponse.json({
         ...item,
-        products: Array.from({ length: count }, (_, n) => ({
-          id: `p-${n}`,
-          title: `Producto ${n}`,
-          status: 'PUBLISHED',
-        })),
+        products: list.map((product) => ({ ...product, status: 'PUBLISHED' })),
       })
     }),
     http.put('/api/v1/admin/collections/:id/status', async ({ request, params }) => {
@@ -96,6 +98,19 @@ export function collectionsApi(
       Object.assign(item, body)
       return HttpResponse.json(item)
     }),
+    http.post('/api/v1/admin/collections', async ({ request }) => {
+      const body = (await request.json()) as AdminCollectionResponse
+      calls.push({ method: 'POST', path: new URL(request.url).pathname, body })
+      const item = { ...base, id: 'c-9', status: 'DRAFT' as const, ...body }
+      store.push(item)
+      return HttpResponse.json(item, { status: 201 })
+    }),
+    http.put('/api/v1/admin/collections/:id/products', async ({ request, params }) => {
+      const body = (await request.json()) as { productIds: string[] }
+      calls.push({ method: 'PUT', path: new URL(request.url).pathname, body })
+      products[String(params.id)] = body.productIds.map((id) => ({ id, title: id }))
+      return HttpResponse.json({})
+    }),
     http.delete('/api/v1/admin/collections/:id', ({ request, params }) => {
       calls.push({ method: 'DELETE', path: new URL(request.url).pathname })
       store.splice(
@@ -106,4 +121,19 @@ export function collectionsApi(
     }),
   )
   return { store, calls, lists }
+}
+
+export const berserk41 = { id: 'p-41', title: 'Berserk', volumeNumber: 41 }
+export const frieren11 = { id: 'p-11', title: 'Frieren', volumeNumber: 11 }
+
+/** `GET /admin/products` for the picker: it answers the same two products and keeps the `q` asked. */
+export function productSearch() {
+  const queries: (string | null)[] = []
+  server.use(
+    http.get('/api/v1/admin/products', ({ request }) => {
+      queries.push(new URL(request.url).searchParams.get('q'))
+      return HttpResponse.json(pageOf([berserk41, frieren11]))
+    }),
+  )
+  return queries
 }

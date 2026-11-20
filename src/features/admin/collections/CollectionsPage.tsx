@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { PanelsTopLeft } from 'lucide-react'
+import { PanelsTopLeft, Plus } from 'lucide-react'
 import { useRef, useState } from 'react'
 
 import { toUserMessage } from '@/shared/api/errors'
@@ -21,6 +21,7 @@ import { formatNumber } from '@/shared/lib/format'
 import { Alert } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 
+import { CollectionDialog } from './CollectionDialog'
 import { CollectionRow } from './CollectionRow'
 import { moveCollection } from './reorder'
 
@@ -41,6 +42,7 @@ export function CollectionsPage() {
   const [saving, setSaving] = useState(false)
   // A refused move or switch stays on screen until closed: a toast would vanish before it is read.
   const [notice, setNotice] = useState<string>()
+  const [dialog, setDialog] = useState<{ collection?: AdminCollectionResponse }>()
   const [deleting, setDeleting] = useState<AdminCollectionResponse>()
   const [failure, setFailure] = useState<string>()
   const title = useRef<HTMLHeadingElement>(null)
@@ -144,6 +146,10 @@ export function CollectionsPage() {
                 : `${formatNumber(items.length)} ${items.length === 1 ? 'colección' : 'colecciones'} · ${formatNumber(onHome)} en el inicio`}
           </p>
         </div>
+        <Button className="h-10 px-4" onClick={() => setDialog({})}>
+          <Plus aria-hidden="true" />
+          Nueva colección
+        </Button>
       </div>
 
       {none ? (
@@ -184,6 +190,7 @@ export function CollectionsPage() {
                   busy={saving || changeStatus.isPending}
                   onMove={(direction) => void move(item.id ?? '', direction)}
                   onToggle={(published) => void toggle(item, published)}
+                  onEdit={() => setDialog({ collection: item })}
                   onDelete={() => {
                     setFailure(undefined)
                     setDeleting(item)
@@ -199,6 +206,14 @@ export function CollectionsPage() {
         </>
       )}
 
+      {dialog && (
+        <CollectionDialog
+          key={dialog.collection?.id}
+          collection={dialog.collection}
+          nextPosition={Math.max(0, ...items.map((item) => item.position ?? 0)) + 1}
+          onClose={() => setDialog(undefined)}
+        />
+      )}
       {deleting && (
         <ConfirmDialog
           title={`¿Eliminar la colección «${deleting.title}»?`}

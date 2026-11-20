@@ -19,6 +19,7 @@ export function CollectionRow({
   busy,
   onMove,
   onToggle,
+  onEdit,
   onDelete,
 }: {
   collection: AdminCollectionResponse
@@ -29,6 +30,7 @@ export function CollectionRow({
   busy: boolean
   onMove: (direction: -1 | 1) => void
   onToggle: (published: boolean) => void
+  onEdit: () => void
   onDelete: () => void
 }) {
   const { id = '', title = '', slug, description, imageUrl } = collection
@@ -112,6 +114,9 @@ export function CollectionRow({
           onChange={(event) => onToggle(event.target.checked)}
         />
         <span className="flex shrink-0 gap-1">
+          <Button variant="ghost" size="sm" aria-label={`Editar ${title}`} onClick={onEdit}>
+            Editar
+          </Button>
           <Button
             variant="ghost-destructive"
             size="sm"
