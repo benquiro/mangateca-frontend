@@ -22,17 +22,20 @@ export function WaitingFlag({
   since,
   label,
   lateOnly,
+  lateAfter = DAY,
   className,
   now,
 }: {
   since: string
   label?: string
   lateOnly?: boolean
+  /** Milliseconds of waiting after which it turns late; one day unless the caller says otherwise. */
+  lateAfter?: number
   className?: string
   now: number
 }) {
   const elapsed = now - new Date(since).getTime()
-  const late = elapsed > DAY
+  const late = elapsed > lateAfter
   if (lateOnly && !late) return null
   const waiting = formatWaiting(elapsed)
   return (

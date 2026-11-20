@@ -2,27 +2,20 @@ import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 
 import { isApiError } from '@/shared/api/api-error'
 import { fieldMessages } from '@/shared/api/errors'
-import {
-  getAdminGetLowStockReportQueryKey,
-  getAdminGetPendingOrdersReportQueryKey,
-} from '@/shared/api/generated/endpoints/admin-dashboard/admin-dashboard'
+import { getAdminGetPendingOrdersReportQueryKey } from '@/shared/api/generated/endpoints/admin-dashboard/admin-dashboard'
 import {
   getAdminGetOrderQueryKey,
   getAdminListOrdersQueryKey,
   useAdminChangeOrderStatus,
   useAdminCorrectOrderShipment,
 } from '@/shared/api/generated/endpoints/admin-orders/admin-orders'
-import { getAdminListProductsQueryKey } from '@/shared/api/generated/endpoints/admin-products/admin-products'
-import {
-  getGetStockQueryKey,
-  getListStockLevelsQueryKey,
-  getListStockMovementsQueryKey,
-} from '@/shared/api/generated/endpoints/admin-stock/admin-stock'
 import type {
   AdminOrderDetailResponse,
   AdminOrderStatusRequest,
   ShipmentCorrectionRequest,
 } from '@/shared/api/generated/model'
+
+import { refreshProductStock } from '../shared/refreshProductStock'
 
 /**
  * What an order change leaves out of date: the lists and counters that show it, and, when the
@@ -33,22 +26,15 @@ export function refreshAfterChange(
   order: AdminOrderDetailResponse,
   { returnsStock }: { returnsStock: boolean },
 ) {
-  const keys = [
-    getAdminListOrdersQueryKey(),
-    getAdminGetPendingOrdersReportQueryKey(),
-    ...(returnsStock
-      ? [
-          getListStockLevelsQueryKey(),
-          getAdminGetLowStockReportQueryKey(),
-          getAdminListProductsQueryKey(),
-          ...(order.lines ?? []).flatMap(({ productId = '' }) => [
-            getGetStockQueryKey(productId),
-            getListStockMovementsQueryKey(productId),
-          ]),
-        ]
-      : []),
-  ]
-  for (const queryKey of keys) void queryClient.invalidateQueries({ queryKey })
+  for (const queryKey of [getAdminListOrdersQueryKey(), getAdminGetPendingOrdersReportQueryKey()]) {
+    void queryClient.invalidateQueries({ queryKey })
+  }
+  if (returnsStock) {
+    refreshProductStock(
+      queryClient,
+      (order.lines ?? []).map(({ productId = '' }) => productId),
+    )
+  }
 }
 
 /**
