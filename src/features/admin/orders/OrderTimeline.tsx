@@ -35,6 +35,7 @@ function buildTimeline(order: AdminOrderDetailResponse): TimelineEvent[] {
   const events: TimelineEvent[] = []
   for (const change of order.statusHistory ?? []) {
     const by = change.adminEmail && `por ${change.adminEmail}`
+    const note = change.note && `"${change.note}"`
     const at = change.changedAt ?? ''
     switch (change.status) {
       case 'PENDING_PAYMENT':
@@ -44,13 +45,13 @@ function buildTimeline(order: AdminOrderDetailResponse): TimelineEvent[] {
         events.push({ at, title: 'Pago aprobado', detail: paymentRef ? `ref. ${paymentRef}` : '' })
         break
       case 'SHIPPED':
-        events.push({ at, title: 'Enviado', detail: join(shippedWith, by) })
+        events.push({ at, title: 'Enviado', detail: join(shippedWith, by, note) })
         break
       case 'DELIVERED':
         events.push({
           at,
           title: 'Entregado',
-          detail: change.adminEmail ? `Por ${change.adminEmail}` : '',
+          detail: join(change.adminEmail && `Por ${change.adminEmail}`, note),
         })
         break
       case 'CANCELLED': {
@@ -64,7 +65,7 @@ function buildTimeline(order: AdminOrderDetailResponse): TimelineEvent[] {
         events.push({
           at,
           title: 'Cancelado',
-          detail: join(who, change.note && `"${change.note}"`),
+          detail: join(who, note),
         })
         break
       }

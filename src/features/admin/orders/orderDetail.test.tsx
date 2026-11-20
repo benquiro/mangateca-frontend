@@ -173,6 +173,29 @@ describe('A6 · Detalle de pedido', () => {
       expect(items[2]).toHaveTextContent(`Starken · 77390281 · por ${ADMIN_EMAIL}`)
     })
 
+    it('shows the note written when shipping or delivering, which the customer can read', async () => {
+      await renderOrder({
+        ...order,
+        status: 'DELIVERED',
+        shipment,
+        statusHistory: [
+          created,
+          paid,
+          { ...shipped, note: 'Con cuidado' },
+          {
+            status: 'DELIVERED',
+            changedAt: '2026-11-18T12:00:00',
+            adminEmail: ADMIN_EMAIL,
+            note: 'Recibió su vecina',
+          },
+        ],
+      })
+
+      const items = timeline()
+      expect(items[2]).toHaveTextContent(`Starken · 77390281 · por ${ADMIN_EMAIL} · "Con cuidado"`)
+      expect(items[3]).toHaveTextContent(`Por ${ADMIN_EMAIL} · "Recibió su vecina"`)
+    })
+
     it('shows a correction with the old data, and the shipment as it was when it left', async () => {
       await renderOrder({
         ...order,
