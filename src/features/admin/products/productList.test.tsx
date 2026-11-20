@@ -198,6 +198,23 @@ describe('A2 · Productos', () => {
     expect(screen.getByText('60 resultados')).toBeInTheDocument()
   })
 
+  it('filters by genre, author and series from the URL and clears them with the rest', async () => {
+    const user = userEvent.setup()
+    const requests = productsApi(() => pageOf([frieren]))
+    const router = await renderList('/admin/products?genreId=g-1&authorId=a-1&seriesId=s-1')
+    await screen.findByRole('table')
+    expect(last(requests).get('genreId')).toBe('g-1')
+    expect(last(requests).get('authorId')).toBe('a-1')
+    expect(last(requests).get('seriesId')).toBe('s-1')
+    expect(screen.getByText('1 resultado')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Limpiar filtros' }))
+    await waitFor(() => expect(router.state.location.search).toBe(''))
+    expect(last(requests).get('genreId')).toBeNull()
+    expect(last(requests).get('authorId')).toBeNull()
+    expect(last(requests).get('seriesId')).toBeNull()
+  })
+
   it('clears every filter at once and hides the button when none is set', async () => {
     const user = userEvent.setup()
     const requests = productsApi(() => pageOf([frieren]))
