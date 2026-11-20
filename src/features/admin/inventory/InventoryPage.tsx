@@ -196,7 +196,10 @@ export function InventoryPage() {
                       <th scope="col" className="py-2.5 pe-5 text-end font-semibold">
                         Unidades
                       </th>
-                      <th scope="col" className="w-32 py-2.5 pe-5">
+                      <th
+                        scope="col"
+                        className="w-32 py-2.5 pe-5 max-sm:sticky max-sm:right-0 max-sm:bg-card"
+                      >
                         <span className="sr-only">Acciones</span>
                       </th>
                     </tr>
@@ -241,7 +244,7 @@ export function InventoryPage() {
                             </span>
                           </span>
                         </td>
-                        <td className="py-2.5 pe-5 text-end">
+                        <td className="py-2.5 pe-5 text-end max-sm:sticky max-sm:right-0 max-sm:bg-card">
                           <Button
                             variant="secondary"
                             size="sm"
