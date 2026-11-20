@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 
@@ -6,9 +7,12 @@ import {
   useAdminListGenres,
   useAdminListPublishers,
 } from '@/shared/api/generated/endpoints/admin-classifications/admin-classifications'
+import type { AdminClassificationResponse } from '@/shared/api/generated/model'
 import { SearchInput } from '@/shared/components/SearchInput'
+import { Button } from '@/shared/ui/button'
 import { ToggleGroup } from '@/shared/ui/toggle-group'
 
+import { ClassificationDialog } from './ClassificationDialog'
 import { ClassificationList } from './ClassificationList'
 import { KINDS, WORDS, type ClassificationKind } from './kinds'
 
@@ -22,6 +26,8 @@ export function ClassificationsPage() {
   const q = params.get('q') ?? ''
   const page = Math.max(1, Number(params.get('page')) || 1)
   const title = useRef<HTMLHeadingElement>(null)
+  // `item` is the row being edited; an empty object is a new one.
+  const [dialog, setDialog] = useState<{ item?: AdminClassificationResponse }>()
 
   // The tab counts do not follow the search: one call of one item each, read for its total.
   const counts = {
@@ -73,6 +79,10 @@ export function ClassificationsPage() {
             Los géneros, autores y editoriales que se asignan a los productos.
           </p>
         </div>
+        <Button className="h-10 px-4" onClick={() => setDialog({})}>
+          <Plus aria-hidden="true" />
+          {WORDS[kind].newLabel}
+        </Button>
       </div>
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
@@ -106,12 +116,22 @@ export function ClassificationsPage() {
         page={page}
         onPage={(next) => change({ page: next > 1 ? String(next) : undefined })}
         onClearSearch={q ? clearSearch : undefined}
+        onEdit={(item) => setDialog({ item })}
         onDeleted={() => setTimeout(() => title.current?.focus(), 0)}
       />
       <p className="mt-3 text-xs text-muted-foreground">
         Solo se puede eliminar lo que ningún producto usa. Para quitarlo de un producto, edítalo en
         Productos.
       </p>
+
+      {dialog && (
+        <ClassificationDialog
+          key={dialog.item?.id}
+          kind={kind}
+          item={dialog.item}
+          onClose={() => setDialog(undefined)}
+        />
+      )}
     </>
   )
 }

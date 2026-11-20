@@ -4,13 +4,25 @@ import {
   getAdminListAuthorsQueryKey,
   getAdminListGenresQueryKey,
   getAdminListPublishersQueryKey,
+  useAdminCreateAuthor,
+  useAdminCreateGenre,
+  useAdminCreatePublisher,
   useAdminDeleteAuthor,
   useAdminDeleteGenre,
   useAdminDeletePublisher,
   useAdminListAuthors,
   useAdminListGenres,
   useAdminListPublishers,
+  useAdminRenameAuthor,
+  useAdminRenameGenre,
+  useAdminRenamePublisher,
+  useUpdateAuthorProfile,
+  useUpdatePublisherProfile,
 } from '@/shared/api/generated/endpoints/admin-classifications/admin-classifications'
+import {
+  getGetAuthorQueryKey,
+  getGetPublisherQueryKey,
+} from '@/shared/api/generated/endpoints/classifications/classifications'
 
 export type ClassificationKind = 'genres' | 'authors' | 'publishers'
 export const KINDS: readonly ClassificationKind[] = ['genres', 'authors', 'publishers']
@@ -26,6 +38,7 @@ export const WORDS = {
     none: 'Ningún',
     fresh: 'nuevo',
     newLabel: 'Nuevo género',
+    created: 'Género creado',
     search: 'Buscar géneros',
     deleted: 'Género eliminado',
     subject: 'genre',
@@ -40,6 +53,7 @@ export const WORDS = {
     none: 'Ningún',
     fresh: 'nuevo',
     newLabel: 'Nuevo autor',
+    created: 'Autor creado',
     search: 'Buscar autores',
     deleted: 'Autor eliminado',
     subject: 'author',
@@ -54,6 +68,7 @@ export const WORDS = {
     none: 'Ninguna',
     fresh: 'nueva',
     newLabel: 'Nueva editorial',
+    created: 'Editorial creada',
     search: 'Buscar editoriales',
     deleted: 'Editorial eliminada',
     subject: 'publisher',
@@ -98,6 +113,66 @@ export function useDeleteClassification(kind: ClassificationKind) {
         await mutation.mutateAsync({ id })
       } finally {
         void queryClient.invalidateQueries({ queryKey: KEYS[kind]() })
+      }
+    },
+  }
+}
+
+/** What the profile of an author (`biography`) or a publisher (`description`) holds. */
+export interface ProfileFields {
+  about: string | null
+  imageUrl: string | null
+}
+
+/**
+ * The calls that save one genre, author or publisher: create, rename and, for authors and
+ * publishers, the profile. Each one reads the lists of that kind again whatever the answer (a
+ * saved step changed them), and the profile also drops the public page it was read from. The
+ * error still reaches the dialog, which tells which step failed.
+ */
+export function useSaveClassification(kind: ClassificationKind) {
+  const queryClient = useQueryClient()
+  const create = {
+    genres: useAdminCreateGenre(),
+    authors: useAdminCreateAuthor(),
+    publishers: useAdminCreatePublisher(),
+  }[kind]
+  const rename = {
+    genres: useAdminRenameGenre(),
+    authors: useAdminRenameAuthor(),
+    publishers: useAdminRenamePublisher(),
+  }[kind]
+  const author = useUpdateAuthorProfile()
+  const publisher = useUpdatePublisherProfile()
+
+  const refresh = () => void queryClient.invalidateQueries({ queryKey: KEYS[kind]() })
+
+  return {
+    busy: create.isPending || rename.isPending || author.isPending || publisher.isPending,
+    create: async (name: string) => {
+      try {
+        return (await create.mutateAsync({ data: { name } })).id ?? ''
+      } finally {
+        refresh()
+      }
+    },
+    rename: async (id: string, name: string) => {
+      try {
+        await rename.mutateAsync({ id, data: { name } })
+      } finally {
+        refresh()
+      }
+    },
+    /** `null` clears a field; the API clears whatever is left out, so both are always sent. */
+    saveProfile: async (id: string, { about, imageUrl }: ProfileFields) => {
+      try {
+        if (kind === 'publishers')
+          await publisher.mutateAsync({ id, data: { description: about, imageUrl } })
+        else await author.mutateAsync({ id, data: { biography: about, imageUrl } })
+      } finally {
+        void queryClient.invalidateQueries({
+          queryKey: kind === 'publishers' ? getGetPublisherQueryKey(id) : getGetAuthorQueryKey(id),
+        })
       }
     },
   }

@@ -43,3 +43,27 @@ export function classificationsApi(
 /** The requests of the table itself, not the tab counts. */
 export const tableCalls = (requests: Listed[]) =>
   requests.filter(({ params }) => params.get('size') === '25')
+
+export type Write = { method: string; path: string; body: unknown }
+
+/** Every `POST` and `PUT` of the admin classification endpoints answers 200 and is kept for the test. */
+export function writesApi() {
+  const calls: Write[] = []
+  const answer =
+    (method: string) =>
+    async ({ request }: { request: Request }) => {
+      calls.push({ method, path: new URL(request.url).pathname, body: await request.json() })
+      return HttpResponse.json({ id: 'new-1', name: 'Nuevo', productCount: 0 })
+    }
+  server.use(
+    http.post('/api/v1/admin/:kind', answer('POST')),
+    http.put('/api/v1/admin/:kind/:id', answer('PUT')),
+    http.put('/api/v1/admin/:kind/:id/profile', answer('PUT')),
+  )
+  return calls
+}
+
+/** The public profile the edit dialog reads: the admin list does not carry biography or image. */
+export function profileApi(kind: 'authors' | 'publishers', profile: Record<string, unknown>) {
+  server.use(http.get(`/api/v1/${kind}/:id`, () => HttpResponse.json(profile)))
+}

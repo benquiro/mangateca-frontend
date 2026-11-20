@@ -30,6 +30,7 @@ export function ClassificationList({
   page,
   onPage,
   onClearSearch,
+  onEdit,
   onDeleted,
 }: {
   kind: ClassificationKind
@@ -39,6 +40,7 @@ export function ClassificationList({
   onPage: (page: number) => void
   /** Only given while a search is set; without it "Ningún … coincide" has nothing to clear. */
   onClearSearch?: () => void
+  onEdit: (row: AdminClassificationResponse) => void
   /** The row that opened the dialog is gone: the page moves the focus. */
   onDeleted: () => void
 }) {
@@ -123,6 +125,14 @@ export function ClassificationList({
                   </td>
                   <td className="py-2.5 pe-4">
                     <span className="flex justify-end gap-1">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        aria-label={`Editar ${row.name}`}
+                        onClick={() => onEdit(row)}
+                      >
+                        Editar
+                      </Button>
                       <Button
                         variant="ghost-destructive"
                         size="sm"
