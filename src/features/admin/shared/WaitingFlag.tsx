@@ -13,21 +13,39 @@ function formatWaiting(elapsed: number) {
   return `hace ${pluralize(Math.floor(elapsed / DAY), 'día', 'días')}`
 }
 
-/** How long an order has waited ("Pagado hace 2 días"); amber with a clock after more than a day. */
-/** `now` comes from the caller so every row of a list measures against the same instant. */
-export function WaitingFlag({ since, label, now }: { since: string; label: string; now: number }) {
+/**
+ * How long an order has waited ("Pagado hace 2 días"); amber with a clock after more than a day.
+ * Without a `label` it reads "Hace 2 días"; with `lateOnly` it shows nothing until it is late.
+ * `now` comes from the caller so every row of a list measures against the same instant.
+ */
+export function WaitingFlag({
+  since,
+  label,
+  lateOnly,
+  className,
+  now,
+}: {
+  since: string
+  label?: string
+  lateOnly?: boolean
+  className?: string
+  now: number
+}) {
   const elapsed = now - new Date(since).getTime()
   const late = elapsed > DAY
+  if (lateOnly && !late) return null
+  const waiting = formatWaiting(elapsed)
   return (
     <span
       className={cn(
         late
           ? 'inline-flex items-center gap-1 font-semibold text-warning'
           : 'text-muted-foreground',
+        className,
       )}
     >
       {late && <Clock aria-hidden="true" className="size-3.5" />}
-      {label} {formatWaiting(elapsed)}
+      {label ? `${label} ${waiting}` : waiting.charAt(0).toUpperCase() + waiting.slice(1)}
     </span>
   )
 }
