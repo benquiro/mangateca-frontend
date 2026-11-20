@@ -1,4 +1,4 @@
-import type { RouteObject } from 'react-router'
+import { redirect, type RouteObject } from 'react-router'
 
 import { AuthLayout } from './layouts/AuthLayout'
 import { CheckoutLayout } from './layouts/CheckoutLayout'
@@ -247,6 +247,33 @@ export const routes: RouteObject[] = [
                 path: 'publishers/:id',
                 lazy: async () => ({
                   Component: (await import('@/features/catalog/series/EntityPage')).PublisherPage,
+                }),
+              },
+              { path: 'help', loader: () => redirect('/help/shipping') },
+              {
+                path: 'help/:topic',
+                lazy: async () => ({
+                  Component: (await import('@/features/support/HelpPage')).HelpPage,
+                }),
+              },
+              {
+                path: 'contact',
+                lazy: async () => ({
+                  Component: (await import('@/features/support/ContactPage')).ContactPage,
+                }),
+              },
+              {
+                path: 'newsletter/unsubscribe',
+                lazy: async () => ({
+                  Component: (await import('@/features/support/NewsletterUnsubscribePage'))
+                    .NewsletterUnsubscribePage,
+                }),
+              },
+              {
+                path: 'newsletter/confirm',
+                lazy: async () => ({
+                  Component: (await import('@/features/support/NewsletterConfirmPage'))
+                    .NewsletterConfirmPage,
                 }),
               },
               { path: '*', Component: NotFoundPage },
