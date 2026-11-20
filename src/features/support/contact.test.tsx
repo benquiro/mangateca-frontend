@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { http, HttpResponse } from 'msw'
+import { delay, http, HttpResponse } from 'msw'
 
 import { routes } from '@/app/routes'
 import { CUSTOMER, problem, renderRoutes, signedIn, visitor } from '@/test/render'
@@ -9,17 +9,18 @@ import { server } from '@/test/server'
 const ORDER_ID = '3b74b152-1111-4222-8333-444455556666'
 const OTHER_ID = '6f1276b7-1111-4222-8333-444455556666'
 
-function mockOrders() {
+function mockOrders(wait = 0) {
   server.use(
-    http.get('/api/v1/orders', () =>
-      HttpResponse.json({
+    http.get('/api/v1/orders', async () => {
+      await delay(wait)
+      return HttpResponse.json({
         content: [
           { id: ORDER_ID, createdAt: '2026-11-16T15:00:00Z', status: 'PAID' },
           { id: OTHER_ID, createdAt: '2026-11-14T15:00:00Z', status: 'PAID' },
         ],
         page: { number: 0, size: 10, totalElements: 2, totalPages: 1 },
-      }),
-    ),
+      })
+    }),
   )
 }
 
@@ -207,6 +208,16 @@ describe('contact page (T29)', () => {
 
     expect(screen.getByLabelText('Asunto')).toHaveValue('ORDER')
     await waitFor(() => expect(screen.getByLabelText(/N\.º de pedido/)).toHaveValue(OTHER_ID))
+  })
+
+  it('keeps the linked order chosen when the list arrives after the form', async () => {
+    signedIn(CUSTOMER)
+    mockOrders(80)
+    renderRoutes(routes, `/contact?order=${OTHER_ID}`)
+    await screen.findByLabelText('Nombre')
+    await screen.findByRole('option', { name: 'Pedido #6F1276B7 · 14 de nov.' })
+
+    expect(screen.getByLabelText(/N\.º de pedido/)).toHaveValue(OTHER_ID)
   })
 
   it('a visitor opening /contact?order=<id> gets no order and no orderId', async () => {

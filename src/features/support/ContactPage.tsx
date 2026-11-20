@@ -89,6 +89,7 @@ function ContactBox() {
     handleSubmit,
     setError,
     setFocus,
+    setValue,
     reset,
     control,
     formState: { errors },
@@ -106,6 +107,11 @@ function ContactBox() {
   const text = useWatch({ control, name: 'message' })
   const subject = useWatch({ control, name: 'subject' })
   const email = useWatch({ control, name: 'email' })
+  // The list arrives after the form: React swaps the options and the browser drops the chosen one.
+  const ordersReady = account && !orders.isPending
+  useEffect(() => {
+    if (linkedOrder && ordersReady) setValue('orderId', linkedOrder)
+  }, [linkedOrder, ordersReady, setValue])
   const sentTitle = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     if (send.isSuccess) sentTitle.current?.focus()
@@ -231,7 +237,7 @@ function ContactBox() {
                 {(field) => (
                   <Select variant="field" {...field} {...register('orderId')}>
                     <option value="">Ninguno en particular</option>
-                    {linkedOrder && !listed && (
+                    {linkedOrder && ordersReady && !listed && (
                       <option value={linkedOrder}>Pedido {formatOrderRef(linkedOrder)}</option>
                     )}
                     {list.map(({ id, createdAt }) => (
