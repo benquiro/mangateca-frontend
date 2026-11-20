@@ -119,6 +119,27 @@ describe('"Solicitar devolución" button', () => {
     expect(screen.getByText('Rechazada')).toBeVisible()
     expect(screen.getByText('Sin daños visibles')).toBeVisible()
   })
+
+  it('shows the note of an accepted request, and nothing when there is none', async () => {
+    mockOrder(
+      delivered({
+        returnRequests: [
+          returnRequest({ status: 'ACCEPTED', adminComment: 'Te enviamos el tomo correcto' }),
+        ],
+      }),
+    )
+    renderRoutes(routes, `/account/orders/${ORDER_ID}`)
+    expect(await screen.findByText('Te enviamos el tomo correcto')).toBeVisible()
+  })
+
+  it('shows no note paragraph for an accepted request without one', async () => {
+    mockOrder(
+      delivered({ returnRequests: [returnRequest({ status: 'ACCEPTED', adminComment: null })] }),
+    )
+    renderRoutes(routes, `/account/orders/${ORDER_ID}`)
+    await screen.findByText('Aceptada')
+    expect(screen.queryByText('Te enviamos el tomo correcto')).not.toBeInTheDocument()
+  })
 })
 
 describe('return request form', () => {

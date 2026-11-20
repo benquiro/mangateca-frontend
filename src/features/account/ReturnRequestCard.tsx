@@ -69,7 +69,7 @@ export function ReturnRequestCard({
           La revisamos y aquí verás si la aceptamos y cuándo te devolvemos el dinero.
         </p>
       )}
-      {status === 'REJECTED' && request.adminComment && (
+      {(status === 'REJECTED' || status === 'ACCEPTED') && request.adminComment && (
         <p className="mt-3 text-[0.8125rem] text-pretty text-muted-foreground">
           {request.adminComment}
         </p>
