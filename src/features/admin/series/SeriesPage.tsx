@@ -195,7 +195,7 @@ export function SeriesPage() {
                         </span>
                       </th>
                       <td className="w-1/2 max-w-0 py-2.5 pe-6">
-                        <span className="block truncate text-muted-foreground">
+                        <span className="line-clamp-2 text-muted-foreground">
                           {row.description}
                         </span>
                       </td>
@@ -229,21 +229,25 @@ export function SeriesPage() {
                           >
                             Editar
                           </Button>
-                          <Button
-                            variant="ghost-destructive"
-                            size="sm"
-                            className="disabled:text-muted-foreground"
-                            aria-label={`Eliminar ${row.name}`}
-                            aria-describedby={volumes > 0 ? `${reasons}-${row.id}` : undefined}
-                            title={volumes > 0 ? reason : undefined}
-                            disabled={volumes > 0}
-                            onClick={() => {
-                              setFailure(undefined)
-                              setDeleting(row)
-                            }}
-                          >
-                            Eliminar
-                          </Button>
+                          {/* The span carries the tooltip: the button has no pointer events while unavailable. */}
+                          <span title={volumes > 0 ? reason : undefined}>
+                            <Button
+                              variant="ghost-destructive"
+                              size="sm"
+                              className="aria-disabled:text-muted-foreground"
+                              aria-label={`Eliminar ${row.name}`}
+                              aria-describedby={volumes > 0 ? `${reasons}-${row.id}` : undefined}
+                              // Not `disabled`: it stays focusable, so the reason can be reached by keyboard.
+                              aria-disabled={volumes > 0 || undefined}
+                              onClick={() => {
+                                if (volumes > 0) return
+                                setFailure(undefined)
+                                setDeleting(row)
+                              }}
+                            >
+                              Eliminar
+                            </Button>
+                          </span>
                           {volumes > 0 && (
                             <span id={`${reasons}-${row.id}`} className="sr-only">
                               {reason}

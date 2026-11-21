@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { http, HttpResponse } from 'msw'
+import { delay, http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 
 import { routes } from '@/app/routes'
@@ -131,7 +131,7 @@ describe('A9 · Clasificaciones: crear', () => {
     await user.click(form.getByRole('button', { name: 'Crear autor' }))
 
     expect(
-      await form.findByText('La dirección tiene que empezar por https://.'),
+      await form.findByText('La URL de la imagen tiene que empezar por https://.'),
     ).toBeInTheDocument()
     expect(form.getByRole('textbox', { name: /Imagen/ })).toHaveFocus()
     expect(calls).toHaveLength(0)
@@ -228,6 +228,21 @@ describe('A9 · Clasificaciones: editar', () => {
         body: { description: null, imageUrl: null },
       },
     ])
+  })
+
+  it('says it is loading while the profile is read', async () => {
+    const user = userEvent.setup()
+    server.use(
+      http.get('/api/v1/authors/:id', async () => {
+        await delay('infinite')
+        return HttpResponse.json(miura)
+      }),
+    )
+    await renderTab('authors', [{ id: 'a-1', name: 'Kentaro Miura', productCount: 1 }])
+    await user.click(screen.getByRole('button', { name: 'Editar Kentaro Miura' }))
+
+    expect(await within(dialog()).findByRole('status')).toHaveTextContent('Cargando…')
+    expect(within(dialog()).queryByRole('textbox', { name: 'Nombre' })).toBeNull()
   })
 
   it('does not open the form without the profile: it waits, and offers "Reintentar" on an error', async () => {

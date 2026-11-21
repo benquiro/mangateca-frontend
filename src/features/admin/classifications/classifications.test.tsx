@@ -134,11 +134,27 @@ describe('A9 · Clasificaciones: la lista', () => {
     expect(screen.getByRole('searchbox', { name: 'Buscar editoriales' })).toHaveValue('')
   })
 
-  it('says "Ningún género coincide" for genres and authors', async () => {
+  it('says there are none yet, and how to add the first, when no search is set', async () => {
     classificationsApi(() => pageOf([]))
     await renderClassifications()
+    expect(await screen.findByText('Aún no hay géneros')).toBeInTheDocument()
+    expect(screen.getByText('Crea el primero con «Nuevo género».')).toBeInTheDocument()
+    expect(screen.queryByText(/coincide/)).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Limpiar filtros' })).not.toBeInTheDocument()
+  })
+
+  it('says "Ningún género coincide" for a search that finds nothing', async () => {
+    classificationsApi(() => pageOf([]))
+    await renderClassifications('/admin/classifications?q=zzz')
     expect(await screen.findByText('Ningún género coincide')).toBeInTheDocument()
     expect(screen.getByText('Prueba con otro nombre o crea un género nuevo.')).toBeInTheDocument()
+  })
+
+  it('words the empty publishers in the feminine', async () => {
+    classificationsApi(() => pageOf([]))
+    await renderClassifications('/admin/classifications?tab=publishers')
+    expect(await screen.findByText('Aún no hay editoriales')).toBeInTheDocument()
+    expect(screen.getByText('Crea la primera con «Nueva editorial».')).toBeInTheDocument()
   })
 
   it('shows a loading state and then an error with "Reintentar"', async () => {
@@ -163,18 +179,31 @@ describe('A9 · Clasificaciones: la lista', () => {
 })
 
 describe('A9 · Clasificaciones: eliminar', () => {
-  it('disables "Eliminar" when products use it and says how many', async () => {
+  it('makes "Eliminar" unavailable when products use it, keeps it focusable and says how many', async () => {
+    const user = userEvent.setup()
     classificationsApi(() => pageOf([used, single, free]))
     await renderClassifications()
 
     const seinen = await screen.findByRole('button', { name: 'Eliminar Seinen' })
-    expect(seinen).toBeDisabled()
+    // `aria-disabled`, not `disabled`: it takes the keyboard focus, so its reason is reachable.
+    expect(seinen).toHaveAttribute('aria-disabled', 'true')
+    seinen.focus()
+    expect(seinen).toHaveFocus()
     expect(seinen).toHaveAccessibleDescription('No se puede eliminar: lo usan 12 productos')
-    expect(seinen).toHaveAttribute('title', 'No se puede eliminar: lo usan 12 productos')
+    // The tooltip sits on the wrapper: the button itself takes no pointer events.
+    expect(seinen.parentElement).toHaveAttribute(
+      'title',
+      'No se puede eliminar: lo usan 12 productos',
+    )
+    await user.click(seinen)
+    await user.keyboard('{Enter}')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Eliminar Josei' })).toHaveAccessibleDescription(
       'No se puede eliminar: lo usa 1 producto',
     )
-    expect(screen.getByRole('button', { name: 'Eliminar Mecha' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Eliminar Mecha' })).not.toHaveAttribute(
+      'aria-disabled',
+    )
   })
 
   it('confirms with the name, deletes, announces it and reads the lists again', async () => {

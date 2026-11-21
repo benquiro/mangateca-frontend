@@ -1,13 +1,13 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { http, HttpResponse } from 'msw'
+import { delay, http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 
 import { routes } from '@/app/routes'
 import { ADMIN, problem, renderRoutes, signedIn } from '@/test/render'
 import { server } from '@/test/server'
 
-import { coleccionismo, collectionsApi, principal, productSearch } from './test-data'
+import { berserk41, coleccionismo, collectionsApi, principal, productSearch } from './test-data'
 
 const code = (type: string) => ({ type: `urn:mangateca:problem:${type}` })
 const dialog = () => screen.getByRole('dialog')
@@ -72,7 +72,9 @@ describe('A11 · Colecciones: crear', () => {
     expect(
       await form.findByText('Usa solo minúsculas, números y guiones, sin espacios.'),
     ).toBeInTheDocument()
-    expect(form.getByText('La dirección tiene que empezar por https://.')).toBeInTheDocument()
+    expect(
+      form.getByText('La URL de la imagen tiene que empezar por https://.'),
+    ).toBeInTheDocument()
     expect(calls).toHaveLength(0)
   })
 
@@ -152,6 +154,31 @@ describe('A11 · Colecciones: crear', () => {
     expect(form.queryByRole('option', { name: 'Berserk 41' })).toBeNull()
     await user.click(form.getByRole('button', { name: 'Quitar Berserk 41' }))
     expect(form.getByText('Productos · 0')).toBeInTheDocument()
+  })
+
+  it('says it is searching and then that nothing matches', async () => {
+    const user = userEvent.setup()
+    collectionsApi()
+    productSearch([])
+    await renderCollections()
+    const form = await openNew()
+    await user.type(form.getByRole('combobox'), 'zzz')
+
+    expect(await form.findByText('Ningún producto coincide con «zzz».')).toBeInTheDocument()
+    expect(form.getByRole('status')).toHaveTextContent('Ningún producto coincide con «zzz».')
+    expect(form.queryByRole('listbox')).toBeNull()
+  })
+
+  it('says when every result is already in the collection', async () => {
+    const user = userEvent.setup()
+    collectionsApi()
+    productSearch([berserk41])
+    await renderCollections()
+    const form = await openNew()
+    await user.click(form.getByRole('combobox'))
+    await user.click(await form.findByRole('option', { name: 'Berserk 41' }))
+
+    expect(await form.findByText('Ya añadiste todos los resultados.')).toBeInTheDocument()
   })
 
   it('stops at 50 products', async () => {
@@ -262,6 +289,22 @@ describe('A11 · Colecciones: editar', () => {
 
     expect(await screen.findByText('Cambios guardados')).toBeInTheDocument()
     expect(calls[0].body).toEqual({ productIds: [] })
+  })
+
+  it('says it is loading while the products are read', async () => {
+    const user = userEvent.setup()
+    collectionsApi()
+    server.use(
+      http.get('/api/v1/admin/collections/:id', async () => {
+        await delay('infinite')
+        return HttpResponse.json({})
+      }),
+    )
+    await renderCollections()
+    await user.click(screen.getByRole('button', { name: 'Editar Coleccionismo' }))
+
+    expect(await within(dialog()).findByRole('status')).toHaveTextContent('Cargando…')
+    expect(within(dialog()).queryByRole('textbox', { name: 'Título' })).toBeNull()
   })
 
   it('waits for the products and offers "Reintentar" when they cannot be read', async () => {

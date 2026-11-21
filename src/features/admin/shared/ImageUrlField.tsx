@@ -50,7 +50,9 @@ export function ImageUrlField({
       <div className="grid items-end gap-3 sm:grid-cols-[auto_minmax(0,1fr)]">
         <span
           className={cn(
-            'grid shrink-0 place-items-center overflow-hidden bg-muted text-muted-foreground sm:mb-0.5',
+            'relative grid shrink-0 place-items-center overflow-hidden bg-muted text-muted-foreground sm:mb-0.5',
+            // The same inner outline as the product covers.
+            "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:outline-1 after:-outline-offset-1 after:outline-(--image-outline) after:content-['']",
             INLINE[inline],
           )}
         >

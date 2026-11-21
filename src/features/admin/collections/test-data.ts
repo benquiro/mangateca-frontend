@@ -126,13 +126,13 @@ export function collectionsApi(
 export const berserk41 = { id: 'p-41', title: 'Berserk', volumeNumber: 41 }
 export const frieren11 = { id: 'p-11', title: 'Frieren', volumeNumber: 11 }
 
-/** `GET /admin/products` for the picker: it answers the same two products and keeps the `q` asked. */
-export function productSearch() {
+/** `GET /admin/products` for the picker: it answers `items` (two products by default) and keeps the `q` asked. */
+export function productSearch(items: unknown[] = [berserk41, frieren11]) {
   const queries: (string | null)[] = []
   server.use(
     http.get('/api/v1/admin/products', ({ request }) => {
       queries.push(new URL(request.url).searchParams.get('q'))
-      return HttpResponse.json(pageOf([berserk41, frieren11]))
+      return HttpResponse.json(pageOf(items))
     }),
   )
   return queries

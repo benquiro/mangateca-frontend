@@ -99,7 +99,7 @@ describe('A11 · Colecciones: la lista', () => {
 
 describe('A11 · Colecciones: En el inicio', () => {
   it('cannot show a collection without products, but can hide a published one', async () => {
-    collectionsApi([{ ...principal, status: 'PUBLISHED' }, proximamente], {
+    const { calls } = collectionsApi([{ ...principal, status: 'PUBLISHED' }, proximamente], {
       'c-2': 0,
       'c-3': 0,
     })
@@ -107,10 +107,19 @@ describe('A11 · Colecciones: En el inicio', () => {
     await screen.findAllByText('Sin productos')
 
     const draft = screen.getByRole('switch', { name: 'En el inicio: Próximamente' })
-    expect(draft).toBeDisabled()
+    // `aria-disabled`, not `disabled`: it keeps the focus and the tooltip, and a click changes nothing.
+    expect(draft).toHaveAttribute('aria-disabled', 'true')
     expect(draft).toHaveAttribute('title', 'Añade productos antes de mostrarla')
+    draft.focus()
+    expect(draft).toHaveFocus()
+    await userEvent.click(draft)
+    expect(draft).not.toBeChecked()
+    expect(calls).toHaveLength(0)
     // Published with no products (the API allows it): it can always be taken off the home.
-    expect(screen.getByRole('switch', { name: 'En el inicio: Bloque principal' })).toBeEnabled()
+    const published = screen.getByRole('switch', { name: 'En el inicio: Bloque principal' })
+    expect(published).not.toHaveAttribute('aria-disabled')
+    await userEvent.click(published)
+    expect(await screen.findByText('Ya no se muestra en el inicio')).toBeInTheDocument()
   })
 
   it('shows a collection, announces it and reads the list again', async () => {

@@ -129,17 +129,28 @@ describe('A10 · Series: la lista', () => {
 })
 
 describe('A10 · Series: eliminar', () => {
-  it('disables "Eliminar" while it has volumes and says how many', async () => {
+  it('makes "Eliminar" unavailable while it has volumes, keeps it focusable and says how many', async () => {
+    const user = userEvent.setup()
     seriesApi(() => pageOf([berserk, single, draft]))
     await renderSeries()
 
     const withVolumes = await screen.findByRole('button', { name: 'Eliminar Berserk' })
-    expect(withVolumes).toBeDisabled()
+    expect(withVolumes).toHaveAttribute('aria-disabled', 'true')
+    withVolumes.focus()
+    expect(withVolumes).toHaveFocus()
+    expect(withVolumes.parentElement).toHaveAttribute(
+      'title',
+      'No se puede eliminar: tiene 41 tomos',
+    )
+    await user.click(withVolumes)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(withVolumes).toHaveAccessibleDescription('No se puede eliminar: tiene 41 tomos')
     expect(screen.getByRole('button', { name: 'Eliminar Dune' })).toHaveAccessibleDescription(
       'No se puede eliminar: tiene 1 tomo',
     )
-    expect(screen.getByRole('button', { name: 'Eliminar Frieren' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Eliminar Frieren' })).not.toHaveAttribute(
+      'aria-disabled',
+    )
   })
 
   it('confirms with the name, deletes, announces it and reads the list again', async () => {

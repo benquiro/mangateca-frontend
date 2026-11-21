@@ -79,8 +79,13 @@ export function ClassificationList({
         query={list}
         isEmpty={rows.length === 0}
         noResults={{
-          title: `${words.none} ${words.one} coincide`,
-          hint: `Prueba con otro nombre o crea ${words.a} ${words.one} ${words.fresh}.`,
+          // With no search set there is nothing to match against: the list is simply empty.
+          title: q
+            ? `${words.none} ${words.one} coincide`
+            : `Aún no hay ${words.tab.toLowerCase()}`,
+          hint: q
+            ? `Prueba con otro nombre o crea ${words.a} ${words.one} ${words.fresh}.`
+            : `Crea ${words.first} con «${words.newLabel}».`,
           onClear: onClearSearch,
         }}
         footer={
@@ -133,21 +138,25 @@ export function ClassificationList({
                       >
                         Editar
                       </Button>
-                      <Button
-                        variant="ghost-destructive"
-                        size="sm"
-                        className="disabled:text-muted-foreground"
-                        aria-label={`Eliminar ${row.name}`}
-                        aria-describedby={used > 0 ? `${reasons}-${row.id}` : undefined}
-                        title={used > 0 ? reason : undefined}
-                        disabled={used > 0}
-                        onClick={() => {
-                          setFailure(undefined)
-                          setDeleting(row)
-                        }}
-                      >
-                        Eliminar
-                      </Button>
+                      {/* The span carries the tooltip: the button has no pointer events while unavailable. */}
+                      <span title={used > 0 ? reason : undefined}>
+                        <Button
+                          variant="ghost-destructive"
+                          size="sm"
+                          className="aria-disabled:text-muted-foreground"
+                          aria-label={`Eliminar ${row.name}`}
+                          aria-describedby={used > 0 ? `${reasons}-${row.id}` : undefined}
+                          // Not `disabled`: it stays focusable, so the reason below can be reached by keyboard.
+                          aria-disabled={used > 0 || undefined}
+                          onClick={() => {
+                            if (used > 0) return
+                            setFailure(undefined)
+                            setDeleting(row)
+                          }}
+                        >
+                          Eliminar
+                        </Button>
+                      </span>
                       {used > 0 && (
                         <span id={`${reasons}-${row.id}`} className="sr-only">
                           {reason}

@@ -3,6 +3,7 @@ import { useId, useState, type KeyboardEvent } from 'react'
 
 import { useAdminListProducts } from '@/shared/api/generated/endpoints/admin-products/admin-products'
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue'
+import { cn } from '@/shared/lib/utils'
 import { Input } from '@/shared/ui/input'
 
 export interface PickedProduct {
@@ -46,6 +47,21 @@ export function ProductPicker({
   const options = (products.data?.content ?? []).flatMap(({ id, title, volumeNumber }) =>
     id && title && !taken.has(id) ? [{ id, title: `${title} ${volumeNumber ?? ''}`.trim() }] : [],
   )
+
+  // What the list says when it has no options. The region is always mounted, so a change of text is announced.
+  const found = products.data?.content?.length ?? 0
+  const note =
+    !open || disabled || options.length > 0
+      ? ''
+      : products.isFetching || text.trim() !== search
+        ? 'Buscando…'
+        : !products.isSuccess
+          ? ''
+          : found > 0
+            ? 'Ya añadiste todos los resultados.'
+            : search
+              ? `Ningún producto coincide con «${search}».`
+              : 'No hay productos.'
 
   const add = (product: PickedProduct) => {
     onAdd(product)
@@ -124,6 +140,16 @@ export function ProductPicker({
           </li>
         ))}
       </ul>
+      <p
+        role="status"
+        className={cn(
+          note
+            ? 'absolute inset-x-0 top-[calc(100%+4px)] z-20 rounded-lg bg-card px-3.5 py-2.5 text-sm text-muted-foreground shadow-lift'
+            : 'sr-only',
+        )}
+      >
+        {note}
+      </p>
     </div>
   )
 }

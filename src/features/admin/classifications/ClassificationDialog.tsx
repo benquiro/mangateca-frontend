@@ -72,7 +72,12 @@ export function ClassificationDialog({ kind, item, onClose }: DialogProps) {
             {toUserMessage(profile.error, { intent: 'load' })}
           </Alert>
         ) : (
-          <Skeleton aria-label="Cargando" className="h-40 rounded-xl" />
+          <>
+            <p role="status" className="sr-only">
+              Cargando…
+            </p>
+            <Skeleton className="h-40 rounded-xl" />
+          </>
         )}
       </Dialog>
     )
@@ -128,7 +133,7 @@ function ClassificationForm({
     const invalid: Record<string, string> = {}
     if (!text) invalid.name = 'Escribe el nombre.'
     if (url && !HTTPS_URL.test(url))
-      invalid.imageUrl = 'La dirección tiene que empezar por https://.'
+      invalid.imageUrl = 'La URL de la imagen tiene que empezar por https://.'
     setFailure(undefined)
     setErrors(invalid)
     if (Object.keys(invalid).length > 0) return focusFirstError(form, invalid, order)

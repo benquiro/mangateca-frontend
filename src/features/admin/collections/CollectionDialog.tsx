@@ -76,7 +76,12 @@ export function CollectionDialog({ collection, nextPosition, onClose }: DialogPr
             {toUserMessage(detail.error, { intent: 'load' })}
           </Alert>
         ) : (
-          <Skeleton aria-label="Cargando" className="h-48 rounded-xl" />
+          <>
+            <p role="status" className="sr-only">
+              Cargando…
+            </p>
+            <Skeleton className="h-48 rounded-xl" />
+          </>
         )}
       </Dialog>
     )
@@ -145,7 +150,7 @@ function CollectionForm({
     else if (!SLUG.test(data.slug))
       invalid.slug = 'Usa solo minúsculas, números y guiones, sin espacios.'
     if (data.imageUrl && !HTTPS_URL.test(data.imageUrl))
-      invalid.imageUrl = 'La dirección tiene que empezar por https://.'
+      invalid.imageUrl = 'La URL de la imagen tiene que empezar por https://.'
     setFailure(undefined)
     setErrors(invalid)
     if (Object.keys(invalid).length > 0) return focusFirstError(form, invalid, FIELDS)
@@ -257,7 +262,7 @@ function CollectionForm({
         <ImageUrlField
           inline="wide"
           label="Imagen"
-          hint="Dirección de la imagen, empieza por https://. Se muestra en el inicio."
+          hint="URL de la imagen, empieza por https://. Se muestra en el inicio."
           error={errors.imageUrl}
           value={imageUrl}
           previewAlt={`Imagen de ${title.trim() || 'la colección'}`}

@@ -71,7 +71,7 @@ export function CollectionRow({
           <ChevronDown aria-hidden="true" />
         </Button>
       </span>
-      <span className="grid aspect-video w-36 shrink-0 place-items-center overflow-hidden rounded-md bg-muted text-muted-foreground">
+      <span className="relative grid aspect-video w-36 shrink-0 place-items-center overflow-hidden rounded-md bg-muted text-muted-foreground after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:outline-1 after:-outline-offset-1 after:outline-(--image-outline) after:content-['']">
         {showImage ? (
           <img
             src={imageUrl ?? undefined}
@@ -87,7 +87,7 @@ export function CollectionRow({
         <span className="block truncate text-sm font-semibold">{title}</span>
         <span className="block truncate text-xs text-muted-foreground">/collections/{slug}</span>
         {description && (
-          <span className="mt-1 block truncate text-[0.8125rem] text-muted-foreground">
+          <span className="mt-1 line-clamp-2 text-[0.8125rem] text-muted-foreground">
             {description}
           </span>
         )}
@@ -110,8 +110,12 @@ export function CollectionRow({
           title={products === 0 && !published ? 'Añade productos antes de mostrarla' : undefined}
           className="w-28 shrink-0 justify-end gap-2 text-[0.8125rem]"
           checked={published}
-          disabled={busy || cannotShow}
-          onChange={(event) => onToggle(event.target.checked)}
+          disabled={busy}
+          // Not `disabled`: it stays focusable and hoverable, so the reason (`title`) can be reached.
+          aria-disabled={cannotShow || undefined}
+          onChange={(event) => {
+            if (!cannotShow) onToggle(event.target.checked)
+          }}
         />
         <span className="flex shrink-0 gap-1">
           <Button variant="ghost" size="sm" aria-label={`Editar ${title}`} onClick={onEdit}>
