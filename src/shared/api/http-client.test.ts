@@ -19,6 +19,29 @@ afterEach(() => {
 })
 
 describe('httpClient', () => {
+  it('returns a text/csv body as text, for the newsletter export', async () => {
+    server.use(
+      http.get(
+        '/api/v1/admin/newsletter-subscriptions/export',
+        () => new HttpResponse('email\nana@mail.cl\n', { headers: { 'Content-Type': 'text/csv' } }),
+      ),
+    )
+
+    expect(await httpClient('/api/v1/admin/newsletter-subscriptions/export')).toBe(
+      'email\nana@mail.cl\n',
+    )
+  })
+
+  it('still parses JSON bodies and leaves an empty body undefined', async () => {
+    server.use(
+      http.get('/api/v1/genres', () => HttpResponse.json({ content: [1] })),
+      http.delete('/api/v1/wishlist/1', () => new HttpResponse(null, { status: 204 })),
+    )
+
+    expect(await httpClient('/api/v1/genres')).toEqual({ content: [1] })
+    expect(await httpClient('/api/v1/wishlist/1', { method: 'DELETE' })).toBeUndefined()
+  })
+
   it('sends the access token as a Bearer header', async () => {
     setAccessToken('token-1')
     let authorization: string | null = null
