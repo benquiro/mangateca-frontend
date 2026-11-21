@@ -38,7 +38,7 @@ Objective: build `/admin/messages` (A14), `/admin/newsletter` (A15) and `/admin/
 | Task | Specs | What | Route | Status | Commit |
 |---|---|---|---|---|---|
 | T1 Messages | S1, S4, S6, S8 | Route `messages`; `features/admin/messages/MessagesPage.tsx`, `MessageDialog.tsx`; shared `SegmentedControl`; tests (links, "Ver su cuenta"/"Sin cuenta", filter, mark refetch, empty, error) | inline | done | see L5 |
-| T2 Newsletter | S2, S5, S8 | Text bodies in `httpClient` (RED + JSON pin test); route `newsletter`; `features/admin/newsletter/NewsletterPage.tsx`; tests (summary, filters, search, export download and disabled, empty, error) | inline | pending | |
+| T2 Newsletter | S2, S5, S8 | Text bodies in `httpClient` (RED + JSON pin test); route `newsletter`; `features/admin/newsletter/NewsletterPage.tsx`; tests (summary, filters, search, export download and disabled, empty, error) | inline | done | see L6 |
 | T3 Audit log | S3, S7, S8 | Route `audit-log`; `features/admin/audit/AuditLogPage.tsx`; tests (label and fallback, before → after, reason/note/refund, each filter in the request, `invalid-audit-filter`, empty, error) | inline | pending | |
 | T4 Verify | S1–S9 | Suite, lint, build; side by side at 1280/375/320; backend flow of S9; `better-interface`; docs of S9 | parent | pending | |
 
@@ -48,4 +48,5 @@ Objective: build `/admin/messages` (A14), `/admin/newsletter` (A15) and `/admin/
 - L3: Open decision for the user: how acceptance 3's "recurso" filter appears, since prototype 31 only has type, administrator and dates. Recommended: group headings of "Tipo de cambio" send `resourceType` (no new control), and `?resourceType=&resourceId=` is honored from the URL.
 - L4 (2026-11-21): "toma la decisionr recomendada" — the L3 recommendation is adopted; S3 rewritten.
 - L5 (2026-11-21): T1 done, 10 tests green, eslint and tsc clean. The API only allows `PENDING → HANDLED`, so the dialog has no "Marcar como sin atender" (prototype 29 has it); to add to `backend-pendiente.md` at T4. `SegmentedControl` uses `aria-pressed` buttons like the prototype, not radios.
+- L6 (2026-11-21): T2 done: `httpClient` returns the text of `text/*` answers (RED test first; JSON and empty-body pin test; the backend's only non-JSON endpoint is the CSV export), `NewsletterPage` with 9 tests. The list API has a third status, `PENDING` (not confirmed): only "Todos" shows it, with a "Sin confirmar" pill (not in the guide). Without `status` the API returns everyone. Full suite: 1135 green, plus 1 flaky failure in `orderDetail.test.tsx` that passes alone (21/21).
 - Risk: item 3 for T2 (`httpClient` is shared by every endpoint; covered by a JSON pin test). T1 and T3: none.
