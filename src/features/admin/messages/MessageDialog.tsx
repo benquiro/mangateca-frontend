@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { Mail } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { toUserMessage } from '@/shared/api/errors'
 import {
@@ -31,7 +31,8 @@ export function MessageDialog({
   onClose,
 }: {
   message: ContactMessageSummaryResponse
-  onClose: () => void
+  /** `handled`: the message was just marked, so it may have left the list the page shows. */
+  onClose: (handled?: boolean) => void
 }) {
   const id = message.id ?? ''
   const queryClient = useQueryClient()
@@ -39,6 +40,9 @@ export function MessageDialog({
   const detail = useGetContactMessage(id)
   const mutation = useUpdateContactMessageStatus()
   const [failure, setFailure] = useState<unknown>()
+  const close = useRef<HTMLButtonElement>(null)
+  // The dialog opens in its own effect, which runs first: only then can a button take the focus.
+  useEffect(() => close.current?.focus(), [])
   const subject = message.subject ? SUBJECT_LABEL[message.subject] : ''
   const pending = (detail.data?.status ?? message.status) === 'PENDING'
 
@@ -50,7 +54,7 @@ export function MessageDialog({
       // The list and the sidebar counter share this key prefix.
       void queryClient.invalidateQueries({ queryKey: getListContactMessagesQueryKey() })
       toasts.message('Mensaje atendido')
-      onClose()
+      onClose(true)
     } catch (error) {
       setFailure(error)
     }
@@ -77,10 +81,10 @@ export function MessageDialog({
         </>
       }
       description={message.createdAt ? formatDateTime(message.createdAt) : undefined}
-      onCancel={onClose}
+      onCancel={() => onClose()}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose}>
+          <Button ref={close} variant="secondary" onClick={() => onClose()}>
             Cerrar
           </Button>
           {pending && (

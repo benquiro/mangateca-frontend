@@ -201,11 +201,11 @@ export function AuditLogPage() {
               </option>
             ))}
           </Select>
-          <span className="flex items-center gap-2 text-[0.8125rem] text-muted-foreground">
+          <span className="flex w-full items-center gap-2 text-[0.8125rem] text-muted-foreground sm:w-auto">
             <label className="sr-only" htmlFor="audit-from">
               Desde
             </label>
-            <span className="w-40">
+            <span className="min-w-0 flex-1 sm:w-40 sm:flex-none">
               <Input
                 id="audit-from"
                 type="date"
@@ -218,7 +218,7 @@ export function AuditLogPage() {
             <label className="sr-only" htmlFor="audit-to">
               Hasta
             </label>
-            <span className="w-40">
+            <span className="min-w-0 flex-1 sm:w-40 sm:flex-none">
               <Input
                 id="audit-to"
                 type="date"

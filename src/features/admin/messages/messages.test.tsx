@@ -211,6 +211,27 @@ describe('A14 · Mensajes', () => {
     expect(rowsAsked(requests).length).toBeGreaterThan(1)
   })
 
+  it('puts the focus on "Cerrar" when the dialog opens, not on a link of the title', async () => {
+    messagesApi()
+    await renderMessages()
+    await userEvent.click(await screen.findByRole('button', { name: 'Camila Rojas' }))
+
+    const dialog = await screen.findByRole('dialog', { name: /Un pedido/ })
+    expect(within(dialog).getByRole('button', { name: 'Cerrar' })).toHaveFocus()
+  })
+
+  it('moves the focus to the title when the handled message leaves the list', async () => {
+    messagesApi()
+    await renderMessages()
+    await userEvent.click(await screen.findByRole('button', { name: 'Camila Rojas' }))
+    const dialog = await screen.findByRole('dialog', { name: /Un pedido/ })
+    await within(dialog).findByText(BODY)
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Marcar como atendido' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(screen.getByRole('heading', { level: 1, name: 'Mensajes' })).toHaveFocus()
+  })
+
   it('offers no way back to pending: a handled message only has "Cerrar"', async () => {
     messagesApi()
     await renderMessages('/admin/messages?status=HANDLED')

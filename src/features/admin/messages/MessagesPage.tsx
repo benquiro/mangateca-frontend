@@ -1,5 +1,5 @@
 import { keepPreviousData } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 
 import { useListContactMessages } from '@/shared/api/generated/endpoints/admin-contact/admin-contact'
@@ -85,6 +85,12 @@ export function MessagesPage() {
   const tab = TABS.includes(raw) ? raw : 'PENDING'
   const page = Math.max(1, Number(params.get('page')) || 1)
   const [opened, setOpened] = useState<ContactMessageSummaryResponse>()
+  // A handled message leaves the pending list and takes its row, and the focus, with it.
+  const title = useRef<HTMLHeadingElement>(null)
+  const [refocus, setRefocus] = useState(0)
+  useEffect(() => {
+    if (refocus) title.current?.focus()
+  }, [refocus])
 
   const change = (patch: { status?: Tab; page?: number }) =>
     setParams((previous) => {
@@ -113,7 +119,13 @@ export function MessagesPage() {
   return (
     <>
       <title>Mangateca · Mensajes</title>
-      <h1 className="text-[1.75rem] font-extrabold tracking-tight">Mensajes</h1>
+      <h1
+        ref={title}
+        tabIndex={-1}
+        className="text-[1.75rem] font-extrabold tracking-tight outline-none"
+      >
+        Mensajes
+      </h1>
       <p role="status" className="mt-1 min-h-5 text-sm text-muted-foreground tabular-nums">
         {pending === undefined
           ? ''
@@ -125,6 +137,7 @@ export function MessagesPage() {
       <div className="mt-6">
         <ToggleGroup
           variant="segmented"
+          className="flex-wrap"
           aria-label="Filtrar mensajes"
           value={tab}
           options={[
@@ -161,7 +174,15 @@ export function MessagesPage() {
         atendidos.
       </p>
 
-      {opened && <MessageDialog message={opened} onClose={() => setOpened(undefined)} />}
+      {opened && (
+        <MessageDialog
+          message={opened}
+          onClose={(handled) => {
+            setOpened(undefined)
+            if (handled) setRefocus((count) => count + 1)
+          }}
+        />
+      )}
     </>
   )
 }
