@@ -123,6 +123,8 @@ async function parse<T>(response: Response): Promise<T> {
     logIfUnexpected(error)
     throw error
   }
+  // The only non-JSON answer is the newsletter CSV export: hand it over as text.
+  if (response.headers.get('Content-Type')?.startsWith('text/')) return text as T
   return body as T
 }
 

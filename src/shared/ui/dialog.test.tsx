@@ -19,6 +19,15 @@ function Harness() {
 }
 
 describe('Dialog', () => {
+  it('lets the footer buttons wrap, so a long label never pushes one out of a 320px dialog', () => {
+    render(
+      <Dialog title="Mensaje" onCancel={() => {}} footer={<button>Marcar como atendido</button>} />,
+    )
+    expect(screen.getByRole('button', { name: 'Marcar como atendido' }).parentElement).toHaveClass(
+      'flex-wrap',
+    )
+  })
+
   it('gives the focus back to what opened it when it closes', async () => {
     const user = userEvent.setup()
     render(<Harness />)

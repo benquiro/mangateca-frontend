@@ -221,6 +221,26 @@ export const routes: RouteObject[] = [
                     }),
                   },
                   {
+                    path: 'messages',
+                    lazy: async () => ({
+                      Component: (await import('@/features/admin/messages/MessagesPage'))
+                        .MessagesPage,
+                    }),
+                  },
+                  {
+                    path: 'newsletter',
+                    lazy: async () => ({
+                      Component: (await import('@/features/admin/newsletter/NewsletterPage'))
+                        .NewsletterPage,
+                    }),
+                  },
+                  {
+                    path: 'audit-log',
+                    lazy: async () => ({
+                      Component: (await import('@/features/admin/audit/AuditLogPage')).AuditLogPage,
+                    }),
+                  },
+                  {
                     path: 'users',
                     lazy: async () => ({
                       Component: (await import('@/features/admin/users/UsersPage')).UsersPage,
