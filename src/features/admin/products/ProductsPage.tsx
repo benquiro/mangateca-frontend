@@ -58,9 +58,6 @@ const SORT_COLUMNS = {
 
 type SortKey = keyof typeof SORT_COLUMNS
 
-const productName = (product: AdminProductSummaryResponse) =>
-  `${product.title ?? ''} ${product.volumeNumber ?? ''}`.trim()
-
 function StockCell({ quantity }: { quantity: number }) {
   if (quantity <= 0) return <span className="font-semibold text-inline-error">Agotado</span>
   return (
@@ -79,7 +76,7 @@ function ProductRow({ product }: { product: AdminProductSummaryResponse }) {
           <ProductCover coverUrl={product.coverUrl} size="thumb" className="w-8 shrink-0" />
           <span className="min-w-0">
             <RowLink to={`/admin/products/${product.id}`} className="block truncate font-semibold">
-              {productName(product)}
+              {product.title}
             </RowLink>
             <span className="block truncate text-xs text-muted-foreground">
               {(product.authors ?? []).map((author) => author.name).join(', ')}

@@ -9,7 +9,7 @@ import { server } from '@/test/server'
 
 const frieren = {
   id: 'p-1',
-  title: 'Frieren',
+  title: 'Frieren 11',
   volumeNumber: 11,
   type: 'MANGA',
   authors: [
@@ -28,7 +28,7 @@ const frieren = {
 const berserk = {
   ...frieren,
   id: 'p-2',
-  title: 'Berserk',
+  title: 'Berserk 41',
   volumeNumber: 41,
   authors: [{ id: 'a-3', name: 'Kentaro Miura' }],
   price: 12990,
