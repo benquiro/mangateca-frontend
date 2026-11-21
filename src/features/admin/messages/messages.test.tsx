@@ -122,7 +122,7 @@ describe('A14 · Mensajes', () => {
     messagesApi()
     await renderMessages()
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('2 sin atender'))
-    expect(screen.getByRole('button', { name: 'Sin atender (2)' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: 'Sin atender 2' })).toHaveAttribute(
       'aria-pressed',
       'true',
     )

@@ -15,12 +15,12 @@ import type {
 import { DataTable } from '@/shared/components/DataTable'
 import { InlineNotice } from '@/shared/components/InlineNotice'
 import { SearchInput } from '@/shared/components/SearchInput'
-import { SegmentedControl } from '@/shared/components/SegmentedControl'
 import { TablePagination } from '@/shared/components/TablePagination'
 import { DEBOUNCE_MS } from '@/shared/hooks/useDebouncedValue'
 import { formatDate, formatNumber } from '@/shared/lib/format'
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
+import { ToggleGroup } from '@/shared/ui/toggle-group'
 
 import { downloadActiveSubscribers } from './exportCsv'
 
@@ -199,15 +199,16 @@ export function NewsletterPage() {
       </section>
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
-        <SegmentedControl
-          label="Filtrar suscripciones"
+        <ToggleGroup
+          variant="segmented"
+          aria-label="Filtrar suscripciones"
           value={tab}
           options={[
             { value: 'ACTIVE', label: 'Activos' },
             { value: 'UNSUBSCRIBED', label: 'Bajas' },
             { value: 'ALL', label: 'Todos' },
           ]}
-          onChange={(status) => change({ status })}
+          onValueChange={(status) => change({ status })}
         />
         <div className="w-80 max-w-full">
           <SearchInput

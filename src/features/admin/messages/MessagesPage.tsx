@@ -8,10 +8,10 @@ import type {
   ListContactMessagesParams,
 } from '@/shared/api/generated/model'
 import { DataTable } from '@/shared/components/DataTable'
-import { SegmentedControl } from '@/shared/components/SegmentedControl'
 import { TablePagination } from '@/shared/components/TablePagination'
 import { formatNumber, formatTime } from '@/shared/lib/format'
 import { cn } from '@/shared/lib/utils'
+import { ToggleGroup } from '@/shared/ui/toggle-group'
 
 import { recentDay } from '../shared/recentDay'
 import { MessageDialog } from './MessageDialog'
@@ -123,18 +123,16 @@ export function MessagesPage() {
       </p>
 
       <div className="mt-6">
-        <SegmentedControl
-          label="Filtrar mensajes"
+        <ToggleGroup
+          variant="segmented"
+          aria-label="Filtrar mensajes"
           value={tab}
           options={[
-            {
-              value: 'PENDING',
-              label: pending ? `Sin atender (${formatNumber(pending)})` : 'Sin atender',
-            },
+            { value: 'PENDING', label: 'Sin atender', count: pending || undefined },
             { value: 'HANDLED', label: 'Atendidos' },
             { value: 'ALL', label: 'Todos' },
           ]}
-          onChange={(status) => change({ status })}
+          onValueChange={(status) => change({ status })}
         />
       </div>
 
