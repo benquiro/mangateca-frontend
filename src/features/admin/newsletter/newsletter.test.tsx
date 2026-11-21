@@ -138,6 +138,35 @@ describe('A15 · Boletín', () => {
     expect(await screen.findByText('ana@mail.cl')).toBeInTheDocument()
   })
 
+  it('announces how many subscriptions match', async () => {
+    newsletterApi()
+    await renderNewsletter()
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('1 suscripción'))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Todos' }))
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('3 suscripciones'))
+  })
+
+  it('says the e-mail was deleted for someone who unsubscribed, instead of a bare dash', async () => {
+    newsletterApi()
+    server.use(
+      http.get('/api/v1/admin/newsletter-subscriptions', () =>
+        HttpResponse.json(pageOf([{ ...tomas, email: null }])),
+      ),
+    )
+    await renderNewsletter('/admin/newsletter?status=UNSUBSCRIBED')
+    expect(await screen.findByText('Correo eliminado')).toBeInTheDocument()
+  })
+
+  it('moves the focus to the title when the search is cleared', async () => {
+    newsletterApi()
+    await renderNewsletter('/admin/newsletter?q=zzz')
+    await userEvent.click(await screen.findByRole('button', { name: 'Limpiar filtros' }))
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 1, name: 'Boletín' })).toHaveFocus(),
+    )
+  })
+
   it('offers "Limpiar filtros" through the empty result of a search', async () => {
     newsletterApi()
     await renderNewsletter('/admin/newsletter?q=zzz')

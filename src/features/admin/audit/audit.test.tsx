@@ -120,7 +120,7 @@ async function renderAudit(route = '/admin/audit-log') {
 
 const last = (requests: URLSearchParams[]) => requests[requests.length - 1]
 const row = (table: HTMLElement, text: string) =>
-  within(table).getByText(text).closest('tr') as HTMLElement
+  within(table).getAllByText(text)[0].closest('tr') as HTMLElement
 
 describe('A16 · Auditoría', () => {
   it('shows each change with its date, type, target label, before → after and administrator', async () => {
@@ -128,18 +128,20 @@ describe('A16 · Auditoría', () => {
     await renderAudit()
 
     const table = await screen.findByRole('region', { name: 'Registro de cambios' })
-    await within(table).findByText('Frieren 13')
-    expect(within(table).getByRole('link', { name: 'Frieren 13' })).toHaveAttribute(
+    await within(table).findAllByText('Frieren 13')
+    expect(within(table).getAllByRole('link', { name: 'Frieren 13' })[0]).toHaveAttribute(
       'href',
       '/admin/products/p-1',
     )
     const restock = row(table, 'Frieren 13')
-    expect(within(restock).getByText('Ajuste de stock')).toBeInTheDocument()
-    expect(within(restock).getByText('4')).toHaveClass('line-through')
-    expect(within(restock).getByText('28')).toHaveClass('font-semibold')
-    expect(within(restock).getByText('Reposición · Llegó el pedido a Ivrea')).toBeInTheDocument()
-    expect(within(restock).getByText('10:15')).toBeInTheDocument()
-    expect(within(restock).getByText('admin@mangateca.cl')).toBeInTheDocument()
+    expect(within(restock).getAllByText('Ajuste de stock')[0]).toBeInTheDocument()
+    expect(within(restock).getAllByText('4')[0]).toHaveClass('line-through')
+    expect(within(restock).getAllByText('28')[0]).toHaveClass('font-semibold')
+    expect(
+      within(restock).getAllByText('Reposición · Llegó el pedido a Ivrea')[0],
+    ).toBeInTheDocument()
+    expect(within(restock).getAllByText('10:15')[0]).toBeInTheDocument()
+    expect(within(restock).getAllByText('admin@mangateca.cl')[0]).toBeInTheDocument()
   })
 
   it('shows prices as money, and "Inicial:" on the first price', async () => {
@@ -147,12 +149,15 @@ describe('A16 · Auditoría', () => {
     await renderAudit()
 
     const table = await screen.findByRole('region', { name: 'Registro de cambios' })
-    const changed = row(await within(table).findByText('Berserk Deluxe 3'), 'Berserk Deluxe 3')
-    expect(within(changed).getByText('$34.990')).toHaveClass('line-through')
-    expect(within(changed).getByText('$32.990')).toBeInTheDocument()
+    const changed = row(
+      (await within(table).findAllByText('Berserk Deluxe 3'), table),
+      'Berserk Deluxe 3',
+    )
+    expect(within(changed).getAllByText('$34.990')[0]).toHaveClass('line-through')
+    expect(within(changed).getAllByText('$32.990')[0]).toBeInTheDocument()
     const initial = row(table, 'Witch Hat Atelier 1')
-    expect(within(initial).getByText('Inicial:')).toBeInTheDocument()
-    expect(within(initial).getByText('$12.990')).toBeInTheDocument()
+    expect(within(initial).getAllByText('Inicial:')[0]).toBeInTheDocument()
+    expect(within(initial).getAllByText('$12.990')[0]).toBeInTheDocument()
   })
 
   it('links each kind of target and shows the refund of a cancellation under the change', async () => {
@@ -160,46 +165,89 @@ describe('A16 · Auditoría', () => {
     await renderAudit()
 
     const table = await screen.findByRole('region', { name: 'Registro de cambios' })
-    await within(table).findByText('Frieren 13')
+    await within(table).findAllByText('Frieren 13')
     const [orderStatus, orderShipment] = within(table).getAllByRole('link', {
       name: 'Pedido #3B74B152',
     })
     expect(orderStatus).toHaveAttribute('href', `/admin/orders/${ORDER_ID}`)
     expect(orderShipment).toHaveAttribute('href', `/admin/orders/${ORDER_ID}`)
-    expect(within(table).getByRole('link', { name: 'Cuenta de Tomás Herrera' })).toHaveAttribute(
-      'href',
-      '/admin/users/u-12',
-    )
-    // `resource.label` of a review already says "Reseña de …"; reviews have no page of their own.
-    expect(within(table).getByRole('link', { name: 'Reseña de Chainsaw Man 16' })).toHaveAttribute(
-      'href',
-      '/admin/reviews',
-    )
-    const cancel = orderStatus.closest('tr') as HTMLElement
-    expect(within(cancel).getByText('Pagado')).toHaveClass('line-through')
-    expect(within(cancel).getByText('Cancelado')).toBeInTheDocument()
     expect(
-      within(cancel).getByText('Reembolso RF-20931 · Sin stock para completar el pedido'),
+      within(table).getAllByRole('link', { name: 'Cuenta de Tomás Herrera' })[0],
+    ).toHaveAttribute('href', '/admin/users/u-12')
+    // Reviews have no page of their own: the label is text, not a link to the whole list.
+    expect(within(table).getAllByText('Reseña de Chainsaw Man 16')[0]).toBeInTheDocument()
+    expect(within(table).queryByRole('link', { name: 'Reseña de Chainsaw Man 16' })).toBeNull()
+    const cancel = orderStatus.closest('tr') as HTMLElement
+    expect(within(cancel).getAllByText('Pagado')[0]).toHaveClass('line-through')
+    expect(within(cancel).getAllByText('Cancelado')[0]).toBeInTheDocument()
+    expect(
+      within(cancel).getAllByText('Reembolso RF-20931 · Sin stock para completar el pedido')[0],
     ).toBeInTheDocument()
-    expect(within(table).getByText('Starken 9 8812 4471')).toBeInTheDocument()
-    expect(within(table).getByText('Publicada')).toHaveClass('line-through')
-    expect(within(table).getByText('Oculta')).toBeInTheDocument()
+    expect(within(table).getAllByText('Starken 9 8812 4471')[0]).toBeInTheDocument()
+    expect(within(table).getAllByText('Publicada')[0]).toHaveClass('line-through')
+    expect(within(table).getAllByText('Oculta')[0]).toBeInTheDocument()
   })
 
-  it('falls back to the kind of resource when the API has no label', async () => {
+  it('shows the kind of resource, without a link, when the API has no label (it may be deleted)', async () => {
     auditApi(() => pageOf([unlabeled]))
     await renderAudit()
-    expect(await screen.findByRole('link', { name: 'Cuenta' })).toHaveAttribute(
-      'href',
-      '/admin/users/u-99',
+    expect((await screen.findAllByText('Cuenta'))[0]).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Cuenta' })).toBeNull()
+  })
+
+  it('announces how many changes match, after every filter', async () => {
+    auditApi((params) => pageOf(params.get('changeType') ? [stock] : ALL))
+    await renderAudit()
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('7 cambios'))
+
+    await userEvent.selectOptions(screen.getByLabelText('Tipo de cambio'), 'STOCK_ADJUSTMENT')
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('1 cambio'))
+  })
+
+  it('announces "Ningún cambio" when nothing matches', async () => {
+    auditApi(() => pageOf([]))
+    await renderAudit('/admin/audit-log?changeType=PRODUCT_PRICE')
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Ningún cambio'))
+  })
+
+  it('moves the focus to the title when the resource tag or the filters are cleared', async () => {
+    auditApi()
+    await renderAudit(
+      '/admin/audit-log?resourceType=PRODUCT&resourceId=p-1&changeType=PRODUCT_PRICE',
     )
+    await screen.findAllByText('Frieren 13')
+    const title = screen.getByRole('heading', { level: 1, name: 'Auditoría' })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Quitar filtro Solo un producto' }))
+    await waitFor(() => expect(title).toHaveFocus())
+
+    title.blur()
+    await userEvent.click(screen.getByRole('button', { name: 'Limpiar filtros' }))
+    await waitFor(() => expect(title).toHaveFocus())
+  })
+
+  it('explains an inverted date range at once, without asking the API or offering "Reintentar"', async () => {
+    const requests = auditApi()
+    await renderAudit('/admin/audit-log?from=2026-11-20&to=2026-11-01')
+
+    expect(
+      await screen.findByText('Revisa las fechas: "Desde" no puede ser posterior a "Hasta".'),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Reintentar' })).not.toBeInTheDocument()
+    expect(requests.filter((p) => p.get('size') === '50')).toHaveLength(0)
+  })
+
+  it('hides the dash between the dates from screen readers', async () => {
+    auditApi()
+    await renderAudit()
+    expect(screen.getByText('–')).toHaveAttribute('aria-hidden', 'true')
   })
 
   it('is read only and says so', async () => {
     auditApi()
     await renderAudit()
     const table = await screen.findByRole('region', { name: 'Registro de cambios' })
-    await within(table).findByText('Frieren 13')
+    await within(table).findAllByText('Frieren 13')
     expect(within(screen.getAllByRole('rowgroup')[1]).queryByRole('button')).not.toBeInTheDocument()
     expect(
       screen.getByText('El registro es de solo lectura: nadie puede editarlo ni borrarlo.'),
@@ -209,7 +257,7 @@ describe('A16 · Auditoría', () => {
   it('asks 50 per page, newest first as the API orders them', async () => {
     const requests = auditApi()
     await renderAudit()
-    await screen.findByText('Frieren 13')
+    await screen.findAllByText('Frieren 13')
     expect(requests[0].get('size')).toBe('50')
     expect(requests[0].has('changeType')).toBe(false)
   })
@@ -217,7 +265,7 @@ describe('A16 · Auditoría', () => {
   it('filters by type of change, administrator and dates, in the URL and in the request', async () => {
     const requests = auditApi()
     const router = await renderAudit()
-    await screen.findByText('Frieren 13')
+    await screen.findAllByText('Frieren 13')
 
     await userEvent.selectOptions(screen.getByLabelText('Tipo de cambio'), 'STOCK_ADJUSTMENT')
     await waitFor(() => expect(last(requests).get('changeType')).toBe('STOCK_ADJUSTMENT'))
@@ -251,7 +299,7 @@ describe('A16 · Auditoría', () => {
   it("shows one resource's history from the URL, with a tag that removes it", async () => {
     const requests = auditApi()
     const router = await renderAudit('/admin/audit-log?resourceType=PRODUCT&resourceId=p-1')
-    await screen.findByText('Frieren 13')
+    await screen.findAllByText('Frieren 13')
     expect(requests[0].get('resourceType')).toBe('PRODUCT')
     expect(requests[0].get('resourceId')).toBe('p-1')
 
@@ -263,7 +311,7 @@ describe('A16 · Auditoría', () => {
   it('never sends half of the resource filter: the API would answer 400', async () => {
     const requests = auditApi()
     await renderAudit('/admin/audit-log?resourceType=PRODUCT')
-    await screen.findByText('Frieren 13')
+    await screen.findAllByText('Frieren 13')
     expect(requests[0].has('resourceType')).toBe(false)
     expect(requests[0].has('resourceId')).toBe(false)
   })
@@ -271,7 +319,7 @@ describe('A16 · Auditoría', () => {
   it('ignores an unknown type of change and a malformed date instead of asking for them', async () => {
     const requests = auditApi()
     await renderAudit('/admin/audit-log?changeType=NOPE&from=ayer')
-    await screen.findByText('Frieren 13')
+    await screen.findAllByText('Frieren 13')
     expect(requests[0].has('changeType')).toBe(false)
     expect(requests[0].has('from')).toBe(false)
   })
@@ -279,7 +327,7 @@ describe('A16 · Auditoría', () => {
   it('clears every filter, and goes back to page one when one changes', async () => {
     const requests = auditApi()
     const router = await renderAudit('/admin/audit-log?changeType=PRODUCT_PRICE&page=2')
-    await screen.findByText('Frieren 13')
+    await screen.findAllByText('Frieren 13')
     expect(requests[0].get('page')).toBe('1')
 
     await userEvent.selectOptions(screen.getByLabelText('Tipo de cambio'), 'ORDER_STATUS')
@@ -304,7 +352,7 @@ describe('A16 · Auditoría', () => {
         problem(400, { type: 'urn:mangateca:problem:invalid-audit-filter' }),
       ),
     )
-    await renderAudit('/admin/audit-log?from=2026-11-20&to=2026-11-01')
+    await renderAudit('/admin/audit-log?changeType=PRODUCT_PRICE')
     expect(
       await screen.findByText('Revisa los filtros: la combinación no es válida.'),
     ).toBeInTheDocument()
@@ -321,7 +369,7 @@ describe('A16 · Auditoría', () => {
     )
     await renderAudit()
     await userEvent.click(await screen.findByRole('button', { name: 'Reintentar' }))
-    expect(await screen.findByText('Frieren 13')).toBeInTheDocument()
+    expect((await screen.findAllByText('Frieren 13'))[0]).toBeInTheDocument()
   })
 })
 

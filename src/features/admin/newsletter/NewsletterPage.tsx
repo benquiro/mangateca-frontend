@@ -22,6 +22,7 @@ import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
 import { ToggleGroup } from '@/shared/ui/toggle-group'
 
+import { useTitleFocus } from '../shared/useTitleFocus'
 import { downloadActiveSubscribers } from './exportCsv'
 
 const PAGE_SIZE = 20
@@ -63,7 +64,23 @@ function SubscriptionRow({ subscription }: { subscription: NewsletterSubscriptio
   const since = subscription.confirmedAt ?? subscription.createdAt
   return (
     <tr>
-      <td className="py-2.5 ps-5 font-semibold">{subscription.email ?? '—'}</td>
+      <td className="py-2.5 ps-4 pe-2 sm:ps-5">
+        {subscription.email ? (
+          <span className="font-semibold break-all">{subscription.email}</span>
+        ) : (
+          // The API deletes the address when someone unsubscribes.
+          <span className="text-muted-foreground">Correo eliminado</span>
+        )}
+        {/* Narrow screens drop "Suscrito el" and "Baja el": they are read here. */}
+        <span className="mt-0.5 block text-xs text-muted-foreground tabular-nums sm:hidden">
+          {[
+            since && `Suscrito el ${formatDate(since)}`,
+            subscription.unsubscribedAt && `Baja el ${formatDate(subscription.unsubscribedAt)}`,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </span>
+      </td>
       <td className="py-2.5">
         <span
           className={cn(
@@ -75,10 +92,10 @@ function SubscriptionRow({ subscription }: { subscription: NewsletterSubscriptio
           {pill.label}
         </span>
       </td>
-      <td className="py-2.5 whitespace-nowrap text-muted-foreground tabular-nums">
+      <td className="py-2.5 whitespace-nowrap text-muted-foreground tabular-nums max-sm:hidden">
         {since ? formatDate(since) : '—'}
       </td>
-      <td className="py-2.5 pe-5 whitespace-nowrap text-muted-foreground tabular-nums">
+      <td className="py-2.5 pe-5 whitespace-nowrap text-muted-foreground tabular-nums max-sm:hidden">
         {subscription.unsubscribedAt ? formatDate(subscription.unsubscribedAt) : '—'}
       </td>
     </tr>
@@ -118,10 +135,13 @@ export function NewsletterPage() {
     clearTimeout(timer.current)
     timer.current = setTimeout(() => change({ q: value.trim() }), DEBOUNCE_MS)
   }
+  // The button that clears the search disappears with it: the focus goes to the title.
+  const { titleRef, focusTitle } = useTitleFocus()
   const clearSearch = () => {
     clearTimeout(timer.current)
     setSearchKey((key) => key + 1)
     change({ q: '' })
+    focusTitle()
   }
 
   const query: ListNewsletterSubscriptionsParams = {
@@ -151,6 +171,12 @@ export function NewsletterPage() {
 
   const rows = subscriptions.data?.content ?? []
   const total = subscriptions.data?.page?.totalElements ?? 0
+  const announcement =
+    !subscriptions.isSuccess || subscriptions.isFetching
+      ? ''
+      : total === 0
+        ? 'Ninguna suscripción'
+        : `${formatNumber(total)} ${total === 1 ? 'suscripción' : 'suscripciones'}`
   const noResults = q
     ? {
         title: 'Ningún correo coincide',
@@ -164,7 +190,13 @@ export function NewsletterPage() {
       <title>Mangateca · Boletín</title>
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div>
-          <h1 className="text-[1.75rem] font-extrabold tracking-tight">Boletín</h1>
+          <h1
+            ref={titleRef}
+            tabIndex={-1}
+            className="text-[1.75rem] font-extrabold tracking-tight outline-none"
+          >
+            Boletín
+          </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Suscripciones desde el inicio y el pie de la tienda.
           </p>
@@ -188,6 +220,10 @@ export function NewsletterPage() {
           </InlineNotice>
         </div>
       )}
+
+      <p role="status" className="sr-only">
+        {announcement}
+      </p>
 
       <section
         aria-label="Resumen"
@@ -241,16 +277,16 @@ export function NewsletterPage() {
         <table className="w-full text-[0.8125rem]">
           <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
             <tr>
-              <th scope="col" className="py-2.5 ps-5 text-start font-semibold">
+              <th scope="col" className="py-2.5 ps-4 text-start font-semibold sm:ps-5">
                 Correo
               </th>
               <th scope="col" className="py-2.5 text-start font-semibold">
                 Estado
               </th>
-              <th scope="col" className="py-2.5 text-start font-semibold">
+              <th scope="col" className="py-2.5 text-start font-semibold max-sm:hidden">
                 Suscrito el
               </th>
-              <th scope="col" className="py-2.5 pe-5 text-start font-semibold">
+              <th scope="col" className="py-2.5 pe-5 text-start font-semibold max-sm:hidden">
                 Baja el
               </th>
             </tr>

@@ -1,5 +1,5 @@
 import { keepPreviousData } from '@tanstack/react-query'
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 
 import { useListContactMessages } from '@/shared/api/generated/endpoints/admin-contact/admin-contact'
@@ -14,6 +14,7 @@ import { cn } from '@/shared/lib/utils'
 import { ToggleGroup } from '@/shared/ui/toggle-group'
 
 import { recentDay } from '../shared/recentDay'
+import { useTitleFocus } from '../shared/useTitleFocus'
 import { MessageDialog } from './MessageDialog'
 import { MessageRef } from './MessageLinks'
 import { SUBJECT_LABEL } from './subjects'
@@ -86,11 +87,7 @@ export function MessagesPage() {
   const page = Math.max(1, Number(params.get('page')) || 1)
   const [opened, setOpened] = useState<ContactMessageSummaryResponse>()
   // A handled message leaves the pending list and takes its row, and the focus, with it.
-  const title = useRef<HTMLHeadingElement>(null)
-  const [refocus, setRefocus] = useState(0)
-  useEffect(() => {
-    if (refocus) title.current?.focus()
-  }, [refocus])
+  const { titleRef, focusTitle } = useTitleFocus()
 
   const change = (patch: { status?: Tab; page?: number }) =>
     setParams((previous) => {
@@ -120,7 +117,7 @@ export function MessagesPage() {
     <>
       <title>Mangateca · Mensajes</title>
       <h1
-        ref={title}
+        ref={titleRef}
         tabIndex={-1}
         className="text-[1.75rem] font-extrabold tracking-tight outline-none"
       >
@@ -179,7 +176,7 @@ export function MessagesPage() {
           message={opened}
           onClose={(handled) => {
             setOpened(undefined)
-            if (handled) setRefocus((count) => count + 1)
+            if (handled) focusTitle()
           }}
         />
       )}

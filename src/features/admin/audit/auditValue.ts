@@ -81,7 +81,10 @@ export function formatAuditValue(changeType: ChangeType, value: string): string 
 
 const RESOURCE_WORD = { PRODUCT: 'Producto', ORDER: 'Pedido', REVIEW: 'Reseña', ACCOUNT: 'Cuenta' }
 
-/** What the "Sobre" column says and where it goes. Reviews have no page of their own: they go to the list. */
+/**
+ * What the "Sobre" column says and where it goes. Reviews have no page of their own, and a resource
+ * without a label may be deleted: both are text, not a link to a list or a 404.
+ */
 export function auditTarget({ resource }: Pick<AdminAuditEntryResponse, 'resource'>) {
   const { type, id, label } = resource
   const text =
@@ -90,11 +93,10 @@ export function auditTarget({ resource }: Pick<AdminAuditEntryResponse, 'resourc
       : type === 'ACCOUNT' && label
         ? `Cuenta de ${label}`
         : (label ?? RESOURCE_WORD[type])
-  const to = {
-    PRODUCT: `/admin/products/${id}`,
-    ORDER: `/admin/orders/${id}`,
-    ACCOUNT: `/admin/users/${id}`,
-    REVIEW: '/admin/reviews',
-  }[type]
+  const page = { PRODUCT: 'products', ORDER: 'orders', ACCOUNT: 'users' }
+  const to =
+    type === 'REVIEW' || (!label && type !== 'ORDER')
+      ? null
+      : `/admin/${page[type as keyof typeof page]}/${id}`
   return { text, to }
 }
