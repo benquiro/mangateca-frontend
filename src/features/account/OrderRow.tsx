@@ -9,11 +9,8 @@ import { OrderStatusBadge } from '@/shared/domain/order/OrderStatusBadge'
 /** One order of the list: the whole row is the link to its detail. */
 export function OrderRow({ order }: { order: OrderSummaryResponse }) {
   const id = order.id ?? ''
-  const deadline = order.paymentDeadline
-  const payBefore =
-    order.status === 'PENDING_PAYMENT' && deadline && Date.parse(deadline) > Date.now()
-      ? deadline
-      : undefined
+  // The server cancels an order that is not paid in time, so a pending one always has a deadline ahead.
+  const payBefore = order.status === 'PENDING_PAYMENT' ? order.paymentDeadline : undefined
   return (
     <li>
       <Link

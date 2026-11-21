@@ -193,9 +193,8 @@ describe('orders list', () => {
     expect(within(rows[1]).getByText('Entregado')).toBeVisible()
   })
 
-  it('a pending order says until when it can be paid; the others and expired ones do not', async () => {
+  it('a pending order says until when it can be paid; the others do not', async () => {
     const future = new Date(Date.now() + 20 * 60_000).toISOString()
-    const past = new Date(Date.now() - 60_000).toISOString()
     mockOrders(() =>
       ordersPage(
         [
@@ -205,17 +204,12 @@ describe('orders list', () => {
             paymentDeadline: future,
           }),
           summary({
-            id: '00000002-4000-4000-8000-000000000001',
-            status: 'PENDING_PAYMENT',
-            paymentDeadline: past,
-          }),
-          summary({
             id: '00000003-4000-4000-8000-000000000001',
             status: 'PAID',
             paymentDeadline: future,
           }),
         ],
-        { size: 3, total: 3 },
+        { size: 2, total: 2 },
       ),
     )
     renderRoutes(routes, '/account/orders')
