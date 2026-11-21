@@ -425,7 +425,7 @@ describe('Panel cards', () => {
 
     const card = within(await screen.findByRole('region', { name: 'Más vendidos' }))
     expect(await card.findByText('Últimos 30 días')).toBeVisible()
-    const rows = card.getAllByRole('row').slice(1)
+    const rows = (await card.findAllByRole('row')).slice(1)
     expect(rows[0]).toHaveTextContent('1One Piece, Vol. 1071.240$9.907.600')
     expect(rows[1]).toHaveTextContent('2Frieren, Vol. 111.105$9.933.950')
     expect(card.getByRole('link', { name: 'One Piece, Vol. 107' })).toHaveAttribute(

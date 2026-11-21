@@ -31,7 +31,11 @@ describe('A6 · Detalle de pedido', () => {
     expect(
       screen.getByText('Hecho el 15 nov. 2026, 22:18 · 3 unidades · $33.800'),
     ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Pedidos' })).toHaveAttribute('href', '/admin/orders')
+    // Scoped to <main>: the sidebar also has a "Pedidos" link, whose name changes when the counters load.
+    expect(within(screen.getByRole('main')).getByRole('link', { name: 'Pedidos' })).toHaveAttribute(
+      'href',
+      '/admin/orders',
+    )
   })
 
   it('lists the lines with cover, a link to the product, quantity × price and subtotal', async () => {

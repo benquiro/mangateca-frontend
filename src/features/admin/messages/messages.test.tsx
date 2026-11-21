@@ -100,7 +100,10 @@ describe('A14 · Mensajes', () => {
 
     const inbox = await screen.findByRole('region', { name: 'Mensajes' })
     expect(rowsAsked(requests)[0].get('status')).toBe('PENDING')
-    expect(within(inbox).getByRole('button', { name: 'Camila Rojas' })).toHaveClass('font-bold')
+    // The region renders as a skeleton first; wait for the rows.
+    expect(await within(inbox).findByRole('button', { name: 'Camila Rojas' })).toHaveClass(
+      'font-bold',
+    )
     expect(within(inbox).getByText('camila.rojas@mail.cl')).toBeInTheDocument()
     expect(within(inbox).getByText('Un pedido')).toBeInTheDocument()
     expect(within(inbox).getByRole('link', { name: 'Pedido #3F2A9C1B' })).toHaveAttribute(
