@@ -42,7 +42,7 @@ Quoted from `docs/backend-pendiente.md` ("En 1.4.0"); each is a frontend adoptio
 |---|---|---|---|---|---|
 | B0 | — | Regenerate clients, adapt list filters | inline | done | f62fbf2 |
 | B1 | F1–F6 | Catalog badges, product page stock/role/series/reviews, admin authorRoles | inline | done | da9d01b |
-| B2 | F7–F10 | Cart authors, order deadline, next-volume card, `q` and multi filters | inline | pending | |
+| B2 | F7–F10 | Cart authors, order deadline, next-volume card, `q` and multi filters | inline | done | e717546 |
 | B3 | F11, F12 | Admin covers, hiddenByEmail, return email texts | inline | pending | |
 | B4 | F13, F14 | Classification columns, collection reorder/counts/covers | inline | pending | |
 | B5 | F15–F17 | Users summary and counts, message excerpt/reopen, audit filter | inline | pending | |
