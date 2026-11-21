@@ -30,7 +30,7 @@ export function CartSummary({
 
   return (
     <aside aria-labelledby={`${noteId}-title`} className="lg:sticky lg:top-6">
-      <div className="surface rounded-2xl bg-card p-6">
+      <div className="rounded-2xl bg-card p-6 surface">
         <h2 id={`${noteId}-title`} className="text-base font-bold">
           Resumen
         </h2>
