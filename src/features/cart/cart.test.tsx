@@ -109,6 +109,24 @@ describe('cart page (T18)', () => {
     )
   })
 
+  it('names the authors and the publisher under each title, whichever of them the API sends', async () => {
+    visitorWithCart(
+      cartOf([
+        line({
+          productId: 'p-1',
+          title: 'Berserk, Vol. 1',
+          authors: [{ id: 'a-1', name: 'Kentaro Miura' }],
+          publisher: { id: 'pu-1', name: 'Planeta' },
+        }),
+        line({ productId: 'p-2', title: 'Sin créditos', authors: [], publisher: null }),
+      ]),
+    )
+    renderRoutes(storeRoutes, '/cart')
+
+    expect(await screen.findByText('Kentaro Miura · Planeta')).toBeVisible()
+    expect(lineOf('Sin créditos')).not.toHaveTextContent('·')
+  })
+
   it('drops an expired visitor cart without any notice', async () => {
     setGuestCartToken(TOKEN)
     server.use(http.get('/api/v1/guest-carts/current', () => problem(404)))

@@ -1,6 +1,6 @@
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { useEffect, useId, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useLocation, useParams } from 'react-router'
 
 import { NotFoundPage } from '@/app/routes/NotFoundPage'
 import { isApiError } from '@/shared/api/api-error'
@@ -11,10 +11,13 @@ import {
   useGetSeries,
   useListSeriesVolumes,
 } from '@/shared/api/generated/endpoints/series/series'
-import type { SeriesResponse } from '@/shared/api/generated/model'
+import type { NextVolumeResponse, SeriesResponse } from '@/shared/api/generated/model'
 import { ClampedText } from '@/shared/components/ClampedText'
 import { Eyebrow } from '@/shared/components/Eyebrow'
 import { SortSelect } from '@/shared/components/SortSelect'
+import { NotifyButton } from '@/features/cart'
+import { ProductBadge } from '@/shared/domain/product/ProductBadge'
+import { ProductCover } from '@/shared/domain/product/ProductCover'
 import { ProductGrid } from '@/shared/domain/product/ProductGrid'
 import { Alert } from '@/shared/ui/alert'
 import { Breadcrumb } from '@/shared/ui/breadcrumb'
@@ -179,12 +182,64 @@ function SeriesView({ series }: { series: SeriesResponse }) {
         </div>
       </section>
 
-      <Volumes seriesId={id} many={units.many} />
+      <Volumes seriesId={id} many={units.many} one={units.one} nextVolume={series.nextVolume} />
     </>
   )
 }
 
-function Volumes({ seriesId, many }: { seriesId: string; many: string }) {
+/** The announced volume: it is not in the list (only published ones are), so it gets its own card. */
+function UpcomingVolumeCard({
+  next,
+  one,
+  saved,
+}: {
+  next: NextVolumeResponse & { productId: string }
+  one: string
+  saved: boolean
+}) {
+  const { pathname, search } = useLocation()
+  const name = `${capitalize(one)} ${next.volumeNumber}`
+  return (
+    <li>
+      <Link
+        to={`/products/${next.productId}`}
+        className="block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+      >
+        <div className="relative">
+          <ProductCover className="w-full" />
+          <span className="absolute start-2.5 bottom-2.5">
+            <ProductBadge kind="upcoming" />
+          </span>
+        </div>
+        <h3 className="mt-3 line-clamp-1 text-sm font-semibold">{name}</h3>
+      </Link>
+      <p className="mt-0.5 text-[0.8125rem] font-semibold text-brand-ink">
+        Sale el {shortDate(next.publicationDate ?? '')}
+      </p>
+      <div className="mt-3">
+        <NotifyButton
+          appearance="button"
+          productId={next.productId}
+          name={name}
+          returnTo={pathname + search}
+          alreadyNotified={saved}
+        />
+      </div>
+    </li>
+  )
+}
+
+function Volumes({
+  seriesId,
+  many,
+  one,
+  nextVolume,
+}: {
+  seriesId: string
+  many: string
+  one: string
+  nextVolume?: NextVolumeResponse | null
+}) {
   const [onlyAvailable, setOnlyAvailable] = useState(false)
   const [sort, setSort] = useState<string>(ORDERS[0].value)
   const titleId = useId()
@@ -203,16 +258,36 @@ function Volumes({ seriesId, many }: { seriesId: string; many: string }) {
   const items = volumes.data?.pages.flatMap((page) => page.content ?? []) ?? []
   const total = volumes.data?.pages[0]?.page?.totalElements ?? 0
   const rest = Math.min(PER_LOAD, total - items.length)
-  const saved = useWishlistedIds(items.flatMap((item) => (item.id ? [item.id] : [])))
+  const upcoming = nextVolume?.productId
+    ? { ...nextVolume, productId: nextVolume.productId }
+    : undefined
+  const saved = useWishlistedIds([
+    ...items.flatMap((item) => (item.id ? [item.id] : [])),
+    ...(upcoming ? [upcoming.productId] : []),
+  ])
+  // "Solo disponibles" hides it. In ascending order it closes the list, once the last volume is
+  // loaded; in descending order it opens it.
+  const descending = sort === 'volumeNumber,desc'
+  const card =
+    upcoming && !onlyAvailable ? (
+      <UpcomingVolumeCard
+        key="upcoming"
+        next={upcoming}
+        one={one}
+        saved={saved.has(upcoming.productId)}
+      />
+    ) : null
 
+  // The announced volume opens the list in descending order: it shifts the focus target by one.
+  const before = descending && card ? 1 : 0
   // Keyboard users continue from the first new volume, once it is on screen.
   const focusAt = useRef<number>(undefined)
   useEffect(() => {
     const index = focusAt.current
     if (index === undefined || items.length <= index) return
     focusAt.current = undefined
-    listRef.current?.children[index]?.querySelector<HTMLElement>('a')?.focus()
-  }, [items.length])
+    listRef.current?.children[index + before]?.querySelector<HTMLElement>('a')?.focus()
+  }, [items.length, before])
 
   function loadMore() {
     focusAt.current = items.length
@@ -255,7 +330,7 @@ function Volumes({ seriesId, many }: { seriesId: string; many: string }) {
           >
             {toUserMessage(volumes.error, { intent: 'load' })}
           </Alert>
-        ) : items.length === 0 ? (
+        ) : items.length === 0 && !card ? (
           <p className="py-12 text-center text-sm text-muted-foreground">
             No hay {many} disponibles en este momento.
           </p>
@@ -265,6 +340,7 @@ function Volumes({ seriesId, many }: { seriesId: string; many: string }) {
             role="list"
             className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-6"
           >
+            {descending && card}
             {items.map((product) => (
               <li key={product.id}>
                 <CatalogProductCard
@@ -274,6 +350,7 @@ function Volumes({ seriesId, many }: { seriesId: string; many: string }) {
                 />
               </li>
             ))}
+            {!descending && !volumes.hasNextPage && card}
           </ul>
         )}
       </div>

@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 
 import {
   listAuthors,
@@ -35,19 +35,31 @@ async function readAll(read: (page: number) => Promise<NamedPage>): Promise<Filt
   return options
 }
 
-function useOptions(key: string, read: (page: number) => Promise<NamedPage>) {
+function useOptions(key: string, read: (page: number) => Promise<NamedPage>, search = '') {
   return useQuery({
-    queryKey: ['filter-options', key],
+    queryKey: ['filter-options', key, search],
     queryFn: () => readAll(read),
     staleTime: FIVE_MINUTES,
+    placeholderData: keepPreviousData,
   })
 }
 
-/** Genres, authors, publishers and series for the filter column. */
-export function useFilterOptions() {
+/**
+ * Genres, authors, publishers and series for the filter column. With `authorSearch` the authors
+ * are the ones whose name contains it (the API answers, so the whole catalog of authors is
+ * reachable, not only the first pages).
+ */
+export function useFilterOptions(authorSearch = '') {
+  const q = authorSearch.trim()
   return {
     genres: useOptions('genres', (page) => listGenres({ page, size: PAGE })),
-    authors: useOptions('authors', (page) => listAuthors({ page, size: PAGE })),
+    authors: useOptions(
+      'authors',
+      (page) => listAuthors({ page, size: PAGE, q: q || undefined }),
+      q,
+    ),
+    /** The same query without the search (one request when nobody searches): names of the chosen. */
+    namedAuthors: useOptions('authors', (page) => listAuthors({ page, size: PAGE })),
     publishers: useOptions('publishers', (page) => listPublishers({ page, size: PAGE })),
     series: useOptions('series', (page) => listSeries({ page, size: PAGE })),
   }

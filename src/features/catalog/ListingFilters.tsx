@@ -5,7 +5,13 @@ import { Checkbox, Radio } from '@/shared/ui/choice'
 import { Collapsible } from '@/shared/ui/collapsible'
 import { Switch } from '@/shared/ui/switch'
 
-import { PUBLISHED, TYPES, type ListingFilters as Filters, type ListingPreset } from './listing'
+import {
+  PUBLISHED,
+  TYPES,
+  type ListingFilters as Filters,
+  type ListingPreset,
+  type Patch,
+} from './listing'
 import { OptionGroup } from './OptionGroup'
 import { PriceFilter } from './PriceFilter'
 import type { useFilterOptions } from './useFilterOptions'
@@ -15,9 +21,11 @@ interface ListingFiltersProps {
   preset: ListingPreset
   options: ReturnType<typeof useFilterOptions>
   /** Changes of the URL: a value sets the param, `undefined` removes it. */
-  onChange: (patch: Record<string, string | undefined>) => void
+  onChange: (patch: Patch) => void
   onClear: () => void
   hasActive: boolean
+  /** Text of "Buscar autor", for the page to ask the API. */
+  onAuthorSearch: (text: string) => void
 }
 
 /** Filter column. Every change applies at once; there is no "Aplicar". */
@@ -28,6 +36,7 @@ export function ListingFilters({
   onChange,
   onClear,
   hasActive,
+  onAuthorSearch,
 }: ListingFiltersProps) {
   const titleId = useId()
   const fixed = preset.fixed ?? {}
@@ -65,9 +74,13 @@ export function ListingFilters({
                   <li key={type.value}>
                     <Checkbox
                       label={type.label}
-                      checked={filters.type === type.value}
+                      checked={filters.type.includes(type.value)}
                       onChange={(event) =>
-                        onChange({ type: event.target.checked ? type.value : undefined })
+                        onChange({
+                          type: event.target.checked
+                            ? [...filters.type, type.value]
+                            : filters.type.filter((value) => value !== type.value),
+                        })
                       }
                     />
                   </li>
@@ -83,7 +96,7 @@ export function ListingFilters({
             options={options.genres.data ?? []}
             loading={options.genres.isPending}
             selected={filters.genreId}
-            onSelect={(value) => onChange({ genreId: value })}
+            onChange={(ids) => onChange({ genreId: ids })}
           />
         </Collapsible>
 
@@ -132,10 +145,11 @@ export function ListingFilters({
           <OptionGroup
             legend="Autor"
             searchLabel="Buscar autor"
+            onSearch={onAuthorSearch}
             options={options.authors.data ?? []}
             loading={options.authors.isPending}
             selected={filters.authorId}
-            onSelect={(value) => onChange({ authorId: value })}
+            onChange={(ids) => onChange({ authorId: ids })}
           />
         </Collapsible>
 
@@ -145,7 +159,7 @@ export function ListingFilters({
             options={options.publishers.data ?? []}
             loading={options.publishers.isPending}
             selected={filters.publisherId}
-            onSelect={(value) => onChange({ publisherId: value })}
+            onChange={(ids) => onChange({ publisherId: ids })}
           />
         </Collapsible>
 
@@ -156,7 +170,7 @@ export function ListingFilters({
             options={options.series.data ?? []}
             loading={options.series.isPending}
             selected={filters.seriesId}
-            onSelect={(value) => onChange({ seriesId: value })}
+            onChange={(ids) => onChange({ seriesId: ids })}
           />
         </Collapsible>
       </form>

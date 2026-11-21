@@ -4,6 +4,7 @@ import { useId, useState } from 'react'
 
 import { toUserMessage } from '@/shared/api/errors'
 import { useListProducts } from '@/shared/api/generated/endpoints/products/products'
+import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue'
 import { AppliedFilterTag } from '@/shared/components/AppliedFilterTag'
 import { EmptyState } from '@/shared/components/EmptyState'
 import { PageHeader } from '@/shared/components/PageHeader'
@@ -26,6 +27,7 @@ import {
   sortOptionsFor,
   toApiParams,
   type ListingPreset,
+  type Patch,
 } from './listing'
 import { ListingFilters } from './ListingFilters'
 import { useFilterOptions, type FilterOption } from './useFilterOptions'
@@ -53,7 +55,8 @@ export function ListingTemplate({
   mode = 'buy',
 }: ListingTemplateProps) {
   const { filters, apply, clear } = useListing(preset)
-  const options = useFilterOptions()
+  const [authorSearch, setAuthorSearch] = useState('')
+  const options = useFilterOptions(useDebouncedValue(authorSearch))
   const [filtersOpen, setFiltersOpen] = useState(false)
   const filtersId = useId()
   const fixed = preset.fixed ?? {}
@@ -66,37 +69,24 @@ export function ListingTemplate({
   const total = products.data?.page?.totalElements
   const pages = products.data?.page?.totalPages ?? 1
 
-  const tags: { label: string; remove: Record<string, undefined> }[] = []
-  if (filters.type && !fixed.type) {
-    tags.push({
-      label: TYPES.find((t) => t.value === filters.type)?.label ?? '',
-      remove: { type: undefined },
-    })
+  const tags: { label: string; remove: Patch }[] = []
+  // One tag per chosen value: removing it keeps the others of the same filter.
+  const addTags = (
+    key: 'type' | 'genreId' | 'authorId' | 'publisherId' | 'seriesId',
+    labelOf: (id: string) => string,
+  ) => {
+    for (const id of filters[key]) {
+      tags.push({
+        label: labelOf(id),
+        remove: { [key]: filters[key].filter((other) => other !== id) },
+      })
+    }
   }
-  if (filters.genreId) {
-    tags.push({
-      label: nameOf(options.genres.data, filters.genreId, 'Género'),
-      remove: { genreId: undefined },
-    })
-  }
-  if (filters.authorId) {
-    tags.push({
-      label: nameOf(options.authors.data, filters.authorId, 'Autor'),
-      remove: { authorId: undefined },
-    })
-  }
-  if (filters.publisherId) {
-    tags.push({
-      label: nameOf(options.publishers.data, filters.publisherId, 'Editorial'),
-      remove: { publisherId: undefined },
-    })
-  }
-  if (filters.seriesId) {
-    tags.push({
-      label: nameOf(options.series.data, filters.seriesId, 'Serie'),
-      remove: { seriesId: undefined },
-    })
-  }
+  if (!fixed.type) addTags('type', (id) => TYPES.find((t) => t.value === id)?.label ?? '')
+  addTags('genreId', (id) => nameOf(options.genres.data, id, 'Género'))
+  addTags('authorId', (id) => nameOf(options.namedAuthors.data, id, 'Autor'))
+  addTags('publisherId', (id) => nameOf(options.publishers.data, id, 'Editorial'))
+  addTags('seriesId', (id) => nameOf(options.series.data, id, 'Serie'))
   if (filters.minPrice || filters.maxPrice) {
     tags.push({
       label: priceLabel(filters.minPrice, filters.maxPrice),
@@ -147,6 +137,7 @@ export function ListingTemplate({
               onChange={apply}
               onClear={clear}
               hasActive={hasActive}
+              onAuthorSearch={setAuthorSearch}
             />
           </div>
         </div>

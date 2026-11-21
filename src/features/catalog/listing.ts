@@ -58,12 +58,16 @@ export function sortOptionsFor(preset: ListingPreset) {
   )
 }
 
+/** The API takes up to this many values per filter. */
+const MAX_VALUES = 20
+
 export interface ListingFilters {
-  type?: ProductType
-  genreId?: string
-  authorId?: string
-  publisherId?: string
-  seriesId?: string
+  /** Several values of one filter add up (any of them); different filters must all hold. */
+  type: ProductType[]
+  genreId: string[]
+  authorId: string[]
+  publisherId: string[]
+  seriesId: string[]
   minPrice?: number
   maxPrice?: number
   available: boolean
@@ -92,20 +96,31 @@ const positiveInt = (value: string | null) => {
   const n = Number(value)
   return value && Number.isInteger(n) && n > 0 ? n : undefined
 }
-const text = (value: string | null) => value?.trim() || undefined
+/** Every value of a repeated (or comma separated) param, without blanks or repeats. */
+const values = (params: URLSearchParams, key: string) => [
+  ...new Set(
+    params
+      .getAll(key)
+      .flatMap((value) => value.split(','))
+      .map((value) => value.trim())
+      .filter(Boolean),
+  ),
+]
+const listOf = (params: URLSearchParams, key: string) => values(params, key).slice(0, MAX_VALUES)
 
 /** Reads the URL. Anything that does not parse is ignored instead of breaking the page. */
 export function parseFilters(params: URLSearchParams, preset: ListingPreset): ListingFilters {
-  const type = params.get('type')
   const published = params.get('published')
   const sort = params.get('sort')
   const page = positiveInt(params.get('page')) ?? 1
   return {
-    type: TYPES.find((t) => t.value === type)?.value,
-    genreId: text(params.get('genreId')),
-    authorId: text(params.get('authorId')),
-    publisherId: text(params.get('publisherId')),
-    seriesId: text(params.get('seriesId')),
+    type: values(params, 'type').filter((value): value is ProductType =>
+      TYPES.some((type) => type.value === value),
+    ),
+    genreId: listOf(params, 'genreId'),
+    authorId: listOf(params, 'authorId'),
+    publisherId: listOf(params, 'publisherId'),
+    seriesId: listOf(params, 'seriesId'),
     minPrice: positiveInt(params.get('minPrice')),
     maxPrice: positiveInt(params.get('maxPrice')),
     available: params.get('available') === 'true',
@@ -131,10 +146,10 @@ export function publishedFrom(choice: Published, today: Date) {
   return isoDay(from)
 }
 
-/** What `GET /products` takes: the page's fixed filters plus whatever the URL asks for. */
-/** A single page value as the one-element list the API filters take. */
-const one = <T>(value: T | undefined): T[] | undefined => (value ? [value] : undefined)
+/** The list a filter sends, or nothing when it is empty. */
+const list = <T>(values: T[]): T[] | undefined => (values.length ? values : undefined)
 
+/** What `GET /products` takes: the page's fixed filters plus whatever the URL asks for. */
 export function toApiParams(
   filters: ListingFilters,
   preset: ListingPreset,
@@ -146,12 +161,11 @@ export function toApiParams(
     size: PAGE_SIZE,
     sort: filters.sort,
     q: fixed.q,
-    // The API takes lists for these filters; the page keeps a single value for each.
-    type: one(fixed.type ?? filters.type),
-    genreId: one(filters.genreId),
-    authorId: one(filters.authorId),
-    publisherId: one(filters.publisherId),
-    seriesId: one(filters.seriesId),
+    type: fixed.type ? [fixed.type] : list(filters.type),
+    genreId: list(filters.genreId),
+    authorId: list(filters.authorId),
+    publisherId: list(filters.publisherId),
+    seriesId: list(filters.seriesId),
     minPrice: filters.minPrice,
     maxPrice: filters.maxPrice,
     available: filters.available || undefined,
@@ -164,16 +178,16 @@ export function toApiParams(
   }
 }
 
+/** A change of the URL: `undefined` or an empty list removes the param; a list repeats it. */
+export type Patch = Record<string, string | readonly string[] | undefined>
+
 /** The URL after a change: values of `patch` replace the old ones and `undefined` removes them. */
-export function withPatch(
-  current: URLSearchParams,
-  patch: Record<string, string | undefined>,
-  preset: ListingPreset,
-) {
+export function withPatch(current: URLSearchParams, patch: Patch, preset: ListingPreset) {
   const next = new URLSearchParams(current)
   for (const [key, value] of Object.entries(patch)) {
-    if (value === undefined || (key === 'sort' && value === preset.defaultSort)) next.delete(key)
-    else next.set(key, value)
+    next.delete(key)
+    if (value === undefined || (key === 'sort' && value === preset.defaultSort)) continue
+    for (const one of typeof value === 'string' ? [value] : value) next.append(key, one)
   }
   // Any change of filters or order starts again from the first page.
   if (!('page' in patch)) next.delete('page')

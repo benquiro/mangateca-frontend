@@ -12,35 +12,43 @@ const LIMIT = 6
 interface OptionGroupProps {
   legend: string
   options: readonly FilterOption[]
-  selected?: string
-  onSelect: (id: string | undefined) => void
+  selected: readonly string[]
+  /** The whole selection after ticking or unticking one option. */
+  onChange: (ids: string[]) => void
   /** Adds a box that narrows the list ("Buscar autor"). */
   searchLabel?: string
+  /** The box asks the API instead of narrowing the loaded list; it gets the text as it is typed. */
+  onSearch?: (text: string) => void
   loading?: boolean
 }
 
 /**
- * One filter group. The API takes a single value per group, so ticking another option replaces
- * the first and unticking clears it. Long lists show 6 and "Ver N más".
+ * One filter group: any number of options can be ticked (the API takes a list). Long lists show 6
+ * and "Ver N más".
  */
 export function OptionGroup({
   legend,
   options,
   selected,
-  onSelect,
+  onChange,
   searchLabel,
+  onSearch,
   loading,
 }: OptionGroupProps) {
   const listId = useId()
   const [expanded, setExpanded] = useState(false)
   const [query, setQuery] = useState('')
   const needle = query.trim().toLocaleLowerCase('es')
-  const matches = needle
-    ? options.filter((option) => option.name.toLocaleLowerCase('es').includes(needle))
-    : options
-  // The chosen option always shows, even when it would fall under "Ver más".
-  const ordered = selected
-    ? [...matches.filter((o) => o.id === selected), ...matches.filter((o) => o.id !== selected)]
+  const matches =
+    needle && !onSearch
+      ? options.filter((option) => option.name.toLocaleLowerCase('es').includes(needle))
+      : options
+  // The chosen options always show, even when they would fall under "Ver más".
+  const ordered = selected.length
+    ? [
+        ...matches.filter((o) => selected.includes(o.id)),
+        ...matches.filter((o) => !selected.includes(o.id)),
+      ]
     : matches
   const limited = !needle && !expanded && ordered.length > LIMIT
   const visible = limited ? ordered.slice(0, LIMIT) : ordered
@@ -60,7 +68,10 @@ export function OptionGroup({
             autoComplete="off"
             placeholder={searchLabel}
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => {
+              setQuery(event.target.value)
+              onSearch?.(event.target.value)
+            }}
             className="mb-3 h-9"
           />
         </>
@@ -73,8 +84,14 @@ export function OptionGroup({
             <li key={option.id}>
               <Checkbox
                 label={option.name}
-                checked={option.id === selected}
-                onChange={(event) => onSelect(event.target.checked ? option.id : undefined)}
+                checked={selected.includes(option.id)}
+                onChange={(event) =>
+                  onChange(
+                    event.target.checked
+                      ? [...selected, option.id]
+                      : selected.filter((id) => id !== option.id),
+                  )
+                }
               />
             </li>
           ))}

@@ -193,6 +193,37 @@ describe('orders list', () => {
     expect(within(rows[1]).getByText('Entregado')).toBeVisible()
   })
 
+  it('a pending order says until when it can be paid; the others and expired ones do not', async () => {
+    const future = new Date(Date.now() + 20 * 60_000).toISOString()
+    const past = new Date(Date.now() - 60_000).toISOString()
+    mockOrders(() =>
+      ordersPage(
+        [
+          summary({
+            id: '00000001-4000-4000-8000-000000000001',
+            status: 'PENDING_PAYMENT',
+            paymentDeadline: future,
+          }),
+          summary({
+            id: '00000002-4000-4000-8000-000000000001',
+            status: 'PENDING_PAYMENT',
+            paymentDeadline: past,
+          }),
+          summary({
+            id: '00000003-4000-4000-8000-000000000001',
+            status: 'PAID',
+            paymentDeadline: future,
+          }),
+        ],
+        { size: 3, total: 3 },
+      ),
+    )
+    renderRoutes(routes, '/account/orders')
+
+    await screen.findByText('Pedido #00000001')
+    expect(screen.getAllByText(/^Págalo antes de las \d{2}:\d{2}$/)).toHaveLength(1)
+  })
+
   it('pages the 22 orders of the main customer in two pages', async () => {
     const all = manyOrders(22)
     const requests = mockOrders((params) => {
