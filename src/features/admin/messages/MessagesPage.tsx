@@ -10,9 +10,10 @@ import type {
 import { DataTable } from '@/shared/components/DataTable'
 import { SegmentedControl } from '@/shared/components/SegmentedControl'
 import { TablePagination } from '@/shared/components/TablePagination'
-import { formatNumber, formatRecentDay, formatTime } from '@/shared/lib/format'
+import { formatNumber, formatTime } from '@/shared/lib/format'
 import { cn } from '@/shared/lib/utils'
 
+import { recentDay } from '../shared/recentDay'
 import { MessageDialog } from './MessageDialog'
 import { MessageRef } from './MessageLinks'
 import { SUBJECT_LABEL } from './subjects'
@@ -27,12 +28,6 @@ const EMPTY: Record<Tab, { title: string; hint: string }> = {
   },
   HANDLED: { title: 'Sin mensajes', hint: 'Aún no hay mensajes atendidos.' },
   ALL: { title: 'Sin mensajes', hint: 'Los mensajes del formulario de contacto aparecerán aquí.' },
-}
-
-/** `hoy` → `Hoy`: the day of a message starts a line. */
-const day = (value: string) => {
-  const text = formatRecentDay(value)
-  return text[0].toUpperCase() + text.slice(1)
 }
 
 function MessageRow({
@@ -75,7 +70,7 @@ function MessageRow({
           dateTime={message.createdAt}
           className="shrink-0 text-end text-xs text-muted-foreground tabular-nums"
         >
-          <span className="block">{day(message.createdAt)}</span>
+          <span className="block">{recentDay(message.createdAt)}</span>
           <span className="block">{formatTime(message.createdAt)}</span>
         </time>
       )}

@@ -11,7 +11,7 @@ Objective: build `/admin/messages` (A14), `/admin/newsletter` (A15) and `/admin/
 - S3 — Acceptance 3: "La auditoría muestra `resource.label` y filtra por tipo de cambio, autor, recurso y fechas."
   - "Sobre" shows `resource.label` linked to the product, order, review or account; when `label` is null, the fallback is the resource type plus the short id (assumption).
   - Filters in the URL, mapped to `GET /admin/audit-entries`: "Tipo de cambio" ("Todos los cambios", grouped Productos, Pedidos, Reseñas, Cuentas) → `changeType`; "Administrador" ("Todos los administradores", from `GET /admin/users?role=ADMIN`) → `actorId`; "Desde"/"Hasta" → `from`/`to`; "Limpiar filtros".
-  - "recurso" (decided, Log L4): no new control. Each group of "Tipo de cambio" has a heading option ("Todos los de Productos", "Todos los de Pedidos", "Todos los de Reseñas", "Todos los de Cuentas") that sends `resourceType` instead of `changeType`; `?resourceType=&resourceId=` in the URL is honored so other pages can link to one resource's history, and "Limpiar filtros" clears them. One test per path.
+  - "recurso" (Log L4 revised by L7): the API requires `resourceType` and `resourceId` together (`AuditEntryFilter`: one without the other is 400), so the group-heading options cannot be built. What is built: `?resourceType=&resourceId=` in the URL (both or neither) filters to one resource's history and shows a removable tag ("Solo un producto" / "Solo un pedido" / "Solo una reseña" / "Solo una cuenta"); "Limpiar filtros" clears it. No control in the toolbar.
   - 400 `invalid-audit-filter` shows "Revisa los filtros: la combinación no es válida." (`errors.ts:85`).
 - S4 — A14 Mensajes (guide `:755-766`, prototype 29):
   - Header "Mensajes" with "N sin atender" or "Todo atendido" (same number as the sidebar counter, `useAdminCounters` `messages`).
@@ -39,7 +39,7 @@ Objective: build `/admin/messages` (A14), `/admin/newsletter` (A15) and `/admin/
 |---|---|---|---|---|---|
 | T1 Messages | S1, S4, S6, S8 | Route `messages`; `features/admin/messages/MessagesPage.tsx`, `MessageDialog.tsx`; shared `SegmentedControl`; tests (links, "Ver su cuenta"/"Sin cuenta", filter, mark refetch, empty, error) | inline | done | see L5 |
 | T2 Newsletter | S2, S5, S8 | Text bodies in `httpClient` (RED + JSON pin test); route `newsletter`; `features/admin/newsletter/NewsletterPage.tsx`; tests (summary, filters, search, export download and disabled, empty, error) | inline | done | see L6 |
-| T3 Audit log | S3, S7, S8 | Route `audit-log`; `features/admin/audit/AuditLogPage.tsx`; tests (label and fallback, before → after, reason/note/refund, each filter in the request, `invalid-audit-filter`, empty, error) | inline | pending | |
+| T3 Audit log | S3, S7, S8 | Route `audit-log`; `features/admin/audit/AuditLogPage.tsx`; tests (label and fallback, before → after, reason/note/refund, each filter in the request, `invalid-audit-filter`, empty, error) | inline | done | see L8 |
 | T4 Verify | S1–S9 | Suite, lint, build; side by side at 1280/375/320; backend flow of S9; `better-interface`; docs of S9 | parent | pending | |
 
 ## Log
@@ -49,4 +49,6 @@ Objective: build `/admin/messages` (A14), `/admin/newsletter` (A15) and `/admin/
 - L4 (2026-11-21): "toma la decisionr recomendada" — the L3 recommendation is adopted; S3 rewritten.
 - L5 (2026-11-21): T1 done, 10 tests green, eslint and tsc clean. The API only allows `PENDING → HANDLED`, so the dialog has no "Marcar como sin atender" (prototype 29 has it); to add to `backend-pendiente.md` at T4. `SegmentedControl` uses `aria-pressed` buttons like the prototype, not radios.
 - L6 (2026-11-21): T2 done: `httpClient` returns the text of `text/*` answers (RED test first; JSON and empty-body pin test; the backend's only non-JSON endpoint is the CSV export), `NewsletterPage` with 9 tests. The list API has a third status, `PENDING` (not confirmed): only "Todos" shows it, with a "Sin confirmar" pill (not in the guide). Without `status` the API returns everyone. Full suite: 1135 green, plus 1 flaky failure in `orderDetail.test.tsx` that passes alone (21/21).
+- L7 (2026-11-21): found while reading the backend for T3: `resourceType` alone is a 400, so the L4 option of group headings sending `resourceType` is not possible. Kept the URL half and a tag; the user must be told. Also: `from` is inclusive and `to` exclusive (ISO-8601 with zone), `from >= to` is 400; values come raw from the API (`9990 CLP`, enum names, `CARRIER guía`), so the page translates them; `RETURN_STATUS` has no entry in the prototype and goes under Pedidos.
+- L8 (2026-11-21): T3 done: `AuditLogPage` + `auditValue.ts` (translations of the raw values) + 16 tests; shared `recentDay` extracted from `MessagesPage`. eslint, tsc clean; full suite 1152 green (the flaky `orderDetail` test passed this time).
 - Risk: item 3 for T2 (`httpClient` is shared by every endpoint; covered by a JSON pin test). T1 and T3: none.
