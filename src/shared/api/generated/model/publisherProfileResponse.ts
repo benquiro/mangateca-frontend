@@ -1,3 +1,4 @@
+import type { TypeTitleCountResponse } from './typeTitleCountResponse';
 
 /**
  * Ficha pública de una editorial
@@ -17,4 +18,6 @@ export interface PublisherProfileResponse {
   name?: string;
   /** Productos con estado PUBLISHED de esta editorial */
   publishedTitleCount?: number;
+  /** Títulos publicados por tipo; solo los tipos con al menos un título. */
+  titlesByType?: TypeTitleCountResponse[];
 }

@@ -85,7 +85,7 @@ describe('toApiParams', () => {
       defaultSort: 'relevance',
     }
     const params = toApiParams(parseFilters(url('type=LIBRO&q=otro'), preset), preset)
-    expect(params).toMatchObject({ type: 'MANGA', q: 'naruto' })
+    expect(params).toMatchObject({ type: ['MANGA'], q: 'naruto' })
   })
 })
 

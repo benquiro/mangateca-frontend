@@ -1,3 +1,4 @@
+import type { AdminProductDetailResponseAuthorRoles } from './adminProductDetailResponseAuthorRoles';
 import type { AdminProductDetailResponseStatus } from './adminProductDetailResponseStatus';
 import type { AdminProductDetailResponseType } from './adminProductDetailResponseType';
 import type { NamedResponse } from './namedResponse';
@@ -5,6 +6,8 @@ import type { OfferResponse } from './offerResponse';
 import type { ProductImageResponse } from './productImageResponse';
 
 export interface AdminProductDetailResponse {
+  /** Papel de los autores por id de autor; los autores sin entrada no tienen rol. */
+  authorRoles?: AdminProductDetailResponseAuthorRoles;
   authors?: NamedResponse[];
   coverUrl?: string;
   createdAt?: string;

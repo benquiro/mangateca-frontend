@@ -297,7 +297,7 @@ export const getConfirmReturnReceiptUrl = (id: string,) => {
 }
 
 /**
- * Desde `ACCEPTED` o `REFUND_FAILED` reembolsa por la pasarela el importe de las líneas con una clave estable por solicitud y, solo si responde, marca `REFUNDED` y repone el stock con un movimiento `RETURN` con el id del pedido. Repetirla sobre una solicitud `REFUNDED` responde 200 sin reembolsar ni reponer otra vez. Si la pasarela falla (502 `refund-failed`) la solicitud queda `REFUND_FAILED` sin tocar el stock y se reintenta con la misma llamada.
+ * Desde `ACCEPTED` o `REFUND_FAILED` reembolsa por la pasarela el importe de las líneas con una clave estable por solicitud y, solo si responde, marca `REFUNDED` y repone el stock con un movimiento `RETURN` con el id del pedido. Repetirla sobre una solicitud `REFUNDED` responde 200 sin reembolsar ni reponer otra vez. Si la pasarela falla (502 `refund-failed`) la solicitud queda `REFUND_FAILED` sin tocar el stock y se reintenta con la misma llamada. Al reembolsar por primera vez, el cliente recibe el correo `RETURN_REFUNDED` tras confirmar (repetirla no lo reenvía).
  * @summary Confirmar la recepción: reembolsa y repone el stock (idempotente, US11)
  */
 export const confirmReturnReceipt = async (id: string, options?: Parameters<typeof httpClient>[1]): Promise<ReturnRequestResponse> => {
@@ -350,7 +350,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ConfirmReturnReceiptMutationVariables = {id: string}
 
     /**
- * Desde `ACCEPTED` o `REFUND_FAILED` reembolsa por la pasarela el importe de las líneas con una clave estable por solicitud y, solo si responde, marca `REFUNDED` y repone el stock con un movimiento `RETURN` con el id del pedido. Repetirla sobre una solicitud `REFUNDED` responde 200 sin reembolsar ni reponer otra vez. Si la pasarela falla (502 `refund-failed`) la solicitud queda `REFUND_FAILED` sin tocar el stock y se reintenta con la misma llamada.
+ * Desde `ACCEPTED` o `REFUND_FAILED` reembolsa por la pasarela el importe de las líneas con una clave estable por solicitud y, solo si responde, marca `REFUNDED` y repone el stock con un movimiento `RETURN` con el id del pedido. Repetirla sobre una solicitud `REFUNDED` responde 200 sin reembolsar ni reponer otra vez. Si la pasarela falla (502 `refund-failed`) la solicitud queda `REFUND_FAILED` sin tocar el stock y se reintenta con la misma llamada. Al reembolsar por primera vez, el cliente recibe el correo `RETURN_REFUNDED` tras confirmar (repetirla no lo reenvía).
  * @summary Confirmar la recepción: reembolsa y repone el stock (idempotente, US11)
  */
 export const useConfirmReturnReceipt = <TError = ErrorType<ProblemDetail>,
@@ -372,7 +372,7 @@ export const useConfirmReturnReceipt = <TError = ErrorType<ProblemDetail>,
 }
 
 /**
- * Solo desde `PENDING` (409 `return-request-state` en otro caso). `ACCEPTED` deja la solicitud esperando la recepción del producto; `REJECTED` exige `comment` (400 sin él) y libera las unidades.
+ * Solo desde `PENDING` (409 `return-request-state` en otro caso). `ACCEPTED` deja la solicitud esperando la recepción del producto; `REJECTED` exige `comment` (400 sin él) y libera las unidades. Tras confirmar, el cliente recibe un correo (`RETURN_ACCEPTED` o `RETURN_REJECTED`, este con el comentario como motivo); un fallo de correo no cambia la respuesta.
  * @summary Aceptar o rechazar una solicitud pendiente (US11)
  */
 export const decideReturnRequest = async (id: string,
@@ -426,7 +426,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type DecideReturnRequestMutationVariables = {id: string;data: DecideReturnRequestRequest}
 
     /**
- * Solo desde `PENDING` (409 `return-request-state` en otro caso). `ACCEPTED` deja la solicitud esperando la recepción del producto; `REJECTED` exige `comment` (400 sin él) y libera las unidades.
+ * Solo desde `PENDING` (409 `return-request-state` en otro caso). `ACCEPTED` deja la solicitud esperando la recepción del producto; `REJECTED` exige `comment` (400 sin él) y libera las unidades. Tras confirmar, el cliente recibe un correo (`RETURN_ACCEPTED` o `RETURN_REJECTED`, este con el comentario como motivo); un fallo de correo no cambia la respuesta.
  * @summary Aceptar o rechazar una solicitud pendiente (US11)
  */
 export const useDecideReturnRequest = <TError = ErrorType<ProblemDetail>,

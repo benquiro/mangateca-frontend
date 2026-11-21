@@ -19,6 +19,7 @@ import type {
 
 import type {
   AdminCollectionDetailResponse,
+  AdminCollectionPositionRequest,
   AdminCollectionProductResponse,
   AdminCollectionProductsRequest,
   AdminCollectionRequest,
@@ -514,6 +515,82 @@ export const useUpdateCollection = <TError = ErrorType<ProblemDetail>,
       > => {
       return useMutation(getUpdateCollectionMutationOptions(options), queryClient);
     }
+    export const getMoveCollectionUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/admin/collections/${id}/position`
+}
+
+/**
+ * Una sola operación atómica: si otra colección ocupa la posición pedida, esa y las siguientes suben un puesto, de modo que `position` es siempre única. Mover a la posición que ya tiene no cambia nada. Los cambios simultáneos se serializan.
+ * @summary Mover una colección a una posición
+ */
+export const moveCollection = async (id: string,
+    adminCollectionPositionRequest: AdminCollectionPositionRequest, options?: Parameters<typeof httpClient>[1]): Promise<AdminCollectionResponse> => {
+
+  return httpClient<AdminCollectionResponse>(getMoveCollectionUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(adminCollectionPositionRequest)
+  }
+);}
+
+
+
+
+
+export const getMoveCollectionMutationKey = () => ['moveCollection'] as const;
+
+export const getMoveCollectionMutationOptions = <TError = ErrorType<ProblemDetail>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof moveCollection>>, TError,MoveCollectionMutationVariables, TContext>, request?: SecondParameter<typeof httpClient>}
+): UseMutationOptions<Awaited<ReturnType<typeof moveCollection>>, TError,MoveCollectionMutationVariables, TContext> => {
+
+const mutationKey = getMoveCollectionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof moveCollection>>, MoveCollectionMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  moveCollection(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MoveCollectionMutationResult = NonNullable<Awaited<ReturnType<typeof moveCollection>>>
+    export type MoveCollectionMutationBody = AdminCollectionPositionRequest
+    export type MoveCollectionMutationError = ErrorType<ProblemDetail>
+    export type MoveCollectionMutationVariables = {id: string;data: AdminCollectionPositionRequest}
+
+    /**
+ * Una sola operación atómica: si otra colección ocupa la posición pedida, esa y las siguientes suben un puesto, de modo que `position` es siempre única. Mover a la posición que ya tiene no cambia nada. Los cambios simultáneos se serializan.
+ * @summary Mover una colección a una posición
+ */
+export const useMoveCollection = <TError = ErrorType<ProblemDetail>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof moveCollection>>, TError,MoveCollectionMutationVariables, TContext>, request?: SecondParameter<typeof httpClient>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof moveCollection>>,
+        TError,
+        MoveCollectionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMoveCollectionMutationOptions(options), queryClient);
+    }
     export const getReplaceCollectionProductsUrl = (id: string,) => {
 
 
@@ -599,7 +676,7 @@ export const useReplaceCollectionProducts = <TError = ErrorType<ProblemDetail>,
 }
 
 /**
- * `PUBLISHED` la hace visible públicamente; `DRAFT` la retira. Repetir el estado actual no cambia nada.
+ * `PUBLISHED` la hace visible públicamente (409 `collection-without-products` si no tiene productos); `DRAFT` la retira. Repetir el estado actual no cambia nada.
  * @summary Publicar o retirar una colección
  */
 export const updateCollectionStatus = async (id: string,
@@ -653,7 +730,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateCollectionStatusMutationVariables = {id: string;data: AdminCollectionStatusRequest}
 
     /**
- * `PUBLISHED` la hace visible públicamente; `DRAFT` la retira. Repetir el estado actual no cambia nada.
+ * `PUBLISHED` la hace visible públicamente (409 `collection-without-products` si no tiene productos); `DRAFT` la retira. Repetir el estado actual no cambia nada.
  * @summary Publicar o retirar una colección
  */
 export const useUpdateCollectionStatus = <TError = ErrorType<ProblemDetail>,

@@ -84,7 +84,7 @@ export const getAdminListReviewsUrl = (params?: AdminListReviewsParams,) => {
 }
 
 /**
- * Filtros opcionales y combinables (todos deben cumplirse): `productId`, `status` y `rating`. Orden: de la más reciente a la más antigua. Incluye reseñas de productos en cualquier estado y los datos de ocultación vigentes.
+ * Filtros opcionales y combinables (todos deben cumplirse): `productId`, `status`, `rating` y `userId` (reseñas de una cuenta). Orden: de la más reciente a la más antigua. Incluye reseñas de productos en cualquier estado y los datos de ocultación vigentes.
  * @summary Listar y filtrar todas las reseñas (US4)
  */
 export const adminListReviews = async (params?: AdminListReviewsParams, options?: Parameters<typeof httpClient>[1]): Promise<PageResponseAdminReviewResponse> => {
@@ -132,7 +132,7 @@ export type AdminListReviewsQueryError = ErrorType<ProblemDetail>
 
 
 /**
- * Filtros opcionales y combinables (todos deben cumplirse): `productId`, `status` y `rating`. Orden: de la más reciente a la más antigua. Incluye reseñas de productos en cualquier estado y los datos de ocultación vigentes.
+ * Filtros opcionales y combinables (todos deben cumplirse): `productId`, `status`, `rating` y `userId` (reseñas de una cuenta). Orden: de la más reciente a la más antigua. Incluye reseñas de productos en cualquier estado y los datos de ocultación vigentes.
  * @summary Listar y filtrar todas las reseñas (US4)
  */
 export function useAdminListReviews<TData = Awaited<ReturnType<typeof adminListReviews>>, TError = ErrorType<ProblemDetail>>(
@@ -146,7 +146,7 @@ export function useAdminListReviews<TData = Awaited<ReturnType<typeof adminListR
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Filtros opcionales y combinables (todos deben cumplirse): `productId`, `status` y `rating`. Orden: de la más reciente a la más antigua. Incluye reseñas de productos en cualquier estado y los datos de ocultación vigentes.
+ * Filtros opcionales y combinables (todos deben cumplirse): `productId`, `status`, `rating` y `userId` (reseñas de una cuenta). Orden: de la más reciente a la más antigua. Incluye reseñas de productos en cualquier estado y los datos de ocultación vigentes.
  * @summary Listar y filtrar todas las reseñas (US4)
  */
 export function useAdminListReviews<TData = Awaited<ReturnType<typeof adminListReviews>>, TError = ErrorType<ProblemDetail>>(
@@ -160,7 +160,7 @@ export function useAdminListReviews<TData = Awaited<ReturnType<typeof adminListR
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Filtros opcionales y combinables (todos deben cumplirse): `productId`, `status` y `rating`. Orden: de la más reciente a la más antigua. Incluye reseñas de productos en cualquier estado y los datos de ocultación vigentes.
+ * Filtros opcionales y combinables (todos deben cumplirse): `productId`, `status`, `rating` y `userId` (reseñas de una cuenta). Orden: de la más reciente a la más antigua. Incluye reseñas de productos en cualquier estado y los datos de ocultación vigentes.
  * @summary Listar y filtrar todas las reseñas (US4)
  */
 export function useAdminListReviews<TData = Awaited<ReturnType<typeof adminListReviews>>, TError = ErrorType<ProblemDetail>>(
@@ -168,7 +168,7 @@ export function useAdminListReviews<TData = Awaited<ReturnType<typeof adminListR
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Filtros opcionales y combinables (todos deben cumplirse): `productId`, `status` y `rating`. Orden: de la más reciente a la más antigua. Incluye reseñas de productos en cualquier estado y los datos de ocultación vigentes.
+ * Filtros opcionales y combinables (todos deben cumplirse): `productId`, `status`, `rating` y `userId` (reseñas de una cuenta). Orden: de la más reciente a la más antigua. Incluye reseñas de productos en cualquier estado y los datos de ocultación vigentes.
  * @summary Listar y filtrar todas las reseñas (US4)
  */
 export function useAdminListReviews<TData = Awaited<ReturnType<typeof adminListReviews>>, TError = ErrorType<ProblemDetail>>(

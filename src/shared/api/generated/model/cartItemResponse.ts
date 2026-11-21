@@ -1,11 +1,14 @@
 import type { CartItemResponseStatus } from './cartItemResponseStatus';
+import type { CreditResponse } from './creditResponse';
 
 /**
  * Línea del carrito con precio vigente
  */
 export interface CartItemResponse {
+  authors?: CreditResponse[];
   coverUrl?: string;
   productId?: string;
+  publisher?: CreditResponse | null;
   /**
      * @minimum 1
      * @maximum 10

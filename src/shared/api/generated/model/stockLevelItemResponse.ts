@@ -1,6 +1,7 @@
 import type { StockLevelItemResponseStatus } from './stockLevelItemResponseStatus';
 
 export interface StockLevelItemResponse {
+  coverUrl?: string;
   /**
      * Instante del último movimiento registrado.
      * @nullable

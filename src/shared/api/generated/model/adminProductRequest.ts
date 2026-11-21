@@ -1,8 +1,14 @@
+import type { AdminProductRequestAuthorRoles } from './adminProductRequestAuthorRoles';
 import type { AdminProductRequestType } from './adminProductRequestType';
 
 export interface AdminProductRequest {
   /** @minItems 1 */
   authorIds: string[];
+  /**
+     * Papel de los autores por id de autor (`STORY`, `ART` o `STORY_AND_ART`); solo puede incluir ids de `authorIds`. Los autores sin entrada quedan sin rol. Al reemplazar, la ausencia quita todos los roles.
+     * @nullable
+     */
+  authorRoles?: AdminProductRequestAuthorRoles;
   /**
      * @minLength 0
      * @maxLength 2048

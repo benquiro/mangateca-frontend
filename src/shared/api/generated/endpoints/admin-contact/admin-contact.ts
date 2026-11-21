@@ -297,8 +297,8 @@ export const getUpdateContactMessageStatusUrl = (id: string,) => {
 }
 
 /**
- * `PENDING → HANDLED`. Es idempotente: marcar un mensaje ya atendido responde 200 y conserva su `handledAt`.
- * @summary Marcar un mensaje como atendido (US10)
+ * `HANDLED` atiende un mensaje pendiente y es idempotente: marcar un mensaje ya atendido responde 200 y conserva su `handledAt`. `PENDING` reabre un mensaje atendido y borra su `handledAt`; reabrir uno pendiente responde 200 sin cambios.
+ * @summary Marcar un mensaje como atendido o reabrirlo (US10)
  */
 export const updateContactMessageStatus = async (id: string,
     contactMessageStatusRequest: ContactMessageStatusRequest, options?: Parameters<typeof httpClient>[1]): Promise<ContactMessageResponse> => {
@@ -351,8 +351,8 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateContactMessageStatusMutationVariables = {id: string;data: ContactMessageStatusRequest}
 
     /**
- * `PENDING → HANDLED`. Es idempotente: marcar un mensaje ya atendido responde 200 y conserva su `handledAt`.
- * @summary Marcar un mensaje como atendido (US10)
+ * `HANDLED` atiende un mensaje pendiente y es idempotente: marcar un mensaje ya atendido responde 200 y conserva su `handledAt`. `PENDING` reabre un mensaje atendido y borra su `handledAt`; reabrir uno pendiente responde 200 sin cambios.
+ * @summary Marcar un mensaje como atendido o reabrirlo (US10)
  */
 export const useUpdateContactMessageStatus = <TError = ErrorType<ProblemDetail>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateContactMessageStatus>>, TError,UpdateContactMessageStatusMutationVariables, TContext>, request?: SecondParameter<typeof httpClient>}

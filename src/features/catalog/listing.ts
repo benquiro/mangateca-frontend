@@ -132,6 +132,9 @@ export function publishedFrom(choice: Published, today: Date) {
 }
 
 /** What `GET /products` takes: the page's fixed filters plus whatever the URL asks for. */
+/** A single page value as the one-element list the API filters take. */
+const one = <T>(value: T | undefined): T[] | undefined => (value ? [value] : undefined)
+
 export function toApiParams(
   filters: ListingFilters,
   preset: ListingPreset,
@@ -143,11 +146,12 @@ export function toApiParams(
     size: PAGE_SIZE,
     sort: filters.sort,
     q: fixed.q,
-    type: fixed.type ?? filters.type,
-    genreId: filters.genreId,
-    authorId: filters.authorId,
-    publisherId: filters.publisherId,
-    seriesId: filters.seriesId,
+    // The API takes lists for these filters; the page keeps a single value for each.
+    type: one(fixed.type ?? filters.type),
+    genreId: one(filters.genreId),
+    authorId: one(filters.authorId),
+    publisherId: one(filters.publisherId),
+    seriesId: one(filters.seriesId),
     minPrice: filters.minPrice,
     maxPrice: filters.maxPrice,
     available: filters.available || undefined,

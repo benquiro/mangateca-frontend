@@ -28,7 +28,7 @@ export function NewReleasesRow() {
     size: HOME_ROW_SIZE,
     // Upcoming titles have their own section; here only what is already out.
     publishedTo: isoDay(new Date()),
-    type,
+    type: type ? [type] : undefined,
   })
   if (pending) return <RowSkeleton />
   // Without a filter an empty answer means there is nothing to show; with one, the chips stay.

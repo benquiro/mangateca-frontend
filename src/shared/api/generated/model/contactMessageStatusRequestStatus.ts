@@ -4,4 +4,5 @@ export type ContactMessageStatusRequestStatus = typeof ContactMessageStatusReque
 
 export const ContactMessageStatusRequestStatus = {
   HANDLED: 'HANDLED',
+  PENDING: 'PENDING',
 } as const;
