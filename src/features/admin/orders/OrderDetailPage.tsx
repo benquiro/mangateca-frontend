@@ -205,7 +205,18 @@ export function OrderDetailPage() {
 
             <div className="space-y-6">
               <Card title="Cliente">
-                <p className="font-semibold">{order.customerName}</p>
+                <p className="font-semibold">
+                  {order.customerId ? (
+                    <Link
+                      to={`/admin/users/${order.customerId}`}
+                      className="underline-offset-4 hover:underline"
+                    >
+                      {order.customerName}
+                    </Link>
+                  ) : (
+                    order.customerName
+                  )}
+                </p>
                 <p className="break-all text-muted-foreground">{order.customerEmail}</p>
                 <Link
                   to={`/admin/orders?customer=${encodeURIComponent(order.customerEmail ?? '')}`}
