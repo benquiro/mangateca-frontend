@@ -178,6 +178,9 @@ describe('A11 · Colecciones: crear', () => {
     await user.click(form.getByRole('combobox'))
     await user.click(await form.findByRole('option', { name: 'Berserk 41' }))
 
+    // The list closes on a pick, so it does not float over the chosen products and the buttons.
+    expect(form.getByRole('combobox')).toHaveAttribute('aria-expanded', 'false')
+    await user.click(form.getByRole('combobox'))
     expect(await form.findByText('Ya añadiste todos los resultados.')).toBeInTheDocument()
   })
 

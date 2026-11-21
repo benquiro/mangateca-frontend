@@ -44,8 +44,9 @@ export function ProductPicker({
   )
 
   const taken = new Set(chosen.map((product) => product.id))
-  const options = (products.data?.content ?? []).flatMap(({ id, title, volumeNumber }) =>
-    id && title && !taken.has(id) ? [{ id, title: `${title} ${volumeNumber ?? ''}`.trim() }] : [],
+  // The title as it is: it is what the collection lists once saved, and most already carry the volume.
+  const options = (products.data?.content ?? []).flatMap(({ id, title }) =>
+    id && title && !taken.has(id) ? [{ id, title }] : [],
   )
 
   // What the list says when it has no options. The region is always mounted, so a change of text is announced.
@@ -67,6 +68,8 @@ export function ProductPicker({
     onAdd(product)
     setText('')
     setActive(0)
+    // The list floats over what is below, the chosen products and the buttons: it opens again on typing, ↓ or a click.
+    setOpen(false)
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
@@ -113,6 +116,7 @@ export function ProductPicker({
           setOpen(true)
         }}
         onFocus={() => setOpen(true)}
+        onClick={() => setOpen(true)}
         onBlur={() => setOpen(false)}
         onKeyDown={onKeyDown}
       />

@@ -123,8 +123,8 @@ export function collectionsApi(
   return { store, calls, lists }
 }
 
-export const berserk41 = { id: 'p-41', title: 'Berserk', volumeNumber: 41 }
-export const frieren11 = { id: 'p-11', title: 'Frieren', volumeNumber: 11 }
+export const berserk41 = { id: 'p-41', title: 'Berserk 41', volumeNumber: 41 }
+export const frieren11 = { id: 'p-11', title: 'Frieren 11', volumeNumber: 11 }
 
 /** `GET /admin/products` for the picker: it answers `items` (two products by default) and keeps the `q` asked. */
 export function productSearch(items: unknown[] = [berserk41, frieren11]) {
