@@ -357,6 +357,29 @@ describe('A3 · Producto nuevo', () => {
   })
 })
 
+describe('A2 · Papel de cada autor', () => {
+  it('lists each author with a role picker, "Sin papel" by default, and sends the chosen ones', async () => {
+    const user = userEvent.setup()
+    classificationApi()
+    const api = editApi({ authors: [YAMADA, ABE], authorRoles: { 'a-1': 'STORY' } })
+    await renderForm('/admin/products/p-1')
+    await loadedTitle()
+
+    expect(screen.getByRole('combobox', { name: 'Papel de Kanehito Yamada' })).toHaveValue('STORY')
+    const abe = screen.getByRole('combobox', { name: 'Papel de Tsukasa Abe' })
+    expect(abe).toHaveValue('')
+
+    await user.selectOptions(abe, 'ART')
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }))
+
+    await waitFor(() => expect(api.puts).toHaveLength(1))
+    expect(api.puts[0]).toMatchObject({
+      authorIds: ['a-1', 'a-2'],
+      authorRoles: { 'a-1': 'STORY', 'a-2': 'ART' },
+    })
+  })
+})
+
 describe('A3 · Producto existente', () => {
   it('shows the saved values and no save bar until something changes', async () => {
     classificationApi()

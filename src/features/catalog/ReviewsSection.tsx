@@ -1,4 +1,4 @@
-import { useInfiniteQuery } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 
 import { toUserMessage } from '@/shared/api/errors'
@@ -31,11 +31,18 @@ export function ReviewsSection({
   rating: RatingSummaryResponse
 }) {
   const [sort, setSort] = useState<ListProductReviewsSort>('createdAt,desc')
+  const [stars, setStars] = useState<number>()
   const reviews = useInfiniteQuery({
-    queryKey: ['product-reviews', productId, sort],
+    queryKey: ['product-reviews', productId, sort, stars],
     initialPageParam: 0,
+    placeholderData: keepPreviousData,
     queryFn: ({ pageParam }) =>
-      listProductReviews(productId, { page: pageParam, size: REVIEWS_PAGE_SIZE, sort }),
+      listProductReviews(productId, {
+        page: pageParam,
+        size: REVIEWS_PAGE_SIZE,
+        sort,
+        rating: stars,
+      }),
     getNextPageParam: (last) => {
       const number = last.page?.number ?? 0
       return number + 1 < (last.page?.totalPages ?? 0) ? number + 1 : undefined
@@ -65,7 +72,7 @@ export function ReviewsSection({
                   </p>
                 </div>
               </div>
-              <RatingDistribution rating={rating} />
+              <RatingDistribution rating={rating} selected={stars} onSelect={setStars} />
             </div>
           )}
           <div className="min-w-0 md:col-start-2">
@@ -84,7 +91,7 @@ export function ReviewsSection({
               <p className="py-12 text-center text-sm text-muted-foreground" aria-busy="true">
                 Cargando reseñas…
               </p>
-            ) : list.length === 0 ? (
+            ) : list.length === 0 && stars === undefined ? (
               <p className="py-12 text-center text-sm text-muted-foreground">
                 Aún no hay reseñas de este producto.
               </p>
@@ -97,6 +104,8 @@ export function ReviewsSection({
                       'reseña',
                       'reseñas',
                     )}
+                    {stars !== undefined &&
+                      ` de ${stars} ${stars === 1 ? 'estrella' : 'estrellas'}`}
                   </p>
                   <SortSelect
                     value={sort}
@@ -104,11 +113,17 @@ export function ReviewsSection({
                     onChange={(value) => setSort(value as ListProductReviewsSort)}
                   />
                 </div>
-                <ul className="divide-y">
-                  {list.map((review) => (
-                    <ReviewItem key={review.id} review={review} />
-                  ))}
-                </ul>
+                {list.length === 0 ? (
+                  <p className="py-12 text-center text-sm text-muted-foreground">
+                    No hay reseñas de {stars} {stars === 1 ? 'estrella' : 'estrellas'}.
+                  </p>
+                ) : (
+                  <ul className="divide-y">
+                    {list.map((review) => (
+                      <ReviewItem key={review.id} review={review} />
+                    ))}
+                  </ul>
+                )}
                 {reviews.hasNextPage && (
                   <div className="mt-6 flex justify-center">
                     <Button

@@ -13,11 +13,9 @@ beforeEach(() => {
         id: 'p-1',
         title: 'Frieren, Vol. 11',
         price: 8990,
+        available: true,
         synopsis: 'Sinopsis.',
       }),
-    ),
-    http.get('/api/v1/stock-availabilities', () =>
-      HttpResponse.json([{ productId: 'p-1', available: true }]),
     ),
     http.get('/api/v1/products/p-1/reviews', () =>
       HttpResponse.json({

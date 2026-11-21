@@ -3,6 +3,7 @@ import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 
 import type { ProductDetailResponse } from '@/shared/api/generated/model'
+import { AUTHOR_ROLE_LABELS } from '@/shared/domain/product/authorRoles'
 import { Stars } from '@/shared/domain/product/Stars'
 import { formatDate, formatNumber, formatRating, pluralize } from '@/shared/lib/format'
 import { cn } from '@/shared/lib/utils'
@@ -22,14 +23,7 @@ function languageName(code: string) {
 const link = 'underline-offset-4 hover:underline'
 
 /** Series line, title, authors and the rating that leads to the reviews. */
-export function ProductHeader({
-  product,
-  volumeCount,
-}: {
-  product: ProductDetailResponse
-  /** Volumes of the series, when the carousel already knows them. */
-  volumeCount?: number
-}) {
+export function ProductHeader({ product }: { product: ProductDetailResponse }) {
   const { series, volumeNumber, authors = [], rating } = product
   const count = rating?.count ?? 0
   return (
@@ -41,7 +35,7 @@ export function ProductHeader({
         >
           {series.name}
           {volumeNumber != null &&
-            ` · Volumen ${volumeNumber}${volumeCount ? ` de ${volumeCount}` : ''}`}
+            ` · Volumen ${volumeNumber}${series.volumeCount ? ` de ${series.volumeCount}` : ''}`}
         </Link>
       )}
       <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-balance">{product.title}</h1>
@@ -57,6 +51,12 @@ export function ProductHeader({
               >
                 {author.name}
               </Link>
+              {author.role && (
+                <span className="text-[0.8125rem]">
+                  {' '}
+                  ({AUTHOR_ROLE_LABELS[author.role].toLowerCase()})
+                </span>
+              )}
             </span>
           ))}
         </p>

@@ -3,7 +3,6 @@ import { useState } from 'react'
 import { useLocation } from 'react-router'
 
 import { AddToCartButton, useNotifyMe } from '@/features/cart'
-import { useListStockAvailabilities } from '@/shared/api/generated/endpoints/stock-availability/stock-availability'
 import type { ProductDetailResponse } from '@/shared/api/generated/model'
 import { PriceTag } from '@/shared/domain/product/PriceTag'
 import { ProductBadge } from '@/shared/domain/product/ProductBadge'
@@ -13,12 +12,11 @@ import { formatClp, formatDate } from '@/shared/lib/format'
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
 import { IconSwap } from '@/shared/ui/icon-swap'
-import { Skeleton } from '@/shared/ui/skeleton'
 
 import { isUpcoming } from './product-status'
 import { useToggleWishlist, useWishlistedIds } from './useWishlist'
 
-type Status = 'loading' | 'available' | 'sold-out' | 'upcoming'
+type Status = 'available' | 'sold-out' | 'upcoming'
 
 const STATUS_STYLES = {
   available: { dot: 'bg-primary', text: 'text-brand-ink' },
@@ -28,8 +26,8 @@ const STATUS_STYLES = {
 
 /**
  * Purchase box (the page makes it sticky from `lg`): price, availability, delivery, quantity and the two actions. The price
- * only appears here. The API gives no stock count, so the quantity stops at 10 and there is no
- * "Quedan N unidades".
+ * only appears here. The detail says whether it is available and, with low stock, how many units are
+ * left: then the quantity stops there and the box says "Quedan N unidades".
  */
 export function PurchaseBox({ product }: { product: ProductDetailResponse }) {
   const id = product.id ?? ''
@@ -38,22 +36,18 @@ export function PurchaseBox({ product }: { product: ProductDetailResponse }) {
   const returnTo = pathname + search
   const [quantity, setQuantity] = useState(1)
 
-  const stock = useListStockAvailabilities(
-    { productIds: [id] },
-    { query: { enabled: id !== '', select: (data) => data[0]?.available } },
-  )
   const saved = useWishlistedIds([id]).has(id)
   const { toggle } = useToggleWishlist()
   const notify = useNotifyMe(returnTo)
 
   const status: Status = isUpcoming(product.publicationDate)
     ? 'upcoming'
-    : stock.isPending
-      ? 'loading'
-      : stock.data === false
-        ? 'sold-out'
-        : 'available'
-  const buyable = status === 'available' || status === 'loading'
+    : product.available === false
+      ? 'sold-out'
+      : 'available'
+  const buyable = status === 'available'
+  const unitsLeft = product.lowStock ? (product.stockQuantity ?? undefined) : undefined
+  const maxQuantity = Math.min(MAX_LINE_QUANTITY, unitsLeft ?? MAX_LINE_QUANTITY)
   const offer = product.offer
   const discount = offer?.previousPrice
     ? Math.round((1 - (product.price ?? 0) / offer.previousPrice) * 100)
@@ -73,23 +67,24 @@ export function PurchaseBox({ product }: { product: ProductDetailResponse }) {
           {discount > 0 && buyable && <ProductBadge kind="sale" discountPercent={discount} />}
         </div>
 
-        {status === 'loading' ? (
-          <Skeleton className="mt-4 h-5 w-28" />
-        ) : (
-          <p
-            className={cn(
-              'mt-3 flex items-center gap-2 text-sm font-semibold',
-              STATUS_STYLES[status].text,
-            )}
-          >
-            <span
-              aria-hidden="true"
-              className={cn('size-2 rounded-full', STATUS_STYLES[status].dot)}
-            />
-            {status === 'available' && 'Disponible'}
-            {status === 'sold-out' && 'Agotado'}
-            {status === 'upcoming' &&
-              `Próximo lanzamiento · ${formatDate(product.publicationDate ?? '')}`}
+        <p
+          className={cn(
+            'mt-3 flex items-center gap-2 text-sm font-semibold',
+            STATUS_STYLES[status].text,
+          )}
+        >
+          <span
+            aria-hidden="true"
+            className={cn('size-2 rounded-full', STATUS_STYLES[status].dot)}
+          />
+          {status === 'available' && 'Disponible'}
+          {status === 'sold-out' && 'Agotado'}
+          {status === 'upcoming' &&
+            `Próximo lanzamiento · ${formatDate(product.publicationDate ?? '')}`}
+        </p>
+        {buyable && unitsLeft !== undefined && (
+          <p className="mt-1 text-[0.8125rem] font-semibold text-warning">
+            {unitsLeft === 1 ? 'Queda 1 unidad' : `Quedan ${unitsLeft} unidades`}
           </p>
         )}
 
@@ -115,7 +110,7 @@ export function PurchaseBox({ product }: { product: ProductDetailResponse }) {
               <QuantityStepper
                 name={title}
                 value={quantity}
-                max={MAX_LINE_QUANTITY}
+                max={maxQuantity}
                 onChange={setQuantity}
               />
             </div>

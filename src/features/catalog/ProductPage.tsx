@@ -18,7 +18,6 @@ import { RecentRow, RelatedRow, VolumesRow } from './ProductRows'
 import { rememberProduct } from './recently-viewed'
 import { PurchaseBox } from './PurchaseBox'
 import { ReviewsSection } from './ReviewsSection'
-import { useSeriesVolumes } from './useSeriesVolumes'
 
 function ProductSkeleton() {
   return (
@@ -43,8 +42,6 @@ export function ProductPage() {
   const { id = '' } = useParams()
   const query = useGetProduct(id)
   const product = query.data
-  const seriesId = product?.series?.id
-  const volumes = useSeriesVolumes(seriesId)
   const [contactOpen, setContactOpen] = useState(false)
 
   useEffect(() => {
@@ -93,7 +90,7 @@ export function ProductPage() {
           <ProductGallery title={title} coverUrl={product.coverUrl} images={product.images ?? []} />
         </div>
         <div className="min-w-0 lg:col-start-2 lg:row-start-1">
-          <ProductHeader product={product} volumeCount={volumes.data?.page?.totalElements} />
+          <ProductHeader product={product} />
         </div>
         <div className="lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:self-stretch">
           <div className="lg:sticky lg:top-6">

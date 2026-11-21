@@ -30,8 +30,11 @@ const detail = (overrides: Partial<ProductDetailResponse> = {}): ProductDetailRe
   ],
   publisher: { id: 'pu-1', name: 'Norma' },
   genres: [{ id: 'g-1', name: 'Fantasía' }],
-  series: { id: 's-1', name: 'Frieren' },
+  series: { id: 's-1', name: 'Frieren', volumeCount: 13 },
   volumeNumber: 11,
+  available: true,
+  lowStock: false,
+  stockQuantity: null,
   isbn: '978-84-679-6311-3',
   language: 'es',
   pageCount: 192,
@@ -91,12 +94,7 @@ let volumeRequests: string[]
 let contactBodies: Record<string, unknown>[]
 
 function mockProduct(product: ProductDetailResponse, available = true) {
-  server.use(
-    http.get('/api/v1/products/p-1', () => HttpResponse.json(product)),
-    http.get('/api/v1/stock-availabilities', () =>
-      HttpResponse.json([{ productId: 'p-1', available }]),
-    ),
-  )
+  server.use(http.get('/api/v1/products/p-1', () => HttpResponse.json({ ...product, available })))
 }
 
 beforeEach(() => {
@@ -150,6 +148,51 @@ describe('product page', () => {
     expect(await within(buyBox()).findByText('Disponible')).toBeVisible()
     expect(within(buyBox()).getByText('$8.990')).toBeVisible()
     expect(within(buyBox()).getByRole('button', { name: 'Añadir al carrito' })).toBeEnabled()
+  })
+
+  it('says which volume of how many, from the series total in the detail', async () => {
+    open()
+
+    expect(await screen.findByRole('link', { name: /Frieren · Volumen 11 de 13/ })).toBeVisible()
+  })
+
+  it('says what each author did, and nothing for an author without a role', async () => {
+    mockProduct(
+      detail({
+        authors: [
+          { id: 'a-1', name: 'Kanehito Yamada', role: 'STORY' },
+          { id: 'a-2', name: 'Tsukasa Abe', role: 'ART' },
+          { id: 'a-3', name: 'Sin Rol', role: null },
+        ],
+      }),
+    )
+    open()
+
+    expect(await screen.findByText('(guion)')).toBeVisible()
+    expect(screen.getByText('(dibujo)')).toBeVisible()
+    expect(screen.queryByText(/\(guion y dibujo\)/)).toBeNull()
+    expect(screen.getAllByText(/^\(/)).toHaveLength(2)
+  })
+
+  it('with low stock it says how many are left and the quantity stops there', async () => {
+    mockProduct(detail({ lowStock: true, stockQuantity: 3 }))
+    open()
+
+    expect(await screen.findByText('Quedan 3 unidades')).toBeVisible()
+    const add = within(buyBox()).getByRole('button', { name: 'Añadir una unidad' })
+    for (let times = 0; times < 5; times++) await userEvent.click(add)
+    expect(within(buyBox()).getByRole('status')).toHaveTextContent('3')
+  })
+
+  it('with plenty of stock there is no count and the quantity stops at 10', async () => {
+    open()
+
+    await screen.findByRole('heading', { level: 1, name: 'Frieren, Vol. 11' })
+    expect(await within(buyBox()).findByText('Disponible')).toBeVisible()
+    expect(screen.queryByText(/Quedan/)).toBeNull()
+    const add = within(buyBox()).getByRole('button', { name: 'Añadir una unidad' })
+    for (let times = 0; times < 12; times++) await userEvent.click(add)
+    expect(within(buyBox()).getByRole('status')).toHaveTextContent('10')
   })
 
   it('shows the 404 page for a product that does not exist or is not published', async () => {
@@ -326,6 +369,43 @@ describe('ratings and reviews', () => {
     expect(await screen.findByRole('heading', { name: 'Reseña 5' })).toBeVisible()
     expect(reviewRequests.at(-1)?.get('page')).toBe('1')
     expect(screen.queryByRole('button', { name: 'Ver más reseñas' })).toBeNull()
+  })
+
+  it('a star row filters the reviews and pressing it again clears the filter', async () => {
+    open()
+    await screen.findByRole('heading', { name: 'Reseña 1' })
+    expect(reviewRequests.at(-1)?.has('rating')).toBe(false)
+
+    await userEvent.click(screen.getByRole('button', { name: /Ver las reseñas de 4 estrellas/ }))
+
+    await waitFor(() => expect(reviewRequests.at(-1)?.get('rating')).toBe('4'))
+    expect(screen.getByRole('button', { name: /Ver las reseñas de 4 estrellas/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: /Ver las reseñas de 4 estrellas/ }))
+
+    await waitFor(() => expect(reviewRequests.at(-1)?.has('rating')).toBe(false))
+  })
+
+  it('a star filter without reviews says so and keeps the filter on screen', async () => {
+    server.use(
+      http.get('/api/v1/products/p-1/reviews', ({ request }) => {
+        const params = new URL(request.url).searchParams
+        reviewRequests.push(params)
+        return HttpResponse.json(
+          params.get('rating') === '2' ? reviewsPage([]) : reviewsPage([review(1)]),
+        )
+      }),
+    )
+    open()
+    await screen.findByRole('heading', { name: 'Reseña 1' })
+
+    await userEvent.click(screen.getByRole('button', { name: /Ver las reseñas de 2 estrellas/ }))
+
+    expect(await screen.findByText('No hay reseñas de 2 estrellas.')).toBeVisible()
+    expect(screen.getByRole('button', { name: /Ver las reseñas de 2 estrellas/ })).toBeVisible()
   })
 
   it('a product without ratings says so', async () => {
