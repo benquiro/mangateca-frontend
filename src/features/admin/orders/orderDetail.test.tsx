@@ -65,6 +65,20 @@ describe('A6 · Detalle de pedido', () => {
     )
   })
 
+  it('links the customer name to the account page', async () => {
+    await renderOrder(order)
+    expect(within(card('Cliente')).getByRole('link', { name: 'Camila Rojas' })).toHaveAttribute(
+      'href',
+      '/admin/users/u-9',
+    )
+  })
+
+  it('shows the customer name as plain text when the order has no account id', async () => {
+    await renderOrder({ ...order, customerId: null })
+    expect(within(card('Cliente')).queryByRole('link', { name: 'Camila Rojas' })).toBeNull()
+    expect(card('Cliente')).toHaveTextContent('Camila Rojas')
+  })
+
   it('shows the shipping address', async () => {
     await renderOrder(order)
 

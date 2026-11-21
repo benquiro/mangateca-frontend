@@ -13,6 +13,8 @@ interface ConfirmDialogProps {
   confirmVariant?: 'destructive' | 'secondary'
   busyLabel: string
   busy: boolean
+  /** The action cannot work, for example the API already said so: the button is off, "Volver" stays. */
+  confirmDisabled?: boolean
   /** Why the action failed; the dialog stays open so the reason is read next to the button. */
   error?: string
   onConfirm: () => void
@@ -27,6 +29,7 @@ export function ConfirmDialog({
   confirmVariant = 'destructive',
   busyLabel,
   busy,
+  confirmDisabled,
   error,
   onConfirm,
   onClose,
@@ -49,7 +52,13 @@ export function ConfirmDialog({
           <Button ref={keep} variant="secondary" onClick={onClose}>
             Volver
           </Button>
-          <Button variant={confirmVariant} busy={busy} busyLabel={busyLabel} onClick={onConfirm}>
+          <Button
+            variant={confirmVariant}
+            busy={busy}
+            busyLabel={busyLabel}
+            disabled={confirmDisabled}
+            onClick={onConfirm}
+          >
             {confirmLabel}
           </Button>
         </>

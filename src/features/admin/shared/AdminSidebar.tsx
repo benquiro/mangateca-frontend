@@ -24,6 +24,7 @@ import { useSession } from '@/app/session/useSession'
 import { LogoMark } from '@/shared/components/Logo'
 import { IconButton } from '@/shared/ui/icon-button'
 
+import { initials } from './initials'
 import { type AdminCounters, useAdminCounters } from './useAdminCounters'
 
 interface NavItem {
@@ -67,15 +68,6 @@ const NAV: readonly { group: string | null; items: readonly NavItem[] }[] = [
 // Prototype `.admin-link` (16-admin-panel.html:220): 36px row, grey until hovered, `--muted` when current.
 const LINK_CLASS =
   'flex h-9 items-center gap-3 rounded-md px-3 text-sm font-semibold text-muted-foreground transition-[background-color,color] duration-150 ease-out hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-[current=page]:bg-muted aria-[current=page]:text-foreground'
-
-function initials(name: string) {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0].toUpperCase())
-    .join('')
-}
 
 /** `15rem` column of every admin page: groups of links with counters, the store link and the account. */
 export function AdminSidebar() {
