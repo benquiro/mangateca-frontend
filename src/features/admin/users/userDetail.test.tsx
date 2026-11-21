@@ -152,6 +152,17 @@ describe('A13 · Detalle de usuario', () => {
     expect(screen.getByText('Habilitado')).toBeInTheDocument()
   })
 
+  it('moves the focus to the title when lifting the lock removes the button that had it', async () => {
+    await renderUser(detail(diego))
+    await userEvent.click(screen.getByRole('button', { name: 'Quitar bloqueo temporal' }))
+    await screen.findByText('Bloqueo temporal quitado')
+    expect(
+      screen.queryByRole('button', { name: 'Quitar bloqueo temporal' }),
+    ).not.toBeInTheDocument()
+    // The status stays "Habilitado": only the lock goes away, and the focus must not fall to the page.
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
+  })
+
   it('shows "last-admin" inside the dialog and leaves the button disabled', async () => {
     await renderUser(detail(ignacio), () =>
       problem(409, { type: 'urn:mangateca:problem:last-admin' }),

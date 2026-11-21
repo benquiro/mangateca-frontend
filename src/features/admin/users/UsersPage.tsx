@@ -155,6 +155,8 @@ export function UsersPage() {
             placeholder="Buscar por nombre o correo"
             defaultValue={q}
             maxLength={100}
+            // As tall as the selects beside it (the prototype uses 36px for the three).
+            className="h-9"
             onChange={(event) => onSearch(event.target.value)}
           />
         </div>

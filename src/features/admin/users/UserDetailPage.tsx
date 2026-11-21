@@ -128,18 +128,19 @@ export function UserDetailPage() {
   // A change can remove the very button that opened its dialog: the focus would fall to the page,
   // so it goes to the title instead.
   const title = useRef<HTMLHeadingElement>(null)
-  const previousStatus = useRef<string>(undefined)
-  const status = query.data?.status
+  const previousState = useRef<string>(undefined)
+  // Lifting a temporary lock keeps the status, so both parts of the state count as a change.
+  const state = query.data && `${query.data.status}:${query.data.temporarilyLocked}`
   useEffect(() => {
     if (
-      previousStatus.current &&
-      status !== previousStatus.current &&
+      previousState.current &&
+      state !== previousState.current &&
       document.activeElement === document.body
     ) {
       title.current?.focus()
     }
-    previousStatus.current = status
-  }, [status])
+    previousState.current = state
+  }, [state])
 
   if (isApiError(query.error) && query.error.status === 404) return <NotFoundPage />
 
