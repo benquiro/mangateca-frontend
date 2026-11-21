@@ -34,6 +34,10 @@ export function ConfirmDialog({
   const keep = useRef<HTMLButtonElement>(null)
   // The dialog opens in its own effect, which runs first: only then can the button take the focus.
   useEffect(() => keep.current?.focus(), [])
+  // Confirming disables the button while it works, which drops the focus to the page: a failure brings it back.
+  useEffect(() => {
+    if (error) keep.current?.focus()
+  }, [error])
   return (
     <Dialog
       size="sm"

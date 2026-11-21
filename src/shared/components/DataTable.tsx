@@ -35,7 +35,8 @@ export function DataTable({
   label: string
   query: TableQuery
   isEmpty: boolean
-  noResults: { title: string; hint: string; onClear: () => void }
+  /** Without `onClear` there is nothing to clear (no filter is set) and the button is left out. */
+  noResults: { title: string; hint: string; onClear?: () => void }
   footer: ReactNode
   children: ReactNode
 }) {
@@ -64,9 +65,11 @@ export function DataTable({
           <div className="px-6 py-20 text-center">
             <h2 className="text-base font-bold">{noResults.title}</h2>
             <p className="mt-1.5 text-sm text-muted-foreground">{noResults.hint}</p>
-            <Button variant="secondary" className="mt-5" onClick={noResults.onClear}>
-              Limpiar filtros
-            </Button>
+            {noResults.onClear && (
+              <Button variant="secondary" className="mt-5" onClick={noResults.onClear}>
+                Limpiar filtros
+              </Button>
+            )}
           </div>
         ) : (
           <>

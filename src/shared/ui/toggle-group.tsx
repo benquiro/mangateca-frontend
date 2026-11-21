@@ -1,5 +1,6 @@
 import { cva } from 'class-variance-authority'
 
+import { formatNumber } from '@/shared/lib/format'
 import { cn } from '@/shared/lib/utils'
 
 export interface ToggleOption<T extends string> {
@@ -83,7 +84,7 @@ export function ToggleGroup<T extends string>({
                 variant === 'segmented' && 'text-muted-foreground',
               )}
             >
-              {option.count}
+              {formatNumber(option.count)}
             </span>
           )}
         </button>

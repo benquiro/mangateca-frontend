@@ -29,7 +29,16 @@ import { ToggleGroup } from '@/shared/ui/toggle-group'
 import { StatusPill } from './StatusPill'
 
 const PAGE_SIZE = 25
-const FILTER_KEYS = ['status', 'q', 'type', 'publisherId', 'onSale'] as const
+const FILTER_KEYS = [
+  'status',
+  'q',
+  'type',
+  'publisherId',
+  'genreId',
+  'authorId',
+  'seriesId',
+  'onSale',
+] as const
 
 const STATUS_OPTIONS = [
   { value: '', label: 'Todos' },
@@ -49,9 +58,6 @@ const SORT_COLUMNS = {
 
 type SortKey = keyof typeof SORT_COLUMNS
 
-const productName = (product: AdminProductSummaryResponse) =>
-  `${product.title ?? ''} ${product.volumeNumber ?? ''}`.trim()
-
 function StockCell({ quantity }: { quantity: number }) {
   if (quantity <= 0) return <span className="font-semibold text-inline-error">Agotado</span>
   return (
@@ -70,7 +76,7 @@ function ProductRow({ product }: { product: AdminProductSummaryResponse }) {
           <ProductCover coverUrl={product.coverUrl} size="thumb" className="w-8 shrink-0" />
           <span className="min-w-0">
             <RowLink to={`/admin/products/${product.id}`} className="block truncate font-semibold">
-              {productName(product)}
+              {product.title}
             </RowLink>
             <span className="block truncate text-xs text-muted-foreground">
               {(product.authors ?? []).map((author) => author.name).join(', ')}
@@ -115,6 +121,10 @@ export function ProductsPage() {
   const q = params.get('q') ?? ''
   const type = params.get('type') ?? ''
   const publisherId = params.get('publisherId') ?? ''
+  // Set by the counts of E18's classification lists; there is no select for them here.
+  const genreId = params.get('genreId') ?? ''
+  const authorId = params.get('authorId') ?? ''
+  const seriesId = params.get('seriesId') ?? ''
   const onSale = params.get('onSale') === 'true'
   const sort = params.get('sort') ?? undefined
   const page = Math.max(1, Number(params.get('page')) || 1)
@@ -158,6 +168,9 @@ export function ProductsPage() {
     ...(type && { type: type as AdminListProductsParams['type'] }),
     ...(status && { status: status as AdminListProductsParams['status'] }),
     ...(publisherId && { publisherId }),
+    ...(genreId && { genreId }),
+    ...(authorId && { authorId }),
+    ...(seriesId && { seriesId }),
     ...(onSale && { onSale }),
   }
   const products = useAdminListProducts(query, { query: { placeholderData: keepPreviousData } })
