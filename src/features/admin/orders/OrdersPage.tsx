@@ -28,6 +28,7 @@ import { Input } from '@/shared/ui/input'
 import { ToggleGroup } from '@/shared/ui/toggle-group'
 
 import { WaitingFlag } from '../shared/WaitingFlag'
+import { useTitleFocus } from '../shared/useTitleFocus'
 import { CANCELLATION_REASON } from './labels'
 
 const PAGE_SIZE = 25
@@ -169,6 +170,9 @@ export function OrdersPage() {
     clearTimeout(timer.current)
     timer.current = setTimeout(() => change({ customer: value.trim() || undefined }), DEBOUNCE_MS)
   }
+  // The button that clears the filters disappears with them: the focus goes to the title.
+  const { titleRef, focusTitle } = useTitleFocus()
+  // The button that clears the filters disappears with them: the focus goes to the title.
   const clearFilters = () => {
     clearTimeout(timer.current)
     setSearchKey((key) => key + 1)
@@ -177,6 +181,7 @@ export function OrdersPage() {
       for (const key of [...FILTER_KEYS, 'page']) next.delete(key)
       return next
     })
+    focusTitle()
   }
 
   const query: AdminListOrdersParams = {
@@ -217,7 +222,13 @@ export function OrdersPage() {
   return (
     <>
       <title>Mangateca · Pedidos</title>
-      <h1 className="text-[1.75rem] font-extrabold tracking-tight">Pedidos</h1>
+      <h1
+        ref={titleRef}
+        tabIndex={-1}
+        className="text-[1.75rem] font-extrabold tracking-tight outline-none"
+      >
+        Pedidos
+      </h1>
       {/* Always mounted: a filter or a page change is announced. */}
       <p role="status" className="mt-1 min-h-5 text-sm text-muted-foreground tabular-nums">
         {subtitle}

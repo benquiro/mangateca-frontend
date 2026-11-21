@@ -228,6 +228,9 @@ describe('A2 · Productos', () => {
     await waitFor(() => expect(router.state.location.search).toBe('?sort=stock%2Cdesc'))
     expect(last(requests).get('status')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Limpiar filtros' })).not.toBeInTheDocument()
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 1, name: 'Productos' })).toHaveFocus(),
+    )
   })
 
   it('pages 25 at a time with "Anterior" and "Siguiente"', async () => {

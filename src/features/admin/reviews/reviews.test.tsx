@@ -99,6 +99,7 @@ describe('A8 · Reseñas', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Limpiar filtros' }))
     await waitFor(() => expect(router.state.location.search).toBe(''))
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Reseñas' })).toHaveFocus())
   })
 
   it('keeps a filtered product that is not among the first 100 as an option', async () => {

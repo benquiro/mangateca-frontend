@@ -58,12 +58,15 @@ export function ReviewsPage() {
       if (!('page' in patch)) next.delete('page')
       return next
     })
-  const clearFilters = () =>
+  // The button that clears the filters disappears with them: the focus goes to the title.
+  const clearFilters = () => {
     setParams((previous) => {
       const next = new URLSearchParams(previous)
       for (const key of [...FILTER_KEYS, 'page']) next.delete(key)
       return next
     })
+    focusTitle()
+  }
 
   const reviews = useAdminListReviews(
     {

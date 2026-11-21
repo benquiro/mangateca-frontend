@@ -25,6 +25,7 @@ import { Checkbox } from '@/shared/ui/choice'
 import { SearchInput } from '@/shared/components/SearchInput'
 import { Select } from '@/shared/ui/select'
 import { ToggleGroup } from '@/shared/ui/toggle-group'
+import { useTitleFocus } from '../shared/useTitleFocus'
 
 import { StatusPill } from './StatusPill'
 
@@ -150,6 +151,9 @@ export function ProductsPage() {
     clearTimeout(timer.current)
     timer.current = setTimeout(() => change({ q: value.trim() || undefined }), DEBOUNCE_MS)
   }
+  // The button that clears the filters disappears with them: the focus goes to the title.
+  const { titleRef, focusTitle } = useTitleFocus()
+  // The button that clears the filters disappears with them: the focus goes to the title.
   const clearFilters = () => {
     clearTimeout(timer.current)
     setSearchKey((key) => key + 1)
@@ -158,6 +162,7 @@ export function ProductsPage() {
       for (const key of [...FILTER_KEYS, 'page']) next.delete(key)
       return next
     })
+    focusTitle()
   }
 
   const query: AdminListProductsParams = {
@@ -194,7 +199,13 @@ export function ProductsPage() {
       <title>Mangateca · Productos</title>
       <div className="flex items-end justify-between gap-6">
         <div>
-          <h1 className="text-[1.75rem] font-extrabold tracking-tight">Productos</h1>
+          <h1
+            ref={titleRef}
+            tabIndex={-1}
+            className="text-[1.75rem] font-extrabold tracking-tight outline-none"
+          >
+            Productos
+          </h1>
           <p aria-live="polite" className="mt-1 min-h-5 text-sm text-muted-foreground tabular-nums">
             {subtitle}
           </p>

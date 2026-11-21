@@ -20,6 +20,7 @@ import { cn } from '@/shared/lib/utils'
 import { Select } from '@/shared/ui/select'
 
 import { initials } from '../shared/initials'
+import { useTitleFocus } from '../shared/useTitleFocus'
 import { UserStatusPill } from './UserStatusPill'
 
 const PAGE_SIZE = 20
@@ -105,6 +106,9 @@ export function UsersPage() {
     clearTimeout(timer.current)
     timer.current = setTimeout(() => change({ q: value.trim() || undefined }), DEBOUNCE_MS)
   }
+  // The button that clears the filters disappears with them: the focus goes to the title.
+  const { titleRef, focusTitle } = useTitleFocus()
+  // The button that clears the filters disappears with them: the focus goes to the title.
   const clearFilters = () => {
     clearTimeout(timer.current)
     setSearchKey((key) => key + 1)
@@ -113,6 +117,7 @@ export function UsersPage() {
       for (const key of [...FILTER_KEYS, 'page']) next.delete(key)
       return next
     })
+    focusTitle()
   }
 
   const query: AdminListUsersParams = {
@@ -141,7 +146,13 @@ export function UsersPage() {
   return (
     <>
       <title>Mangateca · Usuarios</title>
-      <h1 className="text-[1.75rem] font-extrabold tracking-tight">Usuarios</h1>
+      <h1
+        ref={titleRef}
+        tabIndex={-1}
+        className="text-[1.75rem] font-extrabold tracking-tight outline-none"
+      >
+        Usuarios
+      </h1>
       <p role="status" className="mt-1 min-h-5 text-sm text-muted-foreground tabular-nums">
         {subtitle}
       </p>

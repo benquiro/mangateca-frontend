@@ -125,6 +125,7 @@ describe('A12 · Usuarios', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Limpiar filtros' }))
     await waitFor(() => expect(router.state.location.search).toBe(''))
     expect(last(listCalls(requests)).has('role')).toBe(false)
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Usuarios' })).toHaveFocus())
   })
 
   it('pages 20 at a time and starts again from page one when a filter changes', async () => {

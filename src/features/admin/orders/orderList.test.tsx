@@ -207,6 +207,7 @@ describe('A5 · Pedidos', () => {
     await waitFor(() => expect(router.state.location.search).toBe(''))
     await waitFor(() => expect(last(requests).has('status')).toBe(false))
     expect(screen.getByLabelText('Desde')).toHaveValue('')
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Pedidos' })).toHaveFocus())
   })
 
   it('pages 25 at a time and starts again from page one when a filter changes', async () => {
