@@ -14,12 +14,12 @@ Objective: apply the corrections of `docs/plan-correccion-diseno.md` so the impl
 
 | ID | Specs | Findings | Route | Status | Commit |
 |---|---|---|---|---|---|
-| T1 Base | S1, S2, S5 | K1, C7, H9, C2 (PriceFilter, AppliedFilterTag), C3, C4, C5, K5, P13, L10, L6, L12, P14, L2, L11, K8, K9, K10, C8, C6, C10, C11, L8, L15, L13, L14, P17, L9 | delegated (parallel, disjoint surface) | pending | |
-| T2 Header | S1, S5 | L1, L3, L4, P4, K6, L5, L7 | delegated (parallel) | pending | |
-| T3 Product | S1, S3, S5 | P1, P2, P3, C1, P5, P6, P7, P8, P9, P10, P11, P15, P16, C2 (WishlistHeart) | delegated (parallel) | pending | |
-| T4 Home | S1, S4, S5 | H2, H3, H4, H5, H6, H7, H8, H10, H11, H12, H13 | delegated (parallel) | pending | |
-| T5 Cart | S1, S3, S5 | K2, K3, C9, K4, K7, K11 | delegated (parallel) | pending | |
-| T6 Verify | S1–S5 | Visual side-by-side at 1280/375, full suite, lint, build | parent + verifier | pending | |
+| T1 Base | S1, S2, S5 | K1, C7, H9, C2 (PriceFilter, AppliedFilterTag), C3, C4, C5, K5, P13, L10, L6, L12, P14, L2, L11, K8, K9, K10, C8, C6, C10, C11, L8, L15, L13, L14, P17, L9 | delegated (parallel, disjoint surface) | done | 17fe6fc |
+| T2 Header | S1, S5 | L1, L3, L4, P4, K6, L5, L7 | delegated (parallel) | done | 43b3db8 |
+| T3 Product | S1, S3, S5 | P1, P2, P3, C1, P5, P6, P7, P8, P9, P10, P11, P15, P16, C2 (WishlistHeart) | delegated (parallel) | done | 5c80a7a |
+| T4 Home | S1, S4, S5 | H2, H3, H4, H5, H6, H7, H8, H10, H11, H12, H13 | delegated (parallel) | done | ad21946 |
+| T5 Cart | S1, S3, S5 | K2, K3, C9, K4, K7, K11 | delegated (parallel) | done | 99ed939 |
+| T6 Verify | S1–S5 | Visual side-by-side at 1280/375, full suite, lint, build | parent + verifier | partial: suite, lint and build pass (2026-11-21); side-by-side not recorded | |
 
 Route evidence: five independent units with disjoint edit surfaces, each several files; launched together (Writer trigger a). Parent context already holds the full review (context backstop, trigger b).
 
@@ -27,3 +27,4 @@ Route evidence: five independent units with disjoint edit surfaces, each several
 
 - L1 (2026-11-18, user): "d1: igual al prototip / d2: definelo tu, la pagina es first-web / d3: no, solo es una forma de visualizar, debe ser la portada del libro solamente. / Aplica las correciones pertinentes"
 - L2: baseline on main ed3b6a5: 29 files, 482 tests passing; lint clean. Separate dev server on :5174 for visual checks (the user's :5173 serves stale CSS).
+- L3 (2026-11-21): reconciliation. Branch merged in 1e1c06a on 2026-11-18; T1–T5 commits recorded above. Spot check of about 50 of the 67 findings against the code: all applied. Full suite 1163 tests passing, `npm run lint` clean. Not verified: about 17 fine CSS values, the 1280/375 side-by-side, `npm run build`.
