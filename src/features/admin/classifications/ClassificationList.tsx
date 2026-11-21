@@ -136,6 +136,7 @@ export function ClassificationList({
                       <Button
                         variant="ghost-destructive"
                         size="sm"
+                        className="disabled:text-muted-foreground"
                         aria-label={`Eliminar ${row.name}`}
                         aria-describedby={used > 0 ? `${reasons}-${row.id}` : undefined}
                         title={used > 0 ? reason : undefined}

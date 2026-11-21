@@ -68,6 +68,10 @@ describe('A9 · Clasificaciones: crear', () => {
     ).toBeInTheDocument()
     await user.type(form.getByRole('textbox', { name: 'Nombre' }), 'Eiichiro Oda')
     await user.type(form.getByRole('textbox', { name: /Imagen/ }), 'https://example.com/oda.jpg')
+    expect(form.getByRole('img', { name: 'Imagen de Eiichiro Oda' })).toHaveAttribute(
+      'src',
+      'https://example.com/oda.jpg',
+    )
     await user.type(form.getByRole('textbox', { name: /Biografía/ }), 'Creador de One Piece.')
     expect(form.getByText('21 / 1.000')).toBeInTheDocument()
     await user.click(form.getByRole('button', { name: 'Crear autor' }))

@@ -71,7 +71,7 @@ export function CollectionRow({
           <ChevronDown aria-hidden="true" />
         </Button>
       </span>
-      <span className="grid aspect-video w-28 shrink-0 place-items-center overflow-hidden rounded-md bg-muted text-muted-foreground">
+      <span className="grid aspect-video w-36 shrink-0 place-items-center overflow-hidden rounded-md bg-muted text-muted-foreground">
         {showImage ? (
           <img
             src={imageUrl ?? undefined}

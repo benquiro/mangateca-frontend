@@ -96,7 +96,7 @@ export function SeriesPage() {
   return (
     <>
       <title>Mangateca · Series</title>
-      <div className="flex items-end justify-between gap-6">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div>
           <h1
             ref={title}
@@ -232,6 +232,7 @@ export function SeriesPage() {
                           <Button
                             variant="ghost-destructive"
                             size="sm"
+                            className="disabled:text-muted-foreground"
                             aria-label={`Eliminar ${row.name}`}
                             aria-describedby={volumes > 0 ? `${reasons}-${row.id}` : undefined}
                             title={volumes > 0 ? reason : undefined}

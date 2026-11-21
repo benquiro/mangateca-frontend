@@ -84,7 +84,7 @@ describe('A11 · Colecciones: crear', () => {
     const before = lists.length
     const form = await openNew()
     await user.type(form.getByRole('textbox', { name: 'Título' }), '  Novedades ')
-    await user.type(form.getByRole('textbox', { name: /^Texto/ }), 'Lo último.')
+    await user.type(form.getByRole('textbox', { name: 'Texto' }), 'Lo último.')
 
     const picker = form.getByRole('combobox')
     await user.type(picker, 'ber')
@@ -188,7 +188,7 @@ describe('A11 · Colecciones: editar', () => {
     expect(form.getByRole('textbox', { name: 'Imagen' })).toHaveValue(
       'https://example.com/coleccionismo.jpg',
     )
-    expect(form.getByRole('textbox', { name: /^Texto/ })).toHaveValue(
+    expect(form.getByRole('textbox', { name: 'Texto' })).toHaveValue(
       'Ediciones especiales para quienes guardan sus tomos.',
     )
     expect(form.getByText('Productos · 2')).toBeInTheDocument()

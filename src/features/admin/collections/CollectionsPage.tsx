@@ -129,7 +129,7 @@ export function CollectionsPage() {
   return (
     <>
       <title>Mangateca · Colecciones</title>
-      <div className="flex items-end justify-between gap-6">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div>
           <h1
             ref={title}

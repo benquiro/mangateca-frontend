@@ -211,6 +211,7 @@ function CollectionForm({
       }
       dirty={dirty}
       discardSubject="cambio"
+      cancelLabel="Volver"
       submitLabel={collection ? 'Guardar cambios' : 'Crear colección'}
       busy={create.isPending || update.isPending || replace.isPending}
       busyLabel="Guardando…"
@@ -254,6 +255,7 @@ function CollectionForm({
           </Field>
         </div>
         <ImageUrlField
+          inline="wide"
           label="Imagen"
           hint="Dirección de la imagen, empieza por https://. Se muestra en el inicio."
           error={errors.imageUrl}
@@ -267,7 +269,6 @@ function CollectionForm({
         />
         <Field
           label="Texto"
-          optional
           error={errors.description}
           aside={<CharacterCounter length={text.length} max={TEXT_MAX} />}
         >

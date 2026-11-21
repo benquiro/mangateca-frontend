@@ -85,6 +85,7 @@ export function SeriesDialog({
         name.trim() !== (series?.name ?? '') || description.trim() !== (series?.description ?? '')
       }
       discardSubject="cambio"
+      cancelLabel="Volver"
       submitLabel={series ? 'Guardar cambios' : 'Crear serie'}
       busy={create.isPending || update.isPending}
       busyLabel="Guardando…"

@@ -1,3 +1,4 @@
+import { Search } from 'lucide-react'
 import { useId, useState, type KeyboardEvent } from 'react'
 
 import { useAdminListProducts } from '@/shared/api/generated/endpoints/admin-products/admin-products'
@@ -86,6 +87,7 @@ export function ProductPicker({
           open && options[active] ? `${listId}-${options[active].id}` : undefined
         }
         autoComplete="off"
+        icon={<Search />}
         disabled={disabled}
         placeholder="Añadir por título o ISBN"
         value={text}

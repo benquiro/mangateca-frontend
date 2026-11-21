@@ -176,6 +176,7 @@ function ClassificationForm({
       description={description}
       dirty={dirty}
       discardSubject="cambio"
+      cancelLabel="Volver"
       submitLabel={item ? 'Guardar cambios' : `Crear ${words.one}`}
       busy={save.busy}
       busyLabel="Guardando…"
@@ -202,6 +203,7 @@ function ClassificationForm({
         {rich && (
           <>
             <ImageUrlField
+              inline={kind === 'authors' ? 'round' : 'square'}
               label="Imagen (opcional, URL)"
               error={errors.imageUrl}
               value={imageUrl}
