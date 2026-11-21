@@ -153,7 +153,8 @@ describe('A12 · Usuarios', () => {
     usersApi(() => pageOf([camila]))
     server.use(
       http.get('/api/v1/admin/users', ({ request }) => {
-        if (new URL(request.url).searchParams.get('size') !== '20') return HttpResponse.json(pageOf([]))
+        if (new URL(request.url).searchParams.get('size') !== '20')
+          return HttpResponse.json(pageOf([]))
         calls += 1
         return calls === 1 ? problem(500) : HttpResponse.json(pageOf([camila]))
       }),
