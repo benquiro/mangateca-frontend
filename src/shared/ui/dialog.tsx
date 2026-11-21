@@ -90,7 +90,7 @@ export function Dialog({
         </div>
       </div>
       {children}
-      {footer && <div className="mt-6 flex items-center justify-end gap-2">{footer}</div>}
+      {footer && <div className="mt-6 flex flex-wrap items-center justify-end gap-2">{footer}</div>}
     </dialog>
   )
 }
