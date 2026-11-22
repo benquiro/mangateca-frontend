@@ -308,9 +308,17 @@ describe('A16 · Auditoría', () => {
     expect(last(requests).has('resourceType')).toBe(false)
   })
 
-  it('never sends half of the resource filter: the API would answer 400', async () => {
+  it('filters by type alone', async () => {
     const requests = auditApi()
     await renderAudit('/admin/audit-log?resourceType=PRODUCT')
+    await screen.findAllByText('Frieren 13')
+    expect(requests[0].get('resourceType')).toBe('PRODUCT')
+    expect(requests[0].has('resourceId')).toBe(false)
+  })
+
+  it('drops an id that comes without its type: the API would answer 400', async () => {
+    const requests = auditApi()
+    await renderAudit('/admin/audit-log?resourceId=p-1')
     await screen.findAllByText('Frieren 13')
     expect(requests[0].has('resourceType')).toBe(false)
     expect(requests[0].has('resourceId')).toBe(false)

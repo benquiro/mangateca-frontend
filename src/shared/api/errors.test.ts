@@ -36,8 +36,8 @@ describe.skipIf(!hasDocs)('problem catalog vs docs/errores-frontend.md', () => {
     ([, code]) => code,
   )
 
-  it('has exactly the 48 codes of docs/errores-frontend.md', () => {
-    expect(new Set(documentedCodes).size).toBe(48)
+  it('has exactly the 49 codes of docs/errores-frontend.md', () => {
+    expect(new Set(documentedCodes).size).toBe(49)
     expect(Object.keys(PROBLEM_MESSAGES).sort()).toEqual([...new Set(documentedCodes)].sort())
   })
 

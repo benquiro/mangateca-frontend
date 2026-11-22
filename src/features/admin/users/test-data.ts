@@ -6,6 +6,8 @@ export const camila = {
   status: 'ENABLED',
   temporarilyLocked: false,
   createdAt: '2026-11-15T10:42:00',
+  orderCount: 4,
+  reviewCount: 2,
 }
 export const diego = {
   ...camila,

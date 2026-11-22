@@ -24,14 +24,14 @@ import { SUBJECT_LABEL } from './subjects'
 
 /**
  * The whole message. Answers go by e-mail ("Responder por correo" opens the mail client); the panel
- * only marks it as handled, and the API has no way back to pending.
+ * only marks it as handled, or as pending again.
  */
 export function MessageDialog({
   message,
   onClose,
 }: {
   message: ContactMessageSummaryResponse
-  /** `handled`: the message was just marked, so it may have left the list the page shows. */
+  /** `handled`: the status was just changed, so the message may have left the list the page shows. */
   onClose: (handled?: boolean) => void
 }) {
   const id = message.id ?? ''
@@ -46,14 +46,14 @@ export function MessageDialog({
   const subject = message.subject ? SUBJECT_LABEL[message.subject] : ''
   const pending = (detail.data?.status ?? message.status) === 'PENDING'
 
-  async function markHandled() {
+  async function markAs(status: 'HANDLED' | 'PENDING') {
     setFailure(undefined)
     try {
-      const updated = await mutation.mutateAsync({ id, data: { status: 'HANDLED' } })
+      const updated = await mutation.mutateAsync({ id, data: { status } })
       queryClient.setQueryData(getGetContactMessageQueryKey(id), updated)
       // The list and the sidebar counter share this key prefix.
       void queryClient.invalidateQueries({ queryKey: getListContactMessagesQueryKey() })
-      toasts.message('Mensaje atendido')
+      toasts.message(status === 'HANDLED' ? 'Mensaje atendido' : 'Mensaje marcado como sin atender')
       onClose(true)
     } catch (error) {
       setFailure(error)
@@ -87,16 +87,15 @@ export function MessageDialog({
           <Button ref={close} variant="secondary" onClick={() => onClose()}>
             Cerrar
           </Button>
-          {pending && (
-            <Button
-              busy={mutation.isPending}
-              busyLabel="Guardando…"
-              disabled={!detail.isSuccess}
-              onClick={() => void markHandled()}
-            >
-              Marcar como atendido
-            </Button>
-          )}
+          <Button
+            variant={pending ? 'primary' : 'secondary'}
+            busy={mutation.isPending}
+            busyLabel="Guardando…"
+            disabled={!detail.isSuccess}
+            onClick={() => void markAs(pending ? 'HANDLED' : 'PENDING')}
+          >
+            {pending ? 'Marcar como atendido' : 'Marcar como sin atender'}
+          </Button>
         </>
       }
     >

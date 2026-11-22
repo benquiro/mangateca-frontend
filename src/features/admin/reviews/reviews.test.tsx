@@ -117,6 +117,16 @@ describe('A8 · Reseñas', () => {
     await waitFor(() => expect(screen.getByRole('heading', { name: 'Reseñas' })).toHaveFocus())
   })
 
+  it('filters by the user from "Ver sus reseñas" and "Limpiar filtros" removes it', async () => {
+    const requests = reviewsApi(() => pageOf([visible]))
+    const router = await renderReviews('/admin/reviews?userId=u-10')
+    await waitFor(() => expect(last(requests).get('userId')).toBe('u-10'))
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Limpiar filtros' }))
+    await waitFor(() => expect(last(requests).get('userId')).toBeNull())
+    expect(router.state.location.search).toBe('')
+  })
+
   it('keeps a filtered product that is not among the first 100 as an option', async () => {
     reviewsApi(() => pageOf([{ ...visible, productId: 'p-999', productTitle: 'Dandadan 13' }]))
     await renderReviews('/admin/reviews?productId=p-999')

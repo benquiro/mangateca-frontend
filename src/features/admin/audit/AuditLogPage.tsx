@@ -34,6 +34,12 @@ const FILTER_KEYS = ['changeType', 'actorId', 'from', 'to', 'resourceType', 'res
 const CHANGE_TYPES = Object.values(AdminAuditEntryResponseChangeType) as string[]
 const RESOURCE_TYPES = Object.values(ResourceType) as string[]
 const DAY = /^\d{4}-\d{2}-\d{2}$/
+const ALL_RESOURCES = {
+  PRODUCT: 'Productos',
+  ORDER: 'Pedidos',
+  REVIEW: 'Reseñas',
+  ACCOUNT: 'Cuentas',
+} as const
 const ONE_RESOURCE = {
   PRODUCT: 'Solo un producto',
   ORDER: 'Solo un pedido',
@@ -143,10 +149,10 @@ export function AuditLogPage() {
   const rawTo = params.get('to') ?? ''
   const from = DAY.test(rawFrom) ? rawFrom : ''
   const to = DAY.test(rawTo) ? rawTo : ''
-  // The API takes both or neither: a lone half would answer 400.
+  // A type may come alone; an id without its type would answer 400, so it is dropped.
   const rawResourceType = params.get('resourceType') ?? ''
   const resourceId = params.get('resourceId') ?? ''
-  const resourceType = RESOURCE_TYPES.includes(rawResourceType) && resourceId ? rawResourceType : ''
+  const resourceType = RESOURCE_TYPES.includes(rawResourceType) ? rawResourceType : ''
   const page = Math.max(1, Number(params.get('page')) || 1)
   const filtered = FILTER_KEYS.some((key) => params.has(key))
   const { titleRef, focusTitle } = useTitleFocus()
@@ -179,7 +185,7 @@ export function AuditLogPage() {
     ...(actorId && { actorId }),
     ...(resourceType && {
       resourceType: resourceType as AdminListAuditEntriesParams['resourceType'],
-      resourceId,
+      ...(resourceId && { resourceId }),
     }),
     ...dayBounds(from, to),
   }
@@ -282,7 +288,11 @@ export function AuditLogPage() {
           </span>
           {resourceType && (
             <AppliedFilterTag
-              label={ONE_RESOURCE[resourceType as keyof typeof ONE_RESOURCE]}
+              label={
+                (resourceId ? ONE_RESOURCE : ALL_RESOURCES)[
+                  resourceType as keyof typeof ONE_RESOURCE
+                ]
+              }
               onRemove={() => {
                 change({ resourceType: undefined, resourceId: undefined })
                 focusTitle()
