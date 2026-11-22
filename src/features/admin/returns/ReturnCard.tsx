@@ -3,6 +3,7 @@ import { useId } from 'react'
 import { Link } from 'react-router'
 
 import type { ReturnRequestResponse } from '@/shared/api/generated/model'
+import { ProductCover } from '@/shared/domain/product/ProductCover'
 import { formatClp, formatDate, formatOrderRef } from '@/shared/lib/format'
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
@@ -135,7 +136,8 @@ export function ReturnCard({
           <p className="text-xs font-semibold text-muted-foreground">Productos a devolver</p>
           <ul role="list" className="mt-2 space-y-2">
             {(request.lines ?? []).map((line) => (
-              <li key={line.orderLineId} className="flex items-baseline gap-2.5">
+              <li key={line.orderLineId} className="flex items-center gap-2.5">
+                <ProductCover coverUrl={line.coverUrl} size="thumb" />
                 <Link
                   to={`/admin/products/${line.productId}`}
                   className={cn('min-w-0 flex-1 break-words', linkClass)}

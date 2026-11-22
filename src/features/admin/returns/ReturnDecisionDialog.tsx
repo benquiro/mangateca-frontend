@@ -66,8 +66,8 @@ export function ReturnDecisionDialog({
       title={reject ? `Rechazar la solicitud ${ref}` : `¿Aceptar la solicitud ${ref}?`}
       description={
         reject
-          ? 'El cliente ve este motivo en su pedido.'
-          : 'El cliente ve en su pedido que la solicitud fue aceptada.'
+          ? 'El cliente ve este motivo en su pedido y le avisamos por correo.'
+          : 'El cliente ve en su pedido que la solicitud fue aceptada y le avisamos por correo.'
       }
       dirty={note.trim() !== ''}
       discardSubject={reject ? 'motivo' : 'nota'}
