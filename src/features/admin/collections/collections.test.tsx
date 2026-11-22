@@ -182,6 +182,47 @@ describe('A11 · Colecciones: En el inicio', () => {
   })
 })
 
+describe('A11 · Colecciones: portadas y publicación vacía', () => {
+  it('shows the first covers of a collection from the list', async () => {
+    collectionsApi()
+    server.use(
+      http.get('/api/v1/admin/collections', () =>
+        HttpResponse.json(
+          pageOf([
+            {
+              ...coleccionismo,
+              productCount: 3,
+              coverUrls: ['https://img.test/a.jpg', 'https://img.test/b.jpg'],
+            },
+          ]),
+        ),
+      ),
+    )
+    await renderCollections()
+    const row = await rowOf('Coleccionismo')
+    expect(row.querySelectorAll('img[src^="https://img.test/"]')).toHaveLength(2)
+    expect(row).toHaveTextContent('3 productos')
+  })
+
+  it('409 collection-without-products: tells to add products first', async () => {
+    const user = userEvent.setup()
+    collectionsApi([coleccionismo, { ...proximamente, id: 'c-3' }], { 'c-1': 3, 'c-3': 2 })
+    server.use(
+      http.put('/api/v1/admin/collections/:id/status', () =>
+        problem(409, code('collection-without-products')),
+      ),
+    )
+    await renderCollections()
+    const toggle = await screen.findByRole('switch', { name: 'En el inicio: Próximamente' })
+    await waitFor(() => expect(toggle).toBeEnabled())
+    await user.click(toggle)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Añade productos a la colección antes de mostrarla en el inicio.',
+    )
+  })
+})
+
 describe('A11 · Colecciones: el orden', () => {
   it('disables "Subir" on the first and "Bajar" on the last', async () => {
     collectionsApi()
@@ -192,7 +233,7 @@ describe('A11 · Colecciones: el orden', () => {
     expect(screen.getByRole('button', { name: 'Bajar «Próximamente»' })).toBeDisabled()
   })
 
-  it('moves a collection up: saves the two that change with all their fields and keeps the focus', async () => {
+  it('moves a collection up with one call and keeps the focus', async () => {
     const user = userEvent.setup()
     const { calls, store } = collectionsApi()
     await renderCollections()
@@ -200,33 +241,12 @@ describe('A11 · Colecciones: el orden', () => {
 
     expect(await screen.findByText('Orden del inicio actualizado')).toBeInTheDocument()
     expect(calls).toEqual([
-      {
-        method: 'PUT',
-        path: '/api/v1/admin/collections/c-2',
-        body: {
-          slug: 'bloque-principal',
-          title: 'Bloque principal',
-          description: null,
-          imageUrl: null,
-          position: 1,
-        },
-      },
-      {
-        method: 'PUT',
-        path: '/api/v1/admin/collections/c-1',
-        body: {
-          slug: 'coleccionismo',
-          title: 'Coleccionismo',
-          description: 'Ediciones especiales para quienes guardan sus tomos.',
-          imageUrl: 'https://example.com/coleccionismo.jpg',
-          position: 2,
-        },
-      },
+      { method: 'PUT', path: '/api/v1/admin/collections/c-2/position', body: { position: 1 } },
     ])
     expect(store.map(({ id, position }) => [id, position])).toEqual([
       ['c-1', 2],
       ['c-2', 1],
-      ['c-3', 3],
+      ['c-3', 4],
     ])
     await waitFor(() =>
       expect(titles()).toEqual(['Bloque principal', 'Coleccionismo', 'Próximamente']),
@@ -237,63 +257,31 @@ describe('A11 · Colecciones: el orden', () => {
     )
   })
 
-  it('moves a collection down', async () => {
+  it('moves a collection down to the place after its neighbour', async () => {
     const user = userEvent.setup()
-    const { store } = collectionsApi()
+    const { calls } = collectionsApi()
     await renderCollections()
     await user.click(await screen.findByRole('button', { name: 'Bajar «Coleccionismo»' }))
 
     await screen.findByText('Orden del inicio actualizado')
-    expect(store.map(({ id, position }) => [id, position])).toEqual([
-      ['c-1', 2],
-      ['c-2', 1],
-      ['c-3', 3],
+    expect(calls).toEqual([
+      { method: 'PUT', path: '/api/v1/admin/collections/c-1/position', body: { position: 3 } },
     ])
-  })
-
-  it('numbers a list whose positions repeat, saving only what changes', async () => {
-    const user = userEvent.setup()
-    const { calls } = collectionsApi([
-      { ...coleccionismo, position: 1 },
-      { ...principal, position: 1 },
-      { ...proximamente, position: 5 },
-    ])
-    await renderCollections()
-    // Same position 1: the API lists them by address, "bloque-principal" first. Swapping the
-    // second with the first leaves "coleccionismo" on 1 (unchanged), so only the other two are saved.
-    await user.click(await screen.findByRole('button', { name: 'Subir «Coleccionismo»' }))
-
-    await screen.findByText('Orden del inicio actualizado')
-    expect(calls.map(({ path, body }) => [path, (body as { position: number }).position])).toEqual([
-      ['/api/v1/admin/collections/c-2', 2],
-      ['/api/v1/admin/collections/c-3', 3],
-    ])
-  })
-
-  it('a failed save in the middle says so, keeps what was saved and reads the list again', async () => {
-    const user = userEvent.setup()
-    const { calls, store, lists } = collectionsApi()
-    let puts = 0
-    server.use(
-      http.put('/api/v1/admin/collections/:id', async ({ request, params }) => {
-        puts += 1
-        const body = await request.json()
-        calls.push({ method: 'PUT', path: new URL(request.url).pathname, body })
-        if (puts === 2) return problem(500)
-        Object.assign(
-          store.find(({ id }) => id === params.id)!,
-          body,
-        )
-        return HttpResponse.json({})
-      }),
+    await waitFor(() =>
+      expect(titles()).toEqual(['Bloque principal', 'Coleccionismo', 'Próximamente']),
     )
+  })
+
+  it('a failed move says so and reads the list again', async () => {
+    const user = userEvent.setup()
+    const { lists } = collectionsApi()
+    server.use(http.put('/api/v1/admin/collections/:id/position', () => problem(500)))
     await renderCollections()
     const before = lists.length
     await user.click(await screen.findByRole('button', { name: 'Subir «Bloque principal»' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo guardar')
     expect(screen.queryByText('Orden del inicio actualizado')).not.toBeInTheDocument()
-    expect(calls).toHaveLength(2)
     await waitFor(() => expect(lists.length).toBeGreaterThan(before + 1))
   })
 

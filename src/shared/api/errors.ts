@@ -77,6 +77,7 @@ export const PROBLEM_MESSAGES = {
     'Este cambio de estado ya no es posible. Actualizamos los datos.',
   'classification-name-already-in-use': 'Ya existe un género con ese nombre.',
   'classification-in-use': 'Hay productos que lo usan, así que no se puede eliminar.',
+  'collection-without-products': 'Añade productos a la colección antes de mostrarla en el inicio.',
   'collection-slug-taken': 'Ya existe una colección con esa dirección.',
   'last-admin': 'No se puede: es el último administrador habilitado.',
   'self-administration': 'No puedes bloquear tu propia cuenta ni cambiar tu rol.',

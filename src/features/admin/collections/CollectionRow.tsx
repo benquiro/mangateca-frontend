@@ -1,16 +1,15 @@
 import { ChevronDown, ChevronUp, ImageIcon } from 'lucide-react'
 import { useState } from 'react'
 
-import { useGetAdminCollection } from '@/shared/api/generated/endpoints/admin-collections/admin-collections'
 import type { AdminCollectionResponse } from '@/shared/api/generated/model'
+import { ProductCover } from '@/shared/domain/product/ProductCover'
 import { pluralize } from '@/shared/lib/format'
 import { Button } from '@/shared/ui/button'
 import { Switch } from '@/shared/ui/switch'
 
 /**
  * One collection of the list: its place, the arrows, the picture, the texts, how many products it
- * holds, the "En el inicio" switch and its actions. The list answer has no products, so each row
- * reads its own detail for the count (there are few collections).
+ * holds (with the first covers), the "En el inicio" switch and its actions.
  */
 export function CollectionRow({
   collection,
@@ -33,10 +32,16 @@ export function CollectionRow({
   onEdit: () => void
   onDelete: () => void
 }) {
-  const { id = '', title = '', slug, description, imageUrl } = collection
+  const {
+    id = '',
+    title = '',
+    slug,
+    description,
+    imageUrl,
+    productCount: products,
+    coverUrls,
+  } = collection
   const published = collection.status === 'PUBLISHED'
-  const detail = useGetAdminCollection(id)
-  const products = detail.data?.products?.length
   // An address that does not load goes back to the empty picture until it changes.
   const [broken, setBroken] = useState<string>()
   const showImage = Boolean(imageUrl) && broken !== imageUrl
@@ -93,6 +98,18 @@ export function CollectionRow({
         )}
       </span>
       <span className="ms-auto flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
+        {coverUrls && coverUrls.length > 0 && (
+          <span aria-hidden="true" className="flex shrink-0 -space-x-2">
+            {coverUrls.map((url) => (
+              <ProductCover
+                key={url}
+                coverUrl={url}
+                size="thumb"
+                className="w-7 ring-2 ring-card"
+              />
+            ))}
+          </span>
+        )}
         <span className="w-24 shrink-0 text-end text-[0.8125rem] tabular-nums">
           {products === undefined ? (
             <span aria-hidden="true" className="text-muted-foreground">

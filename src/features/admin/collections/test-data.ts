@@ -70,7 +70,15 @@ export function collectionsApi(
         (a, b) =>
           (a.position ?? 0) - (b.position ?? 0) || (a.slug ?? '').localeCompare(b.slug ?? ''),
       )
-      return HttpResponse.json(pageOf(sorted))
+      return HttpResponse.json(
+        pageOf(
+          sorted.map((item) => {
+            const has = products[item.id ?? ''] ?? 0
+            const count = typeof has === 'number' ? has : has.length
+            return { ...item, productCount: count, coverUrls: [] }
+          }),
+        ),
+      )
     }),
     http.get('/api/v1/admin/collections/:id', ({ params }) => {
       const item = store.find(({ id }) => id === params.id)
@@ -83,6 +91,17 @@ export function collectionsApi(
         ...item,
         products: list.map((product) => ({ ...product, status: 'PUBLISHED' })),
       })
+    }),
+    // Like the API: the collection takes the place and the ones from there on go one place down.
+    http.put('/api/v1/admin/collections/:id/position', async ({ request, params }) => {
+      const body = (await request.json()) as { position: number }
+      calls.push({ method: 'PUT', path: new URL(request.url).pathname, body })
+      const item = store.find(({ id }) => id === params.id)!
+      for (const other of store) {
+        if (other !== item && (other.position ?? 0) >= body.position) other.position! += 1
+      }
+      item.position = body.position
+      return HttpResponse.json(item)
     }),
     http.put('/api/v1/admin/collections/:id/status', async ({ request, params }) => {
       const body = (await request.json()) as { status: AdminCollectionResponse['status'] }
