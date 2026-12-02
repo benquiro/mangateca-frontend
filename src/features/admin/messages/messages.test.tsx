@@ -72,9 +72,10 @@ function messagesApi(store = ALL.map((m) => ({ ...m }))) {
       HttpResponse.json({ ...store.find((m) => m.id === params.id), message: BODY }),
     ),
     http.put('/api/v1/admin/contact-messages/:id/status', async ({ params, request }) => {
-      bodies.push(await request.json())
+      const body = await request.json()
+      bodies.push(body)
       const message = store.find((m) => m.id === params.id)!
-      message.status = 'HANDLED'
+      message.status = (body as { status: 'PENDING' | 'HANDLED' }).status
       return HttpResponse.json({ ...message, message: BODY })
     }),
   ]
@@ -235,15 +236,30 @@ describe('A14 · Mensajes', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Mensajes' })).toHaveFocus()
   })
 
-  it('offers no way back to pending: a handled message only has "Cerrar"', async () => {
-    messagesApi()
+  it('reopens a handled message with "Marcar como sin atender"', async () => {
+    const { bodies } = messagesApi()
     await renderMessages('/admin/messages?status=HANDLED')
     await userEvent.click(await screen.findByRole('button', { name: 'Andrés Vidal' }))
 
     const dialog = await screen.findByRole('dialog', { name: /Envíos/ })
     await within(dialog).findByText(BODY)
-    expect(within(dialog).getByRole('button', { name: 'Cerrar' })).toBeInTheDocument()
-    expect(within(dialog).queryByRole('button', { name: /Marcar como/ })).not.toBeInTheDocument()
+    expect(within(dialog).queryByRole('button', { name: 'Marcar como atendido' })).toBeNull()
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Marcar como sin atender' }))
+
+    expect(await screen.findByText('Mensaje marcado como sin atender')).toBeInTheDocument()
+    expect(bodies).toEqual([{ status: 'PENDING' }])
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('shows the excerpt of each message in its row', async () => {
+    messagesApi([
+      {
+        ...ALL[0],
+        messageExcerpt: 'Mi pedido no ha llegado y…',
+      } as unknown as (typeof ALL)[number],
+    ])
+    await renderMessages()
+    expect(await screen.findByText('Mi pedido no ha llegado y…')).toBeInTheDocument()
   })
 
   it('keeps the dialog open with the error when marking fails', async () => {

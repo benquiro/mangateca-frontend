@@ -9,7 +9,7 @@ import {
   getListAdminCollectionsQueryOptions,
   useDeleteCollection,
   useListAdminCollections,
-  useUpdateCollection,
+  useMoveCollection,
   useUpdateCollectionStatus,
 } from '@/shared/api/generated/endpoints/admin-collections/admin-collections'
 import type { AdminCollectionResponse } from '@/shared/api/generated/model'
@@ -36,7 +36,7 @@ export function CollectionsPage() {
   const items = list.data?.content ?? []
   const onHome = items.filter((item) => item.status === 'PUBLISHED').length
 
-  const update = useUpdateCollection()
+  const moveTo = useMoveCollection()
   const changeStatus = useUpdateCollectionStatus()
   const remove = useDeleteCollection()
   const [saving, setSaving] = useState(false)
@@ -51,10 +51,8 @@ export function CollectionsPage() {
     queryClient.invalidateQueries({ queryKey: getListAdminCollectionsQueryKey() })
 
   /**
-   * Moves a collection one place. The API has no reorder call: the list is read again, moved and
-   * numbered 1, 2, 3…, and each collection that changes number is saved with the rest of its
-   * fields. The calls go one after another, so a failure leaves the first ones saved (the list is
-   * read again either way); another administrator's edit in between would be overwritten.
+   * Moves a collection one place with one call: the list is read again to know the neighbour's
+   * position, and the API makes room for it.
    */
   async function move(id: string, direction: -1 | 1) {
     setNotice(undefined)
@@ -69,18 +67,7 @@ export function CollectionsPage() {
         setNotice('El orden cambió mientras trabajabas. Actualizamos la lista.')
         return
       }
-      for (const { item, position } of result.changes) {
-        await update.mutateAsync({
-          id: item.id ?? '',
-          data: {
-            slug: item.slug ?? '',
-            title: item.title ?? '',
-            description: item.description ?? null,
-            imageUrl: item.imageUrl ?? null,
-            position,
-          },
-        })
-      }
+      await moveTo.mutateAsync({ id, data: { position: result.position } })
       toasts.message('Orden del inicio actualizado')
     } catch (error) {
       setNotice(toUserMessage(error, { audience: 'admin' }))

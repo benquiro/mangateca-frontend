@@ -9,6 +9,7 @@ import { Input } from '@/shared/ui/input'
 export interface PickedProduct {
   id: string
   title: string
+  coverUrl?: string | null
 }
 
 const RESULTS = 10

@@ -59,6 +59,13 @@ describe('A13 · Detalle de usuario', () => {
       'href',
       '/admin/orders?customer=camila.rojas%40mail.cl',
     )
+    expect(screen.getByRole('link', { name: 'Ver sus reseñas' })).toHaveAttribute(
+      'href',
+      '/admin/reviews?userId=u-10',
+    )
+    const activity = screen.getByRole('region', { name: 'Actividad' })
+    expect(activity).toHaveTextContent('Ver sus pedidos4')
+    expect(activity).toHaveTextContent('Ver sus reseñas2')
   })
 
   it('does not offer to change the role', async () => {

@@ -5,6 +5,7 @@ import type { ProductSummaryResponse } from '@/shared/api/generated/model'
 
 import { PriceTag } from './PriceTag'
 import { ProductBadge } from './ProductBadge'
+import { cardBadge } from './cardBadge'
 import { ProductCover } from './ProductCover'
 
 interface ProductCardProps {
@@ -17,11 +18,12 @@ interface ProductCardProps {
   hideAuthor?: boolean
 }
 
-/** Cover, title, author, price and one action. Nothing else: no stars, no stock, no publisher. */
+/** Cover, title, author, price and one action, with one label over the cover (`cardBadge`). Nothing else: no stars, no stock count, no publisher. */
 export function ProductCard({ product, heart, action, hideAuthor = false }: ProductCardProps) {
   const title = product.title ?? ''
   const authors = hideAuthor ? undefined : product.authors?.map((author) => author.name).join(', ')
   const soldOut = product.available === false
+  const badge = cardBadge(product)
   const previousPrice = product.offer?.previousPrice
   return (
     <article className="product-card relative flex h-full flex-col">
@@ -31,9 +33,9 @@ export function ProductCard({ product, heart, action, hideAuthor = false }: Prod
       >
         <div className="product-card-cover relative">
           <ProductCover coverUrl={product.coverUrl} className="w-full" />
-          {(soldOut || product.offer) && (
+          {badge && (
             <span className="absolute start-2.5 bottom-2.5">
-              <ProductBadge kind={soldOut ? 'sold-out' : 'sale'} />
+              <ProductBadge kind={badge} />
             </span>
           )}
         </div>

@@ -3,6 +3,8 @@ import type { OrderSummaryResponseStatus } from './orderSummaryResponseStatus';
 export interface OrderSummaryResponse {
   createdAt?: string;
   id?: string;
+  /** Límite para pagar; pasado ese instante una orden PENDING_PAYMENT se cancela sola. */
+  paymentDeadline?: string;
   /** @minimum 1 */
   productsSubtotal?: number;
   /**

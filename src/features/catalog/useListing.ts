@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router'
 
-import { parseFilters, withoutFilters, withPatch, type ListingPreset } from './listing'
+import { parseFilters, withoutFilters, withPatch, type ListingPreset, type Patch } from './listing'
 
 /**
  * Filters, order and page live in the URL, so a reload or a shared link shows the same result and
@@ -13,8 +13,7 @@ export function useListing(preset: ListingPreset) {
   return {
     filters,
     /** Values replace the old ones; `undefined` removes the param. */
-    apply: (patch: Record<string, string | undefined>) =>
-      setParams(withPatch(params, patch, preset)),
+    apply: (patch: Patch) => setParams(withPatch(params, patch, preset)),
     clear: () => setParams(withoutFilters(params)),
   }
 }

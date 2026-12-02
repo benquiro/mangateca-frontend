@@ -59,6 +59,21 @@ describe('A8 · Reseñas', () => {
     expect(within(row).queryByRole('button', { name: /^Ocultar/ })).toBeNull()
   })
 
+  it('names who hid the review and shows the product cover', async () => {
+    reviewsApi(() =>
+      pageOf([
+        { ...hidden, hiddenByEmail: 'admin@mangateca.cl', coverUrl: 'https://img.test/dune.jpg' },
+      ]),
+    )
+    await renderReviews()
+
+    const row = (await screen.findByRole('link', { name: 'Dune' })).closest('li')!
+    expect(row).toHaveTextContent(
+      'Oculta el 14 nov. 2026 por admin@mangateca.cl: «Revela el final del libro.»',
+    )
+    expect(row.querySelector('img')).toHaveAttribute('src', 'https://img.test/dune.jpg')
+  })
+
   it('counts the reviews and the hidden ones; with filters, the results', async () => {
     reviewsApi((params) => {
       if (params.get('size') === '1') return pageOf([], 3)
@@ -100,6 +115,16 @@ describe('A8 · Reseñas', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Limpiar filtros' }))
     await waitFor(() => expect(router.state.location.search).toBe(''))
     await waitFor(() => expect(screen.getByRole('heading', { name: 'Reseñas' })).toHaveFocus())
+  })
+
+  it('filters by the user from "Ver sus reseñas" and "Limpiar filtros" removes it', async () => {
+    const requests = reviewsApi(() => pageOf([visible]))
+    const router = await renderReviews('/admin/reviews?userId=u-10')
+    await waitFor(() => expect(last(requests).get('userId')).toBe('u-10'))
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Limpiar filtros' }))
+    await waitFor(() => expect(last(requests).get('userId')).toBeNull())
+    expect(router.state.location.search).toBe('')
   })
 
   it('keeps a filtered product that is not among the first 100 as an option', async () => {

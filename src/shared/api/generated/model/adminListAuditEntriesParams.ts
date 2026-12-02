@@ -13,12 +13,12 @@ export type AdminListAuditEntriesParams = {
    */
   actorId?: string | null;
   /**
-   * Tipo de recurso. Exige `resourceId`.
+   * Tipo de recurso; solo o junto con `resourceId`.
    * @nullable
    */
   resourceType?: AdminListAuditEntriesResourceType;
   /**
-   * Identificador del recurso. Exige `resourceType`.
+   * Identificador del recurso. Exige `resourceType` (sin él, 400).
    * @nullable
    */
   resourceId?: string | null;

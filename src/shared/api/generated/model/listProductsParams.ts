@@ -1,4 +1,4 @@
-import type { ListProductsType } from './listProductsType';
+import type { ListProductsTypeItem } from './listProductsTypeItem';
 
 export type ListProductsParams = {
   /**
@@ -24,16 +24,41 @@ export type ListProductsParams = {
    * @nullable
    */
   q?: string | null;
-  /** @nullable */
-  type?: ListProductsType;
-  /** @nullable */
-  genreId?: string | null;
-  /** @nullable */
-  authorId?: string | null;
-  /** @nullable */
-  publisherId?: string | null;
-  /** @nullable */
-  seriesId?: string | null;
+  /**
+   * Admite varios valores, repetidos (`genreId=a&genreId=b`) o separados por comas (`genreId=a,b`); basta con cumplir uno de ellos (hasta 20). Un solo valor se comporta como siempre.
+   * @minItems 0
+   * @maxItems 20
+   * @nullable
+   */
+  type?: ListProductsTypeItem[] | null;
+  /**
+   * Admite varios valores, repetidos (`genreId=a&genreId=b`) o separados por comas (`genreId=a,b`); basta con cumplir uno de ellos (hasta 20). Un solo valor se comporta como siempre.
+   * @minItems 0
+   * @maxItems 20
+   * @nullable
+   */
+  genreId?: string[] | null;
+  /**
+   * Admite varios valores, repetidos (`genreId=a&genreId=b`) o separados por comas (`genreId=a,b`); basta con cumplir uno de ellos (hasta 20). Un solo valor se comporta como siempre.
+   * @minItems 0
+   * @maxItems 20
+   * @nullable
+   */
+  authorId?: string[] | null;
+  /**
+   * Admite varios valores, repetidos (`genreId=a&genreId=b`) o separados por comas (`genreId=a,b`); basta con cumplir uno de ellos (hasta 20). Un solo valor se comporta como siempre.
+   * @minItems 0
+   * @maxItems 20
+   * @nullable
+   */
+  publisherId?: string[] | null;
+  /**
+   * Admite varios valores, repetidos (`genreId=a&genreId=b`) o separados por comas (`genreId=a,b`); basta con cumplir uno de ellos (hasta 20). Un solo valor se comporta como siempre.
+   * @minItems 0
+   * @maxItems 20
+   * @nullable
+   */
+  seriesId?: string[] | null;
   /**
    * @exclusiveMinimum 0
    * @nullable

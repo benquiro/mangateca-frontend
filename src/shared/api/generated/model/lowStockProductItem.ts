@@ -1,5 +1,6 @@
 
 export interface LowStockProductItem {
+  coverUrl: string;
   /**
      * Instante del último movimiento registrado.
      * @nullable

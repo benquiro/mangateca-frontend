@@ -41,7 +41,7 @@ export function GenreTiles() {
               to={`/catalog?genreId=${genre.id}`}
               tint={genreTint(index)}
               size="genre"
-              filters={{ genreId: genre.id }}
+              filters={{ genreId: genre.id ? [genre.id] : undefined }}
             >
               <h3 className="text-lg font-bold">{genre.name}</h3>
               <p className="mt-1 text-xs font-bold text-brand-ink tabular-nums">

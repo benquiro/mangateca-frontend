@@ -20,6 +20,9 @@ function pageOf(content: unknown[], totalElements = content.length, number = 0) 
 function usersApi(reply: (params: URLSearchParams) => unknown) {
   const requests: URLSearchParams[] = []
   server.use(
+    http.get('/api/v1/admin/users/summary', () =>
+      HttpResponse.json({ totalAccounts: 1284, adminCount: 2 }),
+    ),
     http.get('/api/v1/admin/users', ({ request }) => {
       const params = new URL(request.url).searchParams
       requests.push(params)
@@ -71,16 +74,11 @@ describe('A12 · Usuarios', () => {
     expect(screen.getByRole('link', { name: 'Camila Rojas' })).not.toHaveTextContent('(tú)')
   })
 
-  it('reads the header counts from two calls of one row: all accounts and the administrators', async () => {
-    const requests = usersApi((params) =>
-      pageOf([camila], params.get('role') === 'ADMIN' ? 2 : 1284),
-    )
+  it('reads the header counts from the summary, with no extra list calls', async () => {
+    const requests = usersApi(() => pageOf([camila]))
     await renderUsers()
     expect(await screen.findByText('1.284 cuentas · 2 administradores')).toBeInTheDocument()
-    const counts = requests.filter((params) => params.get('size') === '1')
-    expect(counts.map((params) => params.get('role'))).toEqual(
-      expect.arrayContaining([null, 'ADMIN']),
-    )
+    expect(requests.filter((params) => params.get('size') === '1')).toHaveLength(0)
   })
 
   it('searches by name or email once the typing stops and arrives filled from ?q=', async () => {

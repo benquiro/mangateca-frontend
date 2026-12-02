@@ -30,10 +30,15 @@ const TILES: { type: ProductType; label: string; to: string; text: string }[] = 
 
 function TypeTile({ tile }: { tile: (typeof TILES)[number] }) {
   // The tile is a link first: if the count fails it just goes without it.
-  const total = useGetProductFacets({ type: tile.type }).data?.total
+  const total = useGetProductFacets({ type: [tile.type] }).data?.total
   return (
     <li>
-      <CoverTile to={tile.to} tint={TYPE_TINT[tile.type]} size="type" filters={{ type: tile.type }}>
+      <CoverTile
+        to={tile.to}
+        tint={TYPE_TINT[tile.type]}
+        size="type"
+        filters={{ type: [tile.type] }}
+      >
         <h2 className="text-2xl font-extrabold tracking-tight">{tile.label}</h2>
         <p className="mt-1.5 max-w-[12rem] text-sm leading-snug text-muted-foreground">
           {tile.text}

@@ -10,4 +10,11 @@ export type ListAuthorsParams = {
    * @maximum 100
    */
   size?: number;
+  /**
+   * Texto de búsqueda por nombre (hasta 100 caracteres, sin distinguir mayúsculas ni tildes); en blanco se ignora.
+   * @minLength 0
+   * @maxLength 100
+   * @nullable
+   */
+  q?: string | null;
 };

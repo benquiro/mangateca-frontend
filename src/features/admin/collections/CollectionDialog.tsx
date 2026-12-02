@@ -14,6 +14,7 @@ import {
 } from '@/shared/api/generated/endpoints/admin-collections/admin-collections'
 import type { AdminCollectionResponse } from '@/shared/api/generated/model'
 import { FormDialog } from '@/shared/components/FormDialog'
+import { ProductCover } from '@/shared/domain/product/ProductCover'
 import { useToast } from '@/shared/hooks/useToast'
 import { Alert } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
@@ -87,8 +88,8 @@ export function CollectionDialog({ collection, nextPosition, onClose }: DialogPr
     )
   }
 
-  const products = (detail.data?.products ?? []).flatMap(({ id, title }) =>
-    id ? [{ id, title: title ?? '' }] : [],
+  const products = (detail.data?.products ?? []).flatMap(({ id, title, coverUrl }) =>
+    id ? [{ id, title: title ?? '', coverUrl }] : [],
   )
   return (
     <CollectionForm
@@ -319,6 +320,7 @@ function CollectionForm({
                       >
                         {index + 1}
                       </span>
+                      <ProductCover coverUrl={product.coverUrl} size="thumb" className="w-6" />
                       <span className="min-w-0 flex-1 truncate">{product.title}</span>
                       <Button
                         type="button"

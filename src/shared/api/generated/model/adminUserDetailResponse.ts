@@ -6,6 +6,10 @@ export interface AdminUserDetailResponse {
   displayName: string;
   email: string;
   id: string;
+  /** Pedidos de la cuenta, en cualquier estado. */
+  orderCount: number;
+  /** Reseñas de la cuenta, visibles u ocultas. */
+  reviewCount: number;
   role: AdminUserDetailResponseRole;
   status: AdminUserDetailResponseStatus;
   /** Bloqueo temporal por intentos fallidos vigente (feature 002, FR-010). */

@@ -49,6 +49,9 @@ export function CartLine({
   const dead = soldOut || withdrawn
   const notice = status === 'AVAILABLE' ? null : LINE_NOTICES[status]
   const total = item.subtotal ?? (item.unitPrice ?? 0) * quantity
+  const credit = [item.authors?.map((author) => author.name).join(', '), item.publisher?.name]
+    .filter(Boolean)
+    .join(' · ')
 
   return (
     <li className="grid grid-cols-[4rem_minmax(0,1fr)] items-start gap-x-4 py-5 sm:grid-cols-[5rem_minmax(0,1fr)_auto_7rem] sm:gap-x-6 sm:py-6">
@@ -62,6 +65,7 @@ export function CartLine({
               {title}
             </Link>
           </h3>
+          {credit && <p className="mt-0.5 text-[0.8125rem] text-muted-foreground">{credit}</p>}
           {notice && (
             <InlineNotice tone={notice.tone} className="mt-2.5">
               {notice.text}

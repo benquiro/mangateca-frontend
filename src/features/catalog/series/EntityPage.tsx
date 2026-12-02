@@ -14,7 +14,7 @@ import {
   useListProducts,
 } from '@/shared/api/generated/endpoints/products/products'
 import { useListSeries } from '@/shared/api/generated/endpoints/series/series'
-import type { ListProductsType } from '@/shared/api/generated/model'
+import type { ListProductsTypeItem } from '@/shared/api/generated/model'
 import { ClampedText } from '@/shared/components/ClampedText'
 import { Eyebrow } from '@/shared/components/Eyebrow'
 import { Pagination } from '@/shared/components/Pagination'
@@ -259,10 +259,17 @@ function Works({
   entity: Entity
   filter: { authorId?: string; publisherId?: string }
 }) {
+  // The series list takes one id; the product list takes lists.
+  const productFilter = {
+    authorId: filter.authorId ? [filter.authorId] : undefined,
+    publisherId: filter.publisherId ? [filter.publisherId] : undefined,
+  }
   const [params, setParams] = useSearchParams()
   const titleRef = useRef<HTMLHeadingElement>(null)
   const rawType = params.get('type')
-  const type = TYPES.some((t) => t.value === rawType) ? (rawType as ListProductsType) : undefined
+  const type = TYPES.some((t) => t.value === rawType)
+    ? (rawType as ListProductsTypeItem)
+    : undefined
   const sort = SORTS.some((option) => option.value === params.get('sort'))
     ? (params.get('sort') ?? DEFAULT_SORT)
     : DEFAULT_SORT
@@ -270,12 +277,14 @@ function Works({
 
   // One count per type: the pills only show the types this author or publisher has.
   const counts = useQueries({
-    queries: TYPES.map((t) => getListProductsQueryOptions({ ...filter, type: t.value, size: 1 })),
+    queries: TYPES.map((t) =>
+      getListProductsQueryOptions({ ...productFilter, type: [t.value], size: 1 }),
+    ),
   })
   const typesHere = TYPES.filter((_, index) => (counts[index]?.data?.page?.totalElements ?? 0) > 0)
 
   const products = useListProducts(
-    { ...filter, type, sort, page: page - 1, size: PAGE_SIZE },
+    { ...productFilter, type: type ? [type] : undefined, sort, page: page - 1, size: PAGE_SIZE },
     { query: { placeholderData: keepPreviousData } },
   )
   const items = products.data?.content ?? []

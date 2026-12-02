@@ -1,3 +1,4 @@
+import type { TypeTitleCountResponse } from './typeTitleCountResponse';
 
 /**
  * Ficha pública de un autor
@@ -17,4 +18,6 @@ export interface AuthorProfileResponse {
   name?: string;
   /** Productos con estado PUBLISHED de este autor */
   publishedTitleCount?: number;
+  /** Títulos publicados por tipo; solo los tipos con al menos un título. */
+  titlesByType?: TypeTitleCountResponse[];
 }

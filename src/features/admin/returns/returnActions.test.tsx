@@ -50,7 +50,7 @@ describe('A7 · Acciones de devolución', () => {
       const form = within(dialog())
       expect(form.getByText('¿Aceptar la solicitud #A1000000?')).toBeInTheDocument()
       expect(
-        form.getByText('El cliente ve en su pedido que la solicitud fue aceptada.'),
+        form.getByText('El cliente ve en su pedido que la solicitud fue aceptada y le avisamos por correo.'),
       ).toBeInTheDocument()
       await userEvent.type(
         form.getByRole('textbox', { name: 'Nota para el cliente (opcional)' }),
@@ -95,7 +95,7 @@ describe('A7 · Acciones de devolución', () => {
 
       const form = within(dialog())
       expect(form.getByText('Rechazar la solicitud #A1000000')).toBeInTheDocument()
-      expect(form.getByText('El cliente ve este motivo en su pedido.')).toBeInTheDocument()
+      expect(form.getByText('El cliente ve este motivo en su pedido y le avisamos por correo.')).toBeInTheDocument()
       await userEvent.type(form.getByRole('textbox', { name: 'Motivo del rechazo' }), '   ')
       await userEvent.click(form.getByRole('button', { name: 'Rechazar solicitud' }))
 
@@ -167,7 +167,7 @@ describe('A7 · Acciones de devolución', () => {
       expect(form.getByText('¿Registrar la recepción de #A3000000?')).toBeInTheDocument()
       expect(
         form.getByText(
-          'Reembolsamos $19.980 al cliente por la pasarela de pago y devolvemos las unidades al stock.',
+          'Reembolsamos $19.980 al cliente por la pasarela de pago y devolvemos las unidades al stock. Le avisamos por correo.',
         ),
       ).toBeInTheDocument()
       await userEvent.click(form.getByRole('button', { name: 'Reembolsar' }))

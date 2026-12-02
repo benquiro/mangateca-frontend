@@ -115,12 +115,26 @@ describe('listing template', () => {
     expect(lastRequest().get('page')).toBe('0')
   })
 
-  it('only one value per group: ticking another replaces the first', async () => {
+  it('several values per group: ticking another adds it, unticking removes only that one', async () => {
     const router = open('/catalog?genreId=fa-1')
     await userEvent.click(await screen.findByRole('checkbox', { name: 'Shonen' }))
 
-    await waitFor(() => expect(search(router).get('genreId')).toBe('sh-0'))
-    expect(screen.getByRole('checkbox', { name: 'Fantasía' })).not.toBeChecked()
+    await waitFor(() => expect(search(router).getAll('genreId')).toEqual(['fa-1', 'sh-0']))
+    expect(screen.getByRole('checkbox', { name: 'Fantasía' })).toBeChecked()
+    // The generated client sends a list as one comma separated value, which the API accepts.
+    expect(requests.at(-1)?.get('genreId')).toBe('fa-1,sh-0')
+
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Fantasía' }))
+    await waitFor(() => expect(search(router).getAll('genreId')).toEqual(['sh-0']))
+  })
+
+  it('each chosen value is its own tag and removing one keeps the rest', async () => {
+    const router = open('/catalog?genreId=fa-1&genreId=sh-0')
+    const tags = await screen.findByRole('list', { name: 'Filtros aplicados' })
+
+    await userEvent.click(await within(tags).findByRole('button', { name: /Fantasía/ }))
+
+    await waitFor(() => expect(search(router).getAll('genreId')).toEqual(['sh-0']))
   })
 
   it('the order and the page are kept in the URL too', async () => {
@@ -208,13 +222,23 @@ describe('listing template', () => {
     )
   })
 
-  it('the author box narrows the list', async () => {
+  it('the author box asks the API with the text typed and lists what it answers', async () => {
+    const asked: (string | null)[] = []
+    server.use(
+      http.get('/api/v1/authors', ({ request }) => {
+        const q = new URL(request.url).searchParams.get('q')
+        asked.push(q)
+        return HttpResponse.json(q ? named('Eiichiro Oda') : named('Eiichiro Oda', 'Alan Moore'))
+      }),
+    )
     open('/catalog')
     const group = (await screen.findByRole('group', { name: 'Autor' })) as HTMLElement
     await within(group).findByRole('checkbox', { name: 'Alan Moore' })
 
     await userEvent.type(within(group).getByRole('searchbox', { name: 'Buscar autor' }), 'oda')
-    expect(within(group).getAllByRole('checkbox')).toHaveLength(1)
+
+    await waitFor(() => expect(asked).toContain('oda'))
+    await waitFor(() => expect(within(group).getAllByRole('checkbox')).toHaveLength(1))
     expect(within(group).getByRole('checkbox', { name: 'Eiichiro Oda' })).toBeInTheDocument()
   })
 

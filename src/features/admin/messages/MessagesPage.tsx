@@ -65,6 +65,11 @@ function MessageRow({
           </span>
           <MessageRef orderId={message.orderId} productId={message.productId} />
         </span>
+        {message.messageExcerpt && (
+          <span className="mt-1.5 line-clamp-2 block text-[0.8125rem] text-muted-foreground">
+            {message.messageExcerpt}
+          </span>
+        )}
       </span>
       {message.createdAt && (
         <time

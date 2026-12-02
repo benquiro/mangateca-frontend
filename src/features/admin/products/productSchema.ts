@@ -45,7 +45,7 @@ export const productSchema = z
     type: z.enum(['MANGA', 'COMIC', 'LIBRO']),
     synopsis: z.string().trim().min(1, 'Escribe la sinopsis.'),
     authors: z
-      .array(z.object({ id: z.string(), name: z.string() }))
+      .array(z.object({ id: z.string(), name: z.string(), role: z.string() }))
       .min(1, 'Elige al menos un autor.'),
     publisherId: z.string().min(1, 'Elige la editorial.'),
     seriesId: z.string(),
@@ -158,7 +158,11 @@ export function toFormValues(
     title: product?.title ?? '',
     type: product?.type ?? 'MANGA',
     synopsis: product?.synopsis ?? '',
-    authors: (product?.authors ?? []).map(({ id = '', name = '' }) => ({ id, name })),
+    authors: (product?.authors ?? []).map(({ id = '', name = '' }) => ({
+      id,
+      name,
+      role: product?.authorRoles?.[id] ?? '',
+    })),
     publisherId: product?.publisher?.id ?? '',
     seriesId: product?.series?.id ?? '',
     volumeNumber: product?.volumeNumber == null ? '' : String(product.volumeNumber),
@@ -180,11 +184,17 @@ export function toFormValues(
 
 export function toRequest(values: ProductFormValues, version: number): AdminProductRequest {
   const isbn = values.isbn.trim()
+  // An author without a role has no entry; leaving the map out removes every role.
+  const entries = values.authors.flatMap(({ id, role }) => (role ? [[id, role]] : []))
+  const roles = entries.length
+    ? (Object.fromEntries(entries) as AdminProductRequest['authorRoles'])
+    : undefined
   return {
     title: values.title.trim(),
     type: values.type as AdminProductRequestType,
     synopsis: values.synopsis.trim(),
     authorIds: values.authors.map((author) => author.id),
+    ...(roles && { authorRoles: roles }),
     publisherId: values.publisherId,
     ...(values.seriesId && {
       seriesId: values.seriesId,

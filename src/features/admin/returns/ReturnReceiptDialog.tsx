@@ -38,7 +38,7 @@ export function ReturnReceiptDialog({
     <FormDialog
       size="md"
       title={`¿Registrar la recepción de ${ref}?`}
-      description={`Reembolsamos ${formatClp(request.refundAmount ?? 0)} al cliente por la pasarela de pago y devolvemos las unidades al stock.`}
+      description={`Reembolsamos ${formatClp(request.refundAmount ?? 0)} al cliente por la pasarela de pago y devolvemos las unidades al stock. Le avisamos por correo.`}
       dirty={false}
       submitLabel="Reembolsar"
       cancelLabel="Volver"

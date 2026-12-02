@@ -6,6 +6,11 @@ export type AdminListReviewsParams = {
   /** @nullable */
   status?: AdminListReviewsStatus;
   /**
+   * Solo las reseñas de esta cuenta.
+   * @nullable
+   */
+  userId?: string | null;
+  /**
    * @minimum 1
    * @maximum 5
    * @nullable

@@ -22,6 +22,7 @@ import type {
   AdminUserDetailResponse,
   AdminUserRoleRequest,
   AdminUserStatusRequest,
+  AdminUserSummaryResponse,
   PageResponseAdminUserResponse,
   ProblemDetail
 } from '../../model';
@@ -178,6 +179,119 @@ export function useAdminListUsers<TData = Awaited<ReturnType<typeof adminListUse
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getAdminListUsersQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getAdminUsersSummaryUrl = () => {
+
+
+
+
+  return `/api/v1/admin/users/summary`
+}
+
+/**
+ * Cuenta todas las cuentas y las de rol ADMIN, sin importar su estado.
+ * @summary Resumen de cuentas: total y administradoras
+ */
+export const adminUsersSummary = async ( options?: Parameters<typeof httpClient>[1]): Promise<AdminUserSummaryResponse> => {
+
+  return httpClient<AdminUserSummaryResponse>(getAdminUsersSummaryUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getAdminUsersSummaryQueryKey = () => {
+    return [
+    `/api/v1/admin/users/summary`
+    ] as const;
+    }
+
+
+export const getAdminUsersSummaryQueryOptions = <TData = Awaited<ReturnType<typeof adminUsersSummary>>, TError = ErrorType<ProblemDetail>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminUsersSummary>>, TError, TData>>, request?: SecondParameter<typeof httpClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAdminUsersSummaryQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof adminUsersSummary>>> = ({ signal }) => adminUsersSummary({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof adminUsersSummary>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AdminUsersSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof adminUsersSummary>>>
+export type AdminUsersSummaryQueryError = ErrorType<ProblemDetail>
+
+
+/**
+ * Cuenta todas las cuentas y las de rol ADMIN, sin importar su estado.
+ * @summary Resumen de cuentas: total y administradoras
+ */
+export function useAdminUsersSummary<TData = Awaited<ReturnType<typeof adminUsersSummary>>, TError = ErrorType<ProblemDetail>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminUsersSummary>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof adminUsersSummary>>,
+          TError,
+          Awaited<ReturnType<typeof adminUsersSummary>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof httpClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Cuenta todas las cuentas y las de rol ADMIN, sin importar su estado.
+ * @summary Resumen de cuentas: total y administradoras
+ */
+export function useAdminUsersSummary<TData = Awaited<ReturnType<typeof adminUsersSummary>>, TError = ErrorType<ProblemDetail>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminUsersSummary>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof adminUsersSummary>>,
+          TError,
+          Awaited<ReturnType<typeof adminUsersSummary>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof httpClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Cuenta todas las cuentas y las de rol ADMIN, sin importar su estado.
+ * @summary Resumen de cuentas: total y administradoras
+ */
+export function useAdminUsersSummary<TData = Awaited<ReturnType<typeof adminUsersSummary>>, TError = ErrorType<ProblemDetail>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminUsersSummary>>, TError, TData>>, request?: SecondParameter<typeof httpClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Cuenta todas las cuentas y las de rol ADMIN, sin importar su estado.
+ * @summary Resumen de cuentas: total y administradoras
+ */
+export function useAdminUsersSummary<TData = Awaited<ReturnType<typeof adminUsersSummary>>, TError = ErrorType<ProblemDetail>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminUsersSummary>>, TError, TData>>, request?: SecondParameter<typeof httpClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getAdminUsersSummaryQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

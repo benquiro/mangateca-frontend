@@ -23,7 +23,7 @@ import { ReviewRow } from './ReviewRow'
 import { useReviewActions } from './useReviewActions'
 
 const PAGE_SIZE = 25
-const FILTER_KEYS = ['status', 'rating', 'productId'] as const
+const FILTER_KEYS = ['status', 'rating', 'productId', 'userId'] as const
 const RATINGS = [5, 4, 3, 2, 1]
 
 /** A8 · Reseñas (`/admin/reviews`): filters and page live in the URL; the order is fixed (newest first). */
@@ -34,8 +34,10 @@ export function ReviewsPage() {
   const rawRating = Number(params.get('rating'))
   const rating = RATINGS.includes(rawRating) ? rawRating : 0
   const productId = params.get('productId') ?? ''
+  // Set by "Ver sus reseñas" on a user's page; it has no control of its own, "Limpiar filtros" removes it.
+  const userId = params.get('userId') ?? ''
   const page = Math.max(1, Number(params.get('page')) || 1)
-  const filtered = Boolean(status || rating || productId)
+  const filtered = Boolean(status || rating || productId || userId)
 
   const [hiding, setHiding] = useState<AdminReviewResponse>()
   // A refused "Mostrar" stays on screen until closed: a toast would vanish before it is read.
@@ -75,6 +77,7 @@ export function ReviewsPage() {
       ...(status && { status: status as AdminListReviewsStatus }),
       ...(rating && { rating }),
       ...(productId && { productId }),
+      ...(userId && { userId }),
     },
     { query: { placeholderData: keepPreviousData } },
   )

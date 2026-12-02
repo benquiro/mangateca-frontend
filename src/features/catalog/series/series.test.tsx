@@ -23,7 +23,7 @@ const series = (overrides: Partial<SeriesResponse> = {}): SeriesResponse => ({
   publisher: { id: 'pu-1', name: 'Panini' },
   volumeCount: 41,
   coverUrl: 'https://img.example/berserk.jpg',
-  nextVolume: { volumeNumber: 42, publicationDate: '2026-12-12' },
+  nextVolume: { volumeNumber: 42, publicationDate: '2026-12-12', productId: 'p-42' },
   ...overrides,
 })
 
@@ -152,6 +152,42 @@ describe('series page', () => {
     )
   }
 
+  it('draws the announced volume after the last one, with its date and "Avisarme"', async () => {
+    mockSeries(series(), 3)
+    open('/series/s-1')
+
+    const card = (await screen.findByRole('heading', { level: 3, name: 'Tomo 42' })).closest('li')!
+    expect(within(card).getByText('Próximamente')).toBeVisible()
+    expect(within(card).getByText('Sale el 12 de dic.')).toBeVisible()
+    expect(within(card).getByRole('link', { name: /Tomo 42/ })).toHaveAttribute(
+      'href',
+      '/products/p-42',
+    )
+    expect(within(card).getByRole('button', { name: /Avisarme/ })).toBeVisible()
+    const cards = screen.getAllByRole('heading', { level: 3 })
+    expect(cards.at(-1)).toHaveTextContent('Tomo 42')
+  })
+
+  it('"Solo disponibles" hides the announced volume, and a series without one draws none', async () => {
+    mockSeries(series(), 3)
+    open('/series/s-1')
+    await screen.findByRole('heading', { level: 3, name: 'Tomo 42' })
+
+    await userEvent.click(screen.getByRole('switch', { name: 'Solo disponibles' }))
+    await waitFor(() =>
+      expect(screen.queryByRole('heading', { level: 3, name: 'Tomo 42' })).toBeNull(),
+    )
+  })
+
+  it('without the id of the announced volume only the date in the header remains', async () => {
+    mockSeries(series({ nextVolume: { volumeNumber: 42, publicationDate: '2026-12-12' } }), 3)
+    open('/series/s-1')
+
+    expect(await screen.findByText('Tomo 42, el 12 de dic.')).toBeVisible()
+    await screen.findByRole('heading', { level: 3, name: 'Berserk 1' })
+    expect(screen.queryByRole('heading', { level: 3, name: 'Tomo 42' })).toBeNull()
+  })
+
   it('shows the header, facts and the volumes without the author line', async () => {
     mockSeries(series())
     open('/series/s-1')
@@ -220,9 +256,16 @@ describe('series page', () => {
   })
 
   it('without volumes says so', async () => {
-    mockSeries(series(), 0)
+    mockSeries(series({ nextVolume: null }), 0)
     open('/series/s-1')
     expect(await screen.findByText('No hay tomos disponibles en este momento.')).toBeVisible()
+  })
+
+  it('with only an announced volume the grid shows just its card', async () => {
+    mockSeries(series(), 0)
+    open('/series/s-1')
+    expect(await screen.findByRole('heading', { level: 3, name: 'Tomo 42' })).toBeVisible()
+    expect(screen.queryByText('No hay tomos disponibles en este momento.')).toBeNull()
   })
 
   it('an unknown series is the 404 page', async () => {

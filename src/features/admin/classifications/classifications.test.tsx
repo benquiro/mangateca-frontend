@@ -22,6 +22,32 @@ const last = (requests: ReturnType<typeof classificationsApi>) => tableCalls(req
 const dialog = () => screen.getByRole('dialog')
 
 describe('A9 · Clasificaciones: la lista', () => {
+  it('shows the avatar and the text of authors and publishers in their rows', async () => {
+    classificationsApi((kind) =>
+      pageOf(
+        kind === 'authors'
+          ? [
+              {
+                id: 'a-1',
+                name: 'Kentaro Miura',
+                productCount: 2,
+                biography: 'Autor de Berserk.',
+                imageUrl: 'https://img.test/miura.jpg',
+              },
+              { id: 'a-2', name: 'Naoki Urasawa', productCount: 0 },
+            ]
+          : [{ id: 'p-1', name: 'Planeta', productCount: 1, description: 'Editorial española.' }],
+      ),
+    )
+    await renderClassifications('/admin/classifications?tab=authors')
+
+    const miura = (await screen.findByRole('rowheader', { name: /Kentaro Miura/ })).closest('tr')!
+    expect(miura).toHaveTextContent('Autor de Berserk.')
+    expect(miura.querySelector('img')).toHaveAttribute('src', 'https://img.test/miura.jpg')
+    // Without an image the avatar falls back to the initials.
+    expect(screen.getByRole('rowheader', { name: 'Naoki Urasawa' })).toHaveTextContent('NU')
+  })
+
   it('lists the genres with their products and links the count to the products screen', async () => {
     classificationsApi(() => pageOf([used, free]))
     await renderClassifications()

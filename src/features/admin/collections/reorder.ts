@@ -4,10 +4,11 @@ interface Ordered {
 }
 
 /**
- * Moves one collection a place up (`-1`) or down (`1`) in the list as the API sorts it and
- * numbers the whole list 1, 2, 3… The API has no "reorder" call and `position` can repeat, so the
- * collections whose number differs from their new place are the ones to save. `undefined` when
- * the collection is not in the list or is already at that end.
+ * Moves one collection a place up (`-1`) or down (`1`) in the list as the API sorts it. Positions
+ * are unique and `PUT /admin/collections/{id}/position` makes room: the collection that holds the
+ * target place and those after it go one place down, so going up takes the neighbour's position and
+ * going down takes the one after it. `undefined` when the collection is not in the list or is
+ * already at that end.
  */
 export function moveCollection<T extends Ordered>(
   items: readonly T[],
@@ -15,13 +16,8 @@ export function moveCollection<T extends Ordered>(
   direction: -1 | 1,
 ) {
   const from = items.findIndex((item) => item.id === id)
-  const to = from + direction
-  if (from < 0 || to < 0 || to >= items.length) return undefined
+  const neighbour = items[from + direction]
+  if (from < 0 || !neighbour) return undefined
 
-  const ordered = [...items]
-  ;[ordered[from], ordered[to]] = [ordered[to], ordered[from]]
-  const changes = ordered
-    .map((item, index) => ({ item, position: index + 1 }))
-    .filter(({ item, position }) => item.position !== position)
-  return { ordered, changes }
+  return { position: (neighbour.position ?? 0) + (direction === 1 ? 1 : 0) }
 }

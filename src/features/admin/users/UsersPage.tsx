@@ -3,7 +3,10 @@ import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 
 import { useSession } from '@/app/session/useSession'
-import { useAdminListUsers } from '@/shared/api/generated/endpoints/admin-users/admin-users'
+import {
+  useAdminListUsers,
+  useAdminUsersSummary,
+} from '@/shared/api/generated/endpoints/admin-users/admin-users'
 import {
   AdminListUsersRole,
   AdminListUsersStatus,
@@ -128,14 +131,12 @@ export function UsersPage() {
     ...(status && { status: status as AdminListUsersStatus }),
   }
   const users = useAdminListUsers(query, { query: { placeholderData: keepPreviousData } })
-  // shortcut: no summary endpoint, so the header reads `totalElements` of two one-row calls; upgrade if the API gains one.
-  const accounts = useAdminListUsers({ size: 1 })
-  const admins = useAdminListUsers({ size: 1, role: AdminListUsersRole.ADMIN })
+  const summary = useAdminUsersSummary()
 
   const total = users.data?.page?.totalElements ?? 0
   const rows = users.data?.content ?? []
-  const accountCount = accounts.data?.page?.totalElements
-  const adminCount = admins.data?.page?.totalElements
+  const accountCount = summary.data?.totalAccounts
+  const adminCount = summary.data?.adminCount
   const subtitle =
     accountCount === undefined || adminCount === undefined
       ? ''

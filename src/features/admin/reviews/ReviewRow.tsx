@@ -2,6 +2,7 @@ import { Eye, EyeOff } from 'lucide-react'
 import { Link } from 'react-router'
 
 import type { AdminReviewResponse } from '@/shared/api/generated/model'
+import { ProductCover } from '@/shared/domain/product/ProductCover'
 import { Stars } from '@/shared/domain/product/Stars'
 import { formatDate } from '@/shared/lib/format'
 import { cn } from '@/shared/lib/utils'
@@ -24,6 +25,7 @@ export function ReviewRow({
     <li
       className={cn('flex flex-col gap-3 px-5 py-4 sm:flex-row sm:gap-4', hidden && 'bg-muted/50')}
     >
+      <ProductCover coverUrl={review.coverUrl} size="thumb" className="max-sm:hidden" />
       <div className="min-w-0 flex-1 text-[0.8125rem]">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <Link
@@ -53,7 +55,8 @@ export function ReviewRow({
           <p className="mt-2 flex items-start gap-1.5 text-xs text-muted-foreground">
             <EyeOff aria-hidden="true" className="mt-px size-3.5 shrink-0" />
             <span>
-              Oculta el {formatDate(review.hiddenAt ?? '')}: «{review.hiddenReason}»
+              Oculta el {formatDate(review.hiddenAt ?? '')}
+              {review.hiddenByEmail && ` por ${review.hiddenByEmail}`}: «{review.hiddenReason}»
             </span>
           </p>
         )}

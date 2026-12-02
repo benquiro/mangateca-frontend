@@ -21,11 +21,11 @@ describe('parseFilters', () => {
       CATALOG,
     )
     expect(filters).toEqual({
-      type: 'COMIC',
-      genreId: 'g1',
-      authorId: 'a1',
-      publisherId: 'p1',
-      seriesId: 's1',
+      type: ['COMIC'],
+      genreId: ['g1'],
+      authorId: ['a1'],
+      publisherId: ['p1'],
+      seriesId: ['s1'],
       minPrice: 5000,
       maxPrice: 9000,
       available: true,
@@ -42,7 +42,7 @@ describe('parseFilters', () => {
       CATALOG,
     )
     expect(filters).toMatchObject({
-      type: undefined,
+      type: [],
       minPrice: undefined,
       maxPrice: undefined,
       published: undefined,
@@ -50,6 +50,17 @@ describe('parseFilters', () => {
       page: 1,
       available: false,
     })
+  })
+
+  it('reads repeated and comma separated values, without blanks or repeats, up to 20', () => {
+    const filters = parseFilters(
+      url('genreId=g1&genreId=g2,g3&genreId=g1&genreId= &type=MANGA,TOY,COMIC'),
+      CATALOG,
+    )
+    expect(filters.genreId).toEqual(['g1', 'g2', 'g3'])
+    expect(filters.type).toEqual(['MANGA', 'COMIC'])
+    const many = Array.from({ length: 30 }, (_, i) => `a${i}`).join(',')
+    expect(parseFilters(url(`authorId=${many}`), CATALOG).authorId).toHaveLength(20)
   })
 
   it('caps the page at what the API accepts', () => {
@@ -85,7 +96,7 @@ describe('toApiParams', () => {
       defaultSort: 'relevance',
     }
     const params = toApiParams(parseFilters(url('type=LIBRO&q=otro'), preset), preset)
-    expect(params).toMatchObject({ type: 'MANGA', q: 'naruto' })
+    expect(params).toMatchObject({ type: ['MANGA'], q: 'naruto' })
   })
 })
 
@@ -113,6 +124,12 @@ describe('withPatch and withoutFilters', () => {
   it('a change goes back to the first page and keeps the rest', () => {
     const next = withPatch(url('genreId=g1&page=4&sort=title'), { type: 'MANGA' }, CATALOG)
     expect(next.toString()).toBe('genreId=g1&sort=title&type=MANGA')
+  })
+
+  it('a list repeats the param, replaces the old values, and an empty one removes it', () => {
+    const added = withPatch(url('genreId=g1&sort=title'), { genreId: ['g1', 'g2'] }, CATALOG)
+    expect(added.getAll('genreId')).toEqual(['g1', 'g2'])
+    expect(withPatch(added, { genreId: [] }, CATALOG).has('genreId')).toBe(false)
   })
 
   it('moving to a page keeps it; page 1 is not written', () => {

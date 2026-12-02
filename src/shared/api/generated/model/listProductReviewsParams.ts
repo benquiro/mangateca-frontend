@@ -13,4 +13,11 @@ export type ListProductReviewsParams = {
   size?: number;
   /** @pattern ^(createdAt,desc|rating,desc|rating,asc)$ */
   sort?: ListProductReviewsSort;
+  /**
+   * Solo las reseñas con esa cantidad de estrellas.
+   * @minimum 1
+   * @maximum 5
+   * @nullable
+   */
+  rating?: number | null;
 };

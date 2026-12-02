@@ -2,13 +2,15 @@ import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router'
 
 import type { OrderSummaryResponse } from '@/shared/api/generated/model'
-import { formatClp, formatDate, formatOrderRef, pluralize } from '@/shared/lib/format'
+import { formatClp, formatDate, formatOrderRef, formatTime, pluralize } from '@/shared/lib/format'
 
 import { OrderStatusBadge } from '@/shared/domain/order/OrderStatusBadge'
 
 /** One order of the list: the whole row is the link to its detail. */
 export function OrderRow({ order }: { order: OrderSummaryResponse }) {
   const id = order.id ?? ''
+  // The server cancels an order that is not paid in time, so a pending one always has a deadline ahead.
+  const payBefore = order.status === 'PENDING_PAYMENT' ? order.paymentDeadline : undefined
   return (
     <li>
       <Link
@@ -21,6 +23,11 @@ export function OrderRow({ order }: { order: OrderSummaryResponse }) {
             {order.createdAt ? `${formatDate(order.createdAt)} · ` : ''}
             {pluralize(order.totalQuantity ?? 0, 'producto', 'productos')}
           </p>
+          {payBefore && (
+            <p className="mt-0.5 text-[0.8125rem] font-semibold text-warning">
+              Págalo antes de las {formatTime(payBefore)}
+            </p>
+          )}
         </div>
         <OrderStatusBadge status={order.status} />
         <p className="ms-auto text-end text-sm font-bold tabular-nums sm:ms-0 sm:w-24">

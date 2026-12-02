@@ -9,6 +9,7 @@ import { useListStockLevels } from '@/shared/api/generated/endpoints/admin-stock
 import type { ListStockLevelsParams } from '@/shared/api/generated/model'
 import { EmptyState } from '@/shared/components/EmptyState'
 import { StatCard } from '@/shared/components/StatCard'
+import { ProductCover } from '@/shared/domain/product/ProductCover'
 import { TablePagination } from '@/shared/components/TablePagination'
 import { formatNumber, formatRecentDay } from '@/shared/lib/format'
 import { Alert } from '@/shared/ui/alert'
@@ -223,16 +224,21 @@ export function InventoryPage() {
                         className="transition-colors duration-150 hover:bg-muted/40"
                       >
                         <td className="py-2.5 ps-5 max-sm:ps-4">
-                          <Link
-                            to={`/admin/products/${row.productId}?tab=stock`}
-                            className="font-semibold underline-offset-4 hover:underline"
-                          >
-                            {row.title}
-                          </Link>
-                          {/* Narrow screens have no room for two more columns: the status and the date go under the title. */}
-                          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground sm:hidden">
-                            <StatusPill status={row.status} />
-                            {row.lastMovementAt && <MovedOn at={row.lastMovementAt} />}
+                          <div className="flex items-center gap-3">
+                            <ProductCover coverUrl={row.coverUrl} size="thumb" />
+                            <div className="min-w-0">
+                              <Link
+                                to={`/admin/products/${row.productId}?tab=stock`}
+                                className="font-semibold underline-offset-4 hover:underline"
+                              >
+                                {row.title}
+                              </Link>
+                              {/* Narrow screens have no room for two more columns: the status and the date go under the title. */}
+                              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground sm:hidden">
+                                <StatusPill status={row.status} />
+                                {row.lastMovementAt && <MovedOn at={row.lastMovementAt} />}
+                              </div>
+                            </div>
                           </div>
                         </td>
                         <td className="py-2.5 max-sm:hidden">

@@ -11,6 +11,7 @@ import { useToast } from '@/shared/hooks/useToast'
 import { formatNumber, pluralize } from '@/shared/lib/format'
 import { Button } from '@/shared/ui/button'
 
+import { initials } from '../shared/initials'
 import {
   useClassificationList,
   useDeleteClassification,
@@ -19,6 +20,9 @@ import {
 } from './kinds'
 
 const PAGE_SIZE = 25
+
+/** An author's biography or a publisher's description; genres have neither. */
+const about = (row: AdminClassificationResponse) => row.biography ?? row.description
 
 /**
  * The table of one kind, with its pagination and its delete dialog. The page keys it by `kind`:
@@ -112,8 +116,29 @@ export function ClassificationList({
               const reason = `No se puede eliminar: ${used === 1 ? 'lo usa 1 producto' : `lo usan ${used} productos`}`
               return (
                 <tr key={row.id}>
-                  <th scope="row" className="py-2.5 ps-5 text-start font-semibold">
-                    {row.name}
+                  <th scope="row" className="py-2.5 ps-5 text-start">
+                    <span className="flex items-center gap-3">
+                      {kind !== 'genres' && (
+                        <span
+                          aria-hidden="true"
+                          className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-muted text-xs font-bold text-muted-foreground"
+                        >
+                          {row.imageUrl ? (
+                            <img src={row.imageUrl} alt="" className="size-full object-cover" />
+                          ) : (
+                            initials(row.name ?? '')
+                          )}
+                        </span>
+                      )}
+                      <span className="min-w-0">
+                        <span className="font-semibold">{row.name}</span>
+                        {about(row) && (
+                          <span className="mt-0.5 line-clamp-2 block max-w-[60ch] text-xs font-normal text-muted-foreground">
+                            {about(row)}
+                          </span>
+                        )}
+                      </span>
+                    </span>
                   </th>
                   <td className="py-2.5 text-end tabular-nums">
                     {used > 0 ? (

@@ -2,12 +2,15 @@ import { X } from 'lucide-react'
 import { useId, useState, type KeyboardEvent } from 'react'
 
 import { useAdminListAuthors } from '@/shared/api/generated/endpoints/admin-classifications/admin-classifications'
+import { AUTHOR_ROLE_LABELS, AUTHOR_ROLES } from '@/shared/domain/product/authorRoles'
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue'
 import { cn } from '@/shared/lib/utils'
 
 export interface AuthorOption {
   id: string
   name: string
+  /** `STORY`, `ART`, `STORY_AND_ART`, or empty when the author has no role on this product. */
+  role: string
 }
 
 interface AuthorComboboxProps {
@@ -38,8 +41,8 @@ export function AuthorCombobox({ value, onChange, ...control }: AuthorComboboxPr
     id && name && !chosen.has(id) ? [{ id, name }] : [],
   )
 
-  const add = (author: AuthorOption) => {
-    onChange([...value, author])
+  const add = (author: Pick<AuthorOption, 'id' | 'name'>) => {
+    onChange([...value, { ...author, role: '' }])
     setText('')
     setActive(0)
   }
@@ -80,6 +83,25 @@ export function AuthorCombobox({ value, onChange, ...control }: AuthorComboboxPr
             className="inline-flex h-7 items-center gap-1 rounded-full bg-muted ps-2.5 pe-1.5 text-[0.8125rem] font-semibold"
           >
             {author.name}
+            <select
+              aria-label={`Papel de ${author.name}`}
+              value={author.role}
+              onChange={(event) =>
+                onChange(
+                  value.map((entry) =>
+                    entry.id === author.id ? { ...entry, role: event.target.value } : entry,
+                  ),
+                )
+              }
+              className="h-5 max-w-28 rounded-sm bg-transparent text-xs font-medium text-muted-foreground"
+            >
+              <option value="">Sin papel</option>
+              {AUTHOR_ROLES.map((role) => (
+                <option key={role} value={role}>
+                  {AUTHOR_ROLE_LABELS[role]}
+                </option>
+              ))}
+            </select>
             <button
               type="button"
               aria-label={`Quitar ${author.name}`}

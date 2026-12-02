@@ -228,12 +228,26 @@ export function UserDetailPage() {
                 </dl>
               </Card>
               <Card title="Actividad">
-                <Link
-                  to={`/admin/orders?customer=${encodeURIComponent(user.email)}`}
-                  className="font-semibold text-brand-ink underline-offset-4 hover:underline"
-                >
-                  Ver sus pedidos
-                </Link>
+                <ul className="space-y-2">
+                  {[
+                    [
+                      `/admin/orders?customer=${encodeURIComponent(user.email)}`,
+                      'Ver sus pedidos',
+                      user.orderCount,
+                    ],
+                    [`/admin/reviews?userId=${user.id}`, 'Ver sus reseñas', user.reviewCount],
+                  ].map(([to, label, count]) => (
+                    <li key={to} className="flex justify-between gap-4">
+                      <Link
+                        to={to as string}
+                        className="font-semibold text-brand-ink underline-offset-4 hover:underline"
+                      >
+                        {label}
+                      </Link>
+                      <span className="text-muted-foreground tabular-nums">{count}</span>
+                    </li>
+                  ))}
+                </ul>
               </Card>
             </div>
           </div>

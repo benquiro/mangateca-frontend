@@ -62,7 +62,7 @@ export const getListAuthorsUrl = (params?: ListAuthorsParams,) => {
 }
 
 /**
- * Operación anónima: no requiere autenticación ni rol. Devuelve los autores que tienen al menos un producto publicado, ordenados alfabéticamente por nombre; cada elemento trae su `id`, que sirve como filtro `authorId` en `listProducts`. Paginado con `page` (desde 0, 0 por defecto) y `size` (entre 1 y 100, 20 por defecto); un `size` fuera de rango se rechaza con 400.
+ * Operación anónima: no requiere autenticación ni rol. Devuelve los autores que tienen al menos un producto publicado, ordenados alfabéticamente por nombre; cada elemento trae su `id`, que sirve como filtro `authorId` en `listProducts`. `q` (hasta 100 caracteres, sin distinguir mayúsculas ni tildes) limita a los autores cuyo nombre lo contiene. Paginado con `page` (desde 0, 0 por defecto) y `size` (entre 1 y 100, 20 por defecto); un `size` fuera de rango se rechaza con 400.
  * @summary Autores con al menos un producto publicado, en orden alfabético
  */
 export const listAuthors = async (params?: ListAuthorsParams, options?: Parameters<typeof httpClient>[1]): Promise<PageResponseNamedResponse> => {
@@ -110,7 +110,7 @@ export type ListAuthorsQueryError = ErrorType<ProblemDetail>
 
 
 /**
- * Operación anónima: no requiere autenticación ni rol. Devuelve los autores que tienen al menos un producto publicado, ordenados alfabéticamente por nombre; cada elemento trae su `id`, que sirve como filtro `authorId` en `listProducts`. Paginado con `page` (desde 0, 0 por defecto) y `size` (entre 1 y 100, 20 por defecto); un `size` fuera de rango se rechaza con 400.
+ * Operación anónima: no requiere autenticación ni rol. Devuelve los autores que tienen al menos un producto publicado, ordenados alfabéticamente por nombre; cada elemento trae su `id`, que sirve como filtro `authorId` en `listProducts`. `q` (hasta 100 caracteres, sin distinguir mayúsculas ni tildes) limita a los autores cuyo nombre lo contiene. Paginado con `page` (desde 0, 0 por defecto) y `size` (entre 1 y 100, 20 por defecto); un `size` fuera de rango se rechaza con 400.
  * @summary Autores con al menos un producto publicado, en orden alfabético
  */
 export function useListAuthors<TData = Awaited<ReturnType<typeof listAuthors>>, TError = ErrorType<ProblemDetail>>(
@@ -124,7 +124,7 @@ export function useListAuthors<TData = Awaited<ReturnType<typeof listAuthors>>, 
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Operación anónima: no requiere autenticación ni rol. Devuelve los autores que tienen al menos un producto publicado, ordenados alfabéticamente por nombre; cada elemento trae su `id`, que sirve como filtro `authorId` en `listProducts`. Paginado con `page` (desde 0, 0 por defecto) y `size` (entre 1 y 100, 20 por defecto); un `size` fuera de rango se rechaza con 400.
+ * Operación anónima: no requiere autenticación ni rol. Devuelve los autores que tienen al menos un producto publicado, ordenados alfabéticamente por nombre; cada elemento trae su `id`, que sirve como filtro `authorId` en `listProducts`. `q` (hasta 100 caracteres, sin distinguir mayúsculas ni tildes) limita a los autores cuyo nombre lo contiene. Paginado con `page` (desde 0, 0 por defecto) y `size` (entre 1 y 100, 20 por defecto); un `size` fuera de rango se rechaza con 400.
  * @summary Autores con al menos un producto publicado, en orden alfabético
  */
 export function useListAuthors<TData = Awaited<ReturnType<typeof listAuthors>>, TError = ErrorType<ProblemDetail>>(
@@ -138,7 +138,7 @@ export function useListAuthors<TData = Awaited<ReturnType<typeof listAuthors>>, 
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Operación anónima: no requiere autenticación ni rol. Devuelve los autores que tienen al menos un producto publicado, ordenados alfabéticamente por nombre; cada elemento trae su `id`, que sirve como filtro `authorId` en `listProducts`. Paginado con `page` (desde 0, 0 por defecto) y `size` (entre 1 y 100, 20 por defecto); un `size` fuera de rango se rechaza con 400.
+ * Operación anónima: no requiere autenticación ni rol. Devuelve los autores que tienen al menos un producto publicado, ordenados alfabéticamente por nombre; cada elemento trae su `id`, que sirve como filtro `authorId` en `listProducts`. `q` (hasta 100 caracteres, sin distinguir mayúsculas ni tildes) limita a los autores cuyo nombre lo contiene. Paginado con `page` (desde 0, 0 por defecto) y `size` (entre 1 y 100, 20 por defecto); un `size` fuera de rango se rechaza con 400.
  * @summary Autores con al menos un producto publicado, en orden alfabético
  */
 export function useListAuthors<TData = Awaited<ReturnType<typeof listAuthors>>, TError = ErrorType<ProblemDetail>>(
@@ -146,7 +146,7 @@ export function useListAuthors<TData = Awaited<ReturnType<typeof listAuthors>>, 
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Operación anónima: no requiere autenticación ni rol. Devuelve los autores que tienen al menos un producto publicado, ordenados alfabéticamente por nombre; cada elemento trae su `id`, que sirve como filtro `authorId` en `listProducts`. Paginado con `page` (desde 0, 0 por defecto) y `size` (entre 1 y 100, 20 por defecto); un `size` fuera de rango se rechaza con 400.
+ * Operación anónima: no requiere autenticación ni rol. Devuelve los autores que tienen al menos un producto publicado, ordenados alfabéticamente por nombre; cada elemento trae su `id`, que sirve como filtro `authorId` en `listProducts`. `q` (hasta 100 caracteres, sin distinguir mayúsculas ni tildes) limita a los autores cuyo nombre lo contiene. Paginado con `page` (desde 0, 0 por defecto) y `size` (entre 1 y 100, 20 por defecto); un `size` fuera de rango se rechaza con 400.
  * @summary Autores con al menos un producto publicado, en orden alfabético
  */
 export function useListAuthors<TData = Awaited<ReturnType<typeof listAuthors>>, TError = ErrorType<ProblemDetail>>(
@@ -415,7 +415,7 @@ export const getListPublishersUrl = (params?: ListPublishersParams,) => {
 }
 
 /**
- * Operación anónima: no requiere autenticación ni rol. Devuelve las editoriales que tienen al menos un producto publicado, ordenadas alfabéticamente por nombre; cada elemento trae su `id`, que sirve como filtro `publisherId` en `listProducts`. Paginado con `page` (desde 0, 0 por defecto) y `size` (entre 1 y 100, 20 por defecto); un `size` fuera de rango se rechaza con 400.
+ * Operación anónima: no requiere autenticación ni rol. Devuelve las editoriales que tienen al menos un producto publicado, ordenadas alfabéticamente por nombre; cada elemento trae su `id`, que sirve como filtro `publisherId` en `listProducts`. `q` (hasta 100 caracteres, sin distinguir mayúsculas ni tildes) limita a las editoriales cuyo nombre lo contiene. Paginado con `page` (desde 0, 0 por defecto) y `size` (entre 1 y 100, 20 por defecto); un `size` fuera de rango se rechaza con 400.
  * @summary Editoriales con al menos un producto publicado, en orden alfabético
  */
 export const listPublishers = async (params?: ListPublishersParams, options?: Parameters<typeof httpClient>[1]): Promise<PageResponseNamedResponse> => {
@@ -463,7 +463,7 @@ export type ListPublishersQueryError = ErrorType<ProblemDetail>
 
 
 /**
- * Operación anónima: no requiere autenticación ni rol. Devuelve las editoriales que tienen al menos un producto publicado, ordenadas alfabéticamente por nombre; cada elemento trae su `id`, que sirve como filtro `publisherId` en `listProducts`. Paginado con `page` (desde 0, 0 por defecto) y `size` (entre 1 y 100, 20 por defecto); un `size` fuera de rango se rechaza con 400.
+ * Operación anónima: no requiere autenticación ni rol. Devuelve las editoriales que tienen al menos un producto publicado, ordenadas alfabéticamente por nombre; cada elemento trae su `id`, que sirve como filtro `publisherId` en `listProducts`. `q` (hasta 100 caracteres, sin distinguir mayúsculas ni tildes) limita a las editoriales cuyo nombre lo contiene. Paginado con `page` (desde 0, 0 por defecto) y `size` (entre 1 y 100, 20 por defecto); un `size` fuera de rango se rechaza con 400.
  * @summary Editoriales con al menos un producto publicado, en orden alfabético
  */
 export function useListPublishers<TData = Awaited<ReturnType<typeof listPublishers>>, TError = ErrorType<ProblemDetail>>(
@@ -477,7 +477,7 @@ export function useListPublishers<TData = Awaited<ReturnType<typeof listPublishe
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Operación anónima: no requiere autenticación ni rol. Devuelve las editoriales que tienen al menos un producto publicado, ordenadas alfabéticamente por nombre; cada elemento trae su `id`, que sirve como filtro `publisherId` en `listProducts`. Paginado con `page` (desde 0, 0 por defecto) y `size` (entre 1 y 100, 20 por defecto); un `size` fuera de rango se rechaza con 400.
+ * Operación anónima: no requiere autenticación ni rol. Devuelve las editoriales que tienen al menos un producto publicado, ordenadas alfabéticamente por nombre; cada elemento trae su `id`, que sirve como filtro `publisherId` en `listProducts`. `q` (hasta 100 caracteres, sin distinguir mayúsculas ni tildes) limita a las editoriales cuyo nombre lo contiene. Paginado con `page` (desde 0, 0 por defecto) y `size` (entre 1 y 100, 20 por defecto); un `size` fuera de rango se rechaza con 400.
  * @summary Editoriales con al menos un producto publicado, en orden alfabético
  */
 export function useListPublishers<TData = Awaited<ReturnType<typeof listPublishers>>, TError = ErrorType<ProblemDetail>>(
@@ -491,7 +491,7 @@ export function useListPublishers<TData = Awaited<ReturnType<typeof listPublishe
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Operación anónima: no requiere autenticación ni rol. Devuelve las editoriales que tienen al menos un producto publicado, ordenadas alfabéticamente por nombre; cada elemento trae su `id`, que sirve como filtro `publisherId` en `listProducts`. Paginado con `page` (desde 0, 0 por defecto) y `size` (entre 1 y 100, 20 por defecto); un `size` fuera de rango se rechaza con 400.
+ * Operación anónima: no requiere autenticación ni rol. Devuelve las editoriales que tienen al menos un producto publicado, ordenadas alfabéticamente por nombre; cada elemento trae su `id`, que sirve como filtro `publisherId` en `listProducts`. `q` (hasta 100 caracteres, sin distinguir mayúsculas ni tildes) limita a las editoriales cuyo nombre lo contiene. Paginado con `page` (desde 0, 0 por defecto) y `size` (entre 1 y 100, 20 por defecto); un `size` fuera de rango se rechaza con 400.
  * @summary Editoriales con al menos un producto publicado, en orden alfabético
  */
 export function useListPublishers<TData = Awaited<ReturnType<typeof listPublishers>>, TError = ErrorType<ProblemDetail>>(
@@ -499,7 +499,7 @@ export function useListPublishers<TData = Awaited<ReturnType<typeof listPublishe
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Operación anónima: no requiere autenticación ni rol. Devuelve las editoriales que tienen al menos un producto publicado, ordenadas alfabéticamente por nombre; cada elemento trae su `id`, que sirve como filtro `publisherId` en `listProducts`. Paginado con `page` (desde 0, 0 por defecto) y `size` (entre 1 y 100, 20 por defecto); un `size` fuera de rango se rechaza con 400.
+ * Operación anónima: no requiere autenticación ni rol. Devuelve las editoriales que tienen al menos un producto publicado, ordenadas alfabéticamente por nombre; cada elemento trae su `id`, que sirve como filtro `publisherId` en `listProducts`. `q` (hasta 100 caracteres, sin distinguir mayúsculas ni tildes) limita a las editoriales cuyo nombre lo contiene. Paginado con `page` (desde 0, 0 por defecto) y `size` (entre 1 y 100, 20 por defecto); un `size` fuera de rango se rechaza con 400.
  * @summary Editoriales con al menos un producto publicado, en orden alfabético
  */
 export function useListPublishers<TData = Awaited<ReturnType<typeof listPublishers>>, TError = ErrorType<ProblemDetail>>(
