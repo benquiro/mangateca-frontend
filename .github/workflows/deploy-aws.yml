@@ -1,0 +1,66 @@
+# Publishes the SPA to the private S3 bucket behind CloudFront (the bucket, the distribution and the role are created by
+# mangateca-backend/infra/terraform). Credentials come from OIDC: the role only trusts jobs of the "aws-demo" environment
+# of this repository.
+name: deploy-aws
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy-aws
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    environment: aws-demo
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      # No VITE_API_BASE_URL: the app calls /api/... on the same CloudFront domain (same origin keeps the refresh cookie working).
+      - name: Build
+        run: npm run build
+        env:
+          VITE_API_BASE_URL: ''
+
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: us-east-1
+
+      - name: Upload
+        run: |
+          bucket=$(aws ssm get-parameter --name /mangateca/edge/frontend_bucket --query Parameter.Value --output text)
+          # Hashed files change name on every build: cache them for a year.
+          aws s3 sync dist/assets "s3://${bucket}/assets" --delete --cache-control 'public,max-age=31536000,immutable'
+          # Files in the root without a hash (favicon): one hour.
+          aws s3 sync dist "s3://${bucket}" --delete --exclude 'assets/*' --exclude index.html --cache-control 'public,max-age=3600'
+          # The entry point goes last and is never cached, so a visitor never gets an index that points to missing files.
+          aws s3 cp dist/index.html "s3://${bucket}/index.html" --cache-control 'no-cache'
+
+      - name: Refresh the entry point
+        run: |
+          distribution=$(aws ssm get-parameter --name /mangateca/edge/distribution_id --query Parameter.Value --output text)
+          invalidation=$(aws cloudfront create-invalidation --distribution-id "$distribution" --paths /index.html --query Invalidation.Id --output text)
+          aws cloudfront wait invalidation-completed --distribution-id "$distribution" --id "$invalidation"
+
+      - name: Smoke test
+        run: |
+          base=$(aws ssm get-parameter --name /mangateca/edge/public_base_url --query Parameter.Value --output text)
+          curl --fail --silent --show-error --retry 5 --retry-delay 5 "${base}/" | grep --quiet 'id="root"'
+          curl --fail --silent --show-error --retry 5 --retry-delay 5 "${base}/productos/no-existe" | grep --quiet 'id="root"'
+          curl --fail --silent --show-error --retry 5 --retry-delay 5 "${base}/api/v1/series" > /dev/null
