@@ -8,7 +8,13 @@ coverage/
 .atl/
 .idea
 
-# Local working material, not versioned
+# Agent tooling and documentation (local only, not needed to build or run)
 docs/
 CLAUDE.md
 .claude/
+.agents/
+skills-lock.json
+odd/
+.codegraph/
+.engram/
+.playwright-mcp/
